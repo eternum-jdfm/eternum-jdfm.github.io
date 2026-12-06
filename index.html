@@ -187,6 +187,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
   <p>A nave <b>Lumen</b> caiu num planeta de florestas que brilham à noite. O scanner está quebrado e um sinal fraco vem do nordeste.</p>
   <div class="pick" id="pick" role="group" aria-label="Escolha o personagem"></div>
   <p class="small" id="whoDesc"></p>
+  <div class="modes" data-modes></div>
   <div class="row" style="justify-content:center;margin-top:16px"><button id="go" disabled style="margin:0">Carregando…</button><button id="goLoad" type="button" style="margin:0;display:none;background:#62d8ff"></button><button class="ghost" id="goSkins" type="button" style="margin:0">Guarda-roupa</button><button class="ghost" id="goOpts" type="button" style="margin:0">Ajustes</button><button class="ghost" id="goFS" type="button" style="margin:0">⛶ Tela cheia</button></div>
 
   <p class="onlyTouch small" style="margin-top:12px">📱 <b>No celular:</b> deite o celular na horizontal. Bolinha da esquerda = andar · arraste o dedo na tela = girar a câmera · botões da direita = atacar, pular, usar (E) e correr · 👁 esconde as informações da tela.</p>
@@ -264,6 +265,13 @@ body.touch #prompt{top:48%}
 @media(orientation:landscape){body.touch #compass{top:6px;width:30vw;transform:translateX(-50%) scale(.8)}body.touch #msg{bottom:calc(10px + env(safe-area-inset-bottom));max-width:38vw}}
 /* modo tela limpa */
 body.clean .hud:not(#msg):not(#prompt):not(#toast):not(#wait):not(#mark){display:none!important}
+.modes{display:grid;gap:8px;margin:10px 0 4px}
+.modes .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.modes .mlbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);min-width:76px}
+.modes .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.modes .seg button{margin:0;border:0;border-radius:0;background:rgba(255,255,255,.04);color:var(--ink);font:600 13px "Exo 2",system-ui,sans-serif;padding:9px 12px;min-height:40px;cursor:pointer}
+.modes .seg button[aria-pressed="true"]{background:var(--amber);color:#1a1000}
+.modes .mnote{font-size:11.5px;color:var(--dim);width:100%;margin-left:84px}
 #startHero{position:absolute;top:0;right:0;bottom:0;width:62%;background:url(gaia_full.jpg) 62% center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%);opacity:0;transition:opacity .6s;pointer-events:none}
 #startHero span{position:absolute;right:24px;bottom:22px;font:600 13px system-ui;letter-spacing:.2em;color:#bfefff;text-shadow:0 0 12px #000}
 #start.gaia #startHero{opacity:1}
@@ -313,6 +321,7 @@ code.cd{display:block;font-size:18px;letter-spacing:.06em;padding:10px;border-ra
     <button class="ghost" id="pOpts" style="margin:0">Ajustes</button>
     <button class="ghost" id="pNew" style="margin:0;color:#ff9aa8">Novo jogo (apaga o checkpoint)</button>
   </div>
+  <div class="modes" data-modes style="margin-top:12px"></div>
   <div class="trade" style="text-align:left;margin-top:14px"><b>Jogar com amigos</b><p class="small" id="mpInfo">Procurando amigos online…</p></div>
 </div></div>
 <button id="optBtn" class="hud panel" type="button" style="top:310px;right:14px;pointer-events:auto;cursor:pointer;padding:8px 14px;font:600 13px 'Exo 2',sans-serif;color:var(--ink);min-height:44px;margin:0">Ajustes <kbd style="color:var(--amber);font-family:inherit">O</kbd></button>
@@ -702,11 +711,14 @@ const buildGaia = (sk = {}) => {
   // cabeça, rosto e cabelo
   const head = new THREE.Group(); head.position.set(0, .76, 0); torso.add(head);
   const face = M(new THREE.SphereGeometry(.11, 22, 18), skinM, 0, 0, 0, head); face.scale.set(.9, 1.1, .98);
-  if (GAIA_FACE) { const cap = new THREE.Mesh(new THREE.SphereGeometry(.1115, 36, 28, Math.PI / 2 - .95, 1.9, .42, 1.75), new THREE.MeshStandardMaterial({ map: GAIA_FACE, transparent: true, roughness: .55, alphaTest: .02 })); face.add(cap); }
+  if (GAIA_FACE) { const cap = new THREE.Mesh(new THREE.SphereGeometry(.1115, 36, 28, Math.PI / 2 - .95, 1.9, .7, 1.9), new THREE.MeshStandardMaterial({ map: GAIA_FACE, transparent: true, roughness: .55, alphaTest: .02 })); face.add(cap); }
   M(new THREE.SphereGeometry(.03, 10, 8), skinM, 0, -.01, .1, head).scale.set(.6, 1, .6);
   [-1, 1].forEach(sx => {
     const ear = M(new THREE.CylinderGeometry(.022, .022, .018, 14), armor2, sx * .1, .0, -.01, head); ear.rotation.z = Math.PI / 2; M(new THREE.SphereGeometry(.009, 8, 6), gA, sx * .111, .0, -.01, head); });
-  M(new THREE.SphereGeometry(.124, 20, 14, 0, TAU, 0, Math.PI * .55), hairM, 0, .012, -.012, head).rotation.x = -.25;
+  // cabelo aberto na frente (deixa o rosto à mostra) + franja só no alto da testa
+  { const back = M(new THREE.SphereGeometry(.126, 26, 18, Math.PI / 2 + .85, TAU - 1.7, 0, Math.PI * .62), hairM, 0, .01, -.006, head); back.scale.set(.95, 1.08, 1);
+    const top = M(new THREE.SphereGeometry(.127, 26, 10, 0, TAU, 0, Math.PI * .2), hairM, 0, .012, 0, head); top.scale.set(.95, 1.1, 1);
+    [-1, 1].forEach(sx => { const f = M(new THREE.SphereGeometry(.05, 12, 10), hairM, sx * .055, .085, .075, head); f.scale.set(1.2, .55, .6); f.rotation.z = sx * .5; }); }
   const chain = [], locks = [];
   { let par = head, py = .0, pz = -.085; for (let i = 0; i < 5; i++) { const j = new THREE.Group(); j.position.set(0, i ? -.12 : py, i ? 0 : pz); par.add(j); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), hairM); m.scale.set(.12 - i * .012, .08, .05); m.position.y = -.06; j.add(m); chain.push(j); par = j; } }
   [-1, 1].forEach(sx => { let par = head; for (let i = 0; i < 3; i++) { const j = new THREE.Group(); j.position.set(i ? 0 : sx * .095, i ? -.1 : .0, i ? 0 : .02); par.add(j); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hairM); m.scale.set(.035, .07, .04); m.position.y = -.05; j.add(m); locks.push(j); par = j; } });
@@ -1205,9 +1217,11 @@ const A = { x: SHIP.x + 4, z: SHIP.z + 12, y: 0, face: 0, walk: 0, mv: 0, run: f
 const allyG = new THREE.Group(); scene.add(allyG);
 const iceM = new THREE.MeshBasicMaterial({ color: 0x9feaff, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending });
 const ice = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, 2.2, 16, 1, true), iceM); ice.position.y = 1.1; ice.visible = false; allyG.add(ice);
-const setAlly = () => { const ch = CH.id === 'gaia' ? CHARS[0] : CHARS.find(c => c.id === 'gaia'); if (A.rig) allyG.remove(A.rig.model); A.ch = ch; A.rig = ch.build({}); shadowAll(A.rig.model); allyG.add(A.rig.model); $('allyName').textContent = 'ALIADO · ' + ch.name.toUpperCase(); };
+let MODES = (() => { try { return Object.assign({ ally: true, online: true }, JSON.parse(localStorage.getItem('eternum_modes') || '{}')); } catch (e) { return { ally: true, online: true }; } })();
+const setAlly = () => { if (!MODES.ally) { if (A.rig) allyG.remove(A.rig.model); A.rig = null; if (allyTag) allyTag.visible = false; return; } const ch = CH.id === 'gaia' ? CHARS[0] : CHARS.find(c => c.id === 'gaia'); if (A.rig) allyG.remove(A.rig.model); A.ch = ch; A.rig = ch.build({}); shadowAll(A.rig.model); allyG.add(A.rig.model); $('allyName').textContent = 'ALIADO · ' + ch.name.toUpperCase(); };
 allyHook = setAlly; setAlly();
 const donate = () => {
+  if (!A.rig) { say('Você está jogando <b>sem aliado</b>. Ative o aliado no Menu (Esc) se quiser doar tempo.', 4); return; }
   if (d2(P, A) > 6) { say(`Chegue mais perto de ${A.ch.name} para doar tempo.`, 3); return; }
   if (T.bal < 3600) { say('Você precisa de pelo menos 1 hora (3.600 s) para doar.', 4); return; }
   tSpend(3600, 'Doado a ' + A.ch.name); A.tempo = Math.min(A.max + 21600, A.tempo + 3600); if (A.frozen) { A.frozen = false; say(`${A.ch.name} voltou a se mexer! Obrigado pelo tempo.`, 4); }
@@ -1460,6 +1474,18 @@ const toggleFaceCam = () => { if (faceCam) { camYaw = faceCam.y; camDist = faceC
 const toggleClean = () => { const on = document.body.classList.toggle('clean'); say(on ? 'Tela limpa: só o jogo. Toque em 👁 (ou H) para ver as informações.' : 'Informações visíveis.', 2.5); };
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'h' && started && !e.repeat) toggleClean(); });
 let portraitTip = false;
+const saveModes = () => { try { localStorage.setItem('eternum_modes', JSON.stringify(MODES)); } catch (e) {} };
+const renderModes = () => document.querySelectorAll('[data-modes]').forEach(el => {
+  const seg = (key, a, b) => `<div class="seg" role="group"><button type="button" data-m="${key}" data-v="1" aria-pressed="${!!MODES[key]}">${a}</button><button type="button" data-m="${key}" data-v="0" aria-pressed="${!MODES[key]}">${b}</button></div>`;
+  el.innerHTML = `<div class="mrow"><span class="mlbl">Aliado</span>${seg('ally', '🤝 Com aliado', '🚶 Sem aliado')}</div>
+  <div class="mrow"><span class="mlbl">Modo</span>${seg('online', '👥 Com amigos', '🎧 Sozinho')}</div>
+  <div class="mrow"><span class="mnote">${MODES.ally ? 'Um aliado te acompanha e ajuda contra monstros (você pode doar tempo a ele).' : 'Só você no planeta: mais difícil e sem doar tempo.'} ${MODES.online ? 'Quem abrir o jogo pelo link compartilhado aparece no seu mapa.' : 'Ninguém te vê e você não vê ninguém.'}</span></div>`; });
+document.addEventListener('click', e => { const b = e.target.closest('[data-modes] button[data-m]'); if (!b) return;
+  const k = b.dataset.m, v = b.dataset.v === '1'; if (MODES[k] === v) return; MODES[k] = v; saveModes(); renderModes();
+  if (k === 'ally') { setAlly(); if (v && A.rig) { A.x = P.x - 2; A.z = P.z - 2; A.frozen = false; } }
+  if (k === 'online' && !v && room) { try { room.presence({ g: null }); } catch (_) {} }
+  say(k === 'ally' ? (v ? 'Aliado <b>ativado</b>.' : 'Jogando <b>sem aliado</b>.') : (v ? 'Modo <b>com amigos</b>.' : 'Modo <b>sozinho</b>.'), 2.5); });
+renderModes();
 $('goFS').onclick = toggleFS; $('pFS').onclick = toggleFS;
 // mostra se cada liga/desliga está LIGADO ou desligado (teclado e botões de toque)
 const syncStates = () => { const st = { f: !!P.lamp, m: !muted, g: guideOn, r: !!keys['shift'], n: autoAim };
@@ -1984,13 +2010,13 @@ const syncGhosts = list => { const seen = new Set(); let n = 0;
     gh.t = g; });
   [...ghosts.keys()].forEach(k => { if (!seen.has(k)) { ghostG.remove(ghosts.get(k).grp); ghosts.delete(k); } });
   mpPeers = n; renderMp(); };
-const animGhosts = (ts, dt) => { ghosts.forEach(gh => { const g = gh.t; if (!g) return; const vis = g.w === world && (world === 'oryn' || world === 'thessa'); gh.grp.visible = vis; if (!vis) return;
+const animGhosts = (ts, dt) => { ghostG.visible = MODES.online; if (!MODES.online) return; ghosts.forEach(gh => { const g = gh.t; if (!g) return; const vis = g.w === world && (world === 'oryn' || world === 'thessa'); gh.grp.visible = vis; if (!vis) return;
   gh.x += (g.x - gh.x) * .2; gh.z += (g.z - gh.z) * .2; gh.y += (g.y - gh.y) * .3; let df = g.f - gh.f; df = Math.atan2(Math.sin(df), Math.cos(df)); gh.f += df * .25;
   gh.grp.position.set(gh.x, gh.y, gh.z); gh.grp.rotation.y = gh.f; if (g.mv) gh.walk += dt * (g.run ? 13 : 9); const r = gh.r, sw = g.mv ? Math.sin(gh.walk) : 0;
   if (r.pose) r.pose({ ph: gh.walk, mv: g.mv, run: g.run, air: false, aim: !!g.aim, idle: g.mv ? 0 : 3, ts }); else { r.legL.rotation.x = sw * .8; r.legR.rotation.x = -sw * .8; r.armL.rotation.x = -sw * .7; r.armR.rotation.x = sw * .7; } r.anim(ts, g.mv); }); };
 let mpT = 0;
 const sendPresence = dt => { if (!room) return; mpT -= dt; if (mpT > 0) return; mpT = .1;
-  const show = started && (world === 'oryn' || world === 'thessa') && $('start').style.display === 'none';
+  const show = MODES.online && started && (world === 'oryn' || world === 'thessa') && $('start').style.display === 'none';
   room.presence({ g: show ? { x: Math.round(P.x * 100) / 100, z: Math.round(P.z * 100) / 100, y: Math.round(P.y * 100) / 100, f: Math.round(P.face * 100) / 100, ch: CH.id, sk: store.equipped, mv: P.moving ? 1 : 0, run: keys['shift'] ? 1 : 0, aim: (P.aimT || 0) > 0 ? 1 : 0, w: world } : null }).catch(() => {}); };
 if (window.claude && typeof window.claude.use === 'function') window.claude.use('room').then(r => { if (!r) { renderMp(); return; } room = r; r.onPeers(ch => syncGhosts(ch.peers), () => { room = null; renderMp(); }); renderMp(); }).catch(() => renderMp());
 
