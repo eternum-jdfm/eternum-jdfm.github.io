@@ -747,7 +747,7 @@ const expSvg = 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://ww
 const CHARS = [
   { id: 'k7', name: 'K7', tag: 'Macaco astronauta', img: 'k7.jpg', build: buildK7, jump: 11.5, drain: 9, desc: 'K7, o macaco de pelúcia mais corajoso da galáxia. Habilidades: pulo de macaco (pula bem mais alto) e bomba (tecla B) que explode nos inimigos.' },
   { id: 'gaia', name: 'Gaia', tag: 'Guerreira do futuro', img: 'gaia.jpg', build: buildGaia, jump: 10.5, drain: 7, desc: 'Gaia, guerreira do tempo. Habilidade: arma desintegradora (tiro com o botão esquerdo). A armadura mostra o tempo dela.' },
-  { id: 'exp', name: 'Cartógrafa', tag: 'Exploradora da Horizonte', img: expSvg, build: buildExp, jump: 9, drain: 6, desc: 'A Cartógrafa mapeia mundos desconhecidos. Habilidade: lanterna econômica (a bateria dura 50% mais).' },
+  { id: 'exp', name: 'Zzeru', tag: 'Exploradora da Horizonte', img: expSvg, build: buildExp, jump: 9, drain: 6, desc: 'Zzeru, a cartógrafa, mapeia mundos desconhecidos. Habilidade: lanterna econômica (a bateria dura 50% mais).' },
   { id: 'next', name: '???', tag: 'Chega na próxima edição', locked: true }
 ];
 
@@ -1459,7 +1459,7 @@ drawPick();
 let started = false;
 ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { if (ac && ac.state === 'suspended') ac.resume(); }));
 document.addEventListener('click', e => { if (e.target.closest('button')) SND.click(); });
-$('go').onclick = () => { $('start').style.display = 'none'; if (started) { paused = overlaysOpen(); say('De volta ao jogo' + (CH ? ` com ${CH.name}` : '') + '!', 3); return; } started = true; $('go').textContent = 'Continuar'; paused = false; audioInit(); learn('nave'); setTimeout(() => say((CH.id === 'k7' ? 'Bem-vindo a Oryn, K7! ' : 'Bem-vinda a Oryn, Cartógrafa! ') + 'Sistemas danificados. Colete <b>4 ferritas</b> (rochas cinzentas) e <b>3 cristais</b> (azuis) e volte aqui. Cuidado quando escurecer.', 9), 2600); };
+$('go').onclick = () => { $('start').style.display = 'none'; if (started) { paused = overlaysOpen(); say('De volta ao jogo' + (CH ? ` com ${CH.name}` : '') + '!', 3); return; } started = true; $('go').textContent = 'Continuar'; paused = false; audioInit(); learn('nave'); setTimeout(() => say((CH.id === 'k7' ? 'Bem-vindo a Oryn, K7! ' : 'Bem-vinda a Oryn, Zzeru! ') + 'Sistemas danificados. Colete <b>4 ferritas</b> (rochas cinzentas) e <b>3 cristais</b> (azuis) e volte aqui. Cuidado quando escurecer.', 9), 2600); };
 $('jClose').onclick = toggleJournal;
 $('cont').onclick = () => { $('end').style.display = 'none'; paused = overlaysOpen(); if (!cardFinal && stage === 4) say('Núcleo de Ressonância guardado! Volte à nave (siga o feixe azul). O motor também precisa de <b>2 ferritas</b>.', 9); };
 
