@@ -1,0 +1,23 @@
+ETERNUM
+Copyright (c) 2026 João Daniel F. Moura. Todos os direitos reservados.
+
+Este jogo (código, imagens, personagens, nomes, textos, sons e marca ETERNUM)
+pertence a João Daniel F. Moura.
+
+É permitido:
+- jogar o ETERNUM gratuitamente pelo link oficial;
+- compartilhar o link oficial do jogo.
+
+NÃO é permitido, sem autorização por escrito do autor:
+- copiar, modificar ou redistribuir o código ou os arquivos do jogo;
+- publicar o jogo ou partes dele em outros sites, lojas ou aplicativos;
+- vender, alugar ou usar comercialmente o jogo, seus personagens ou a marca ETERNUM.
+
+Contato para licenciamento: pelo perfil do autor no GitHub.
+
+---
+
+ETERNUM
+Copyright (c) 2026 João Daniel F. Moura. All rights reserved.
+No part of this game may be copied, modified, redistributed or used
+commercially without the author's written permission.
