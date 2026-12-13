@@ -1,4 +1,4 @@
-// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.3.0
+// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.4.1
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -479,9 +479,10 @@ const prepara = (gltf, altura) => {
   raiz.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; [].concat(o.material).forEach(m => { m.userData.lin = 1; if (m.map) m.map.anisotropy = 4; }); } });
   const g = new T3.Group(); g.add(raiz); g.userData.lin = 1; return g;
 };
+const achaBase = async def => { for (const b of [def.arq, def.arq.replace('modelos/', '')]) if (await existe(b + '.glb')) return b; return null; };
 const carregaModelo = async (loader, def) => {
-  const base = def.arq;
-  if (!(await existe(base + '.glb'))) return null;
+  const base = await achaBase(def);
+  if (!base) return null;
   const gltf = await carregaGLB(loader, base + '.glb');
   const g = prepara(gltf, def.altura);
   const mixer = new T3.AnimationMixer(g.children[0]); const acoes = {};
@@ -498,7 +499,7 @@ const carregaModelo = async (loader, def) => {
 const GLB = {};
 const carregaModelos = async () => {
   try {
-    const tem = await Promise.all(Object.values(MODELOS).map(d => existe(d.arq + '.glb')));
+    const tem = await Promise.all(Object.values(MODELOS).map(achaBase));
     if (!tem.some(Boolean)) return;
     await carregaScript(GLTF_URL);
     const loader = new T3.GLTFLoader();
