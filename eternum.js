@@ -1,4 +1,4 @@
-// ETERNUM · núcleo do jogo · versão 2.0.0
+// ETERNUM · motor de Oryn e Thessa (Capítulos 5 e 6) · versão 2.1.0
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 
 {
@@ -1044,6 +1044,7 @@ const animDevs = ts => { DEVS.forEach(dv => { if (dv.w !== world || dv.dead > 0)
 // ---------- controles ----------
 addEventListener('keydown', e => {
   if (splashOn) { e.preventDefault(); closeSplash(); return; }
+  if (window.ETERNUM_PAUSA) return;
   const k = e.key.toLowerCase(); keys[k] = true;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   if (e.repeat) return;
@@ -1677,6 +1678,7 @@ const showErr = e => { if (errShown > 2) return; errShown++; const b = $('errBox
 addEventListener('error', ev => showErr(ev.error || ev.message));
 const loop = now => {
   requestAnimationFrame(loop);
+  if (window.ETERNUM_PAUSA) return; // a campanha começa na Terra: o motor de Oryn (Capítulo 5) fica guardado e parado
   try { frame(now); } catch (e) { showErr(e); }
 };
 const frame = now => {
