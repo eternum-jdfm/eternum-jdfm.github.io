@@ -1,4 +1,4 @@
-// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.4.1
+// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.5.0
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -83,7 +83,7 @@ const texRuna = () => canv(256, 512, (g, w, h) => {
 let ativo = false, renderer, scene, cam, sol, hemi, wrap, raf = 0, ultimo = 0, tempo = 0;
 let ui = {}, keys = {}, audio = null;
 const J = { x: 0, z: 12, y: 0, vy: 0, face: Math.PI, chao: true, vel: 0, forma: 'A', energia: 100, anda: 0, bloq: false };
-const camS = { yaw: Math.PI, pitch: .32, dist: 6.6, cine: null };
+const camS = { yaw: Math.PI, pitch: .26, dist: 4.4, cine: null };
 let S = null; // progresso salvo
 const novoS = () => ({ v: 1, cap: 1, m: 0, passo: 0, forma: 'A', poderes: [], frag: [], pegadas: 0, faiscas: 0, pos: { x: 0, z: 12, face: Math.PI }, feito: false, k7piscou: false });
 let colisores = []; // círculos {x,z,r}
@@ -454,7 +454,7 @@ const existe = async url => { try { const r = await fetch(url, { method: 'HEAD',
 const carregaScript = src => new Promise((ok, erro) => { if (T3.GLTFLoader) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
 const NOMES_ANIM = { parado: /idle|parad|stand|breath/i, andar: /walk|andar|anda/i, correr: /run|corr|sprint|jog/i, pulo: /jump|pul/i };
 const classifica = (nome, padrao) => { for (const k in NOMES_ANIM) if (NOMES_ANIM[k].test(nome)) return k; return padrao; };
-const carregaGLB = (loader, url) => new Promise((ok, erro) => loader.load(url, ok, undefined, erro));
+const carregaGLB = (loader, url, prog) => new Promise((ok, erro) => loader.load(url, ok, e => { if (prog && e.total) prog(e.loaded / e.total); }, erro));
 // remove a plataforma redonda que alguns modelos do Meshy trazem embaixo dos pés
 const tiraPlataforma = raiz => raiz.traverse(o => {
   if (!o.isMesh || !o.geometry.index) return;
@@ -483,7 +483,7 @@ const achaBase = async def => { for (const b of [def.arq, def.arq.replace('model
 const carregaModelo = async (loader, def) => {
   const base = await achaBase(def);
   if (!base) return null;
-  const gltf = await carregaGLB(loader, base + '.glb');
+  const gltf = await carregaGLB(loader, base + '.glb', def.prog);
   const g = prepara(gltf, def.altura);
   const mixer = new T3.AnimationMixer(g.children[0]); const acoes = {};
   gltf.animations.forEach((clip, i) => { const k = classifica(clip.name, i === 0 ? 'parado' : 'andar'); if (!acoes[k]) acoes[k] = mixer.clipAction(clip); });
@@ -497,17 +497,22 @@ const carregaModelo = async (loader, def) => {
   return { g, mixer, acoes };
 };
 const GLB = {};
+// carrega os modelos realistas ANTES de começar (com barra de progresso); se algo falhar, mostra o motivo
 const carregaModelos = async () => {
-  try {
-    const tem = await Promise.all(Object.values(MODELOS).map(achaBase));
-    if (!tem.some(Boolean)) return;
-    await carregaScript(GLTF_URL);
-    const loader = new T3.GLTFLoader();
-    for (const k of Object.keys(MODELOS)) {
-      try { const m = await carregaModelo(loader, MODELOS[k]); if (m && ativo) { GLB[k] = m; encaixaModelo(k); } }
-      catch (e) { console.warn('modelo', k, e); }
-    }
-  } catch (e) { console.warn('modelos 3D', e); }
+  const chaves = Object.keys(MODELOS); const prog = {}; const falhas = [];
+  const tem = await Promise.all(chaves.map(k => achaBase(MODELOS[k])));
+  const usar = chaves.filter((k, i) => tem[i]);
+  if (!usar.length) return falhas;
+  const mostra = () => { const p = usar.reduce((a, k) => a + (prog[k] || 0), 0) / usar.length; ui.tCardC.innerHTML = `<div class="cap">CAPÍTULO 1 · TERRA</div><h2>Carregando JohnJohn e K7…</h2><div style="height:12px;border-radius:6px;background:#1a1838;overflow:hidden;margin:16px 0"><i style="display:block;height:100%;width:${Math.round(p * 100)}%;background:#62d8ff"></i></div><p style="color:#bbb">${Math.round(p * 100)}% · os personagens realistas são arquivos grandes; na primeira vez pode levar até 1 minuto.</p>`; };
+  ui.tCard.style.display = 'grid'; mostra();
+  try { await carregaScript(GLTF_URL); } catch (e) { falhas.push('não consegui baixar o leitor de modelos 3D (internet)'); return falhas; }
+  const loader = new T3.GLTFLoader();
+  await Promise.all(usar.map(async k => {
+    MODELOS[k].prog = f => { prog[k] = f; mostra(); };
+    try { const m = await carregaModelo(loader, MODELOS[k]); prog[k] = 1; mostra(); if (m && ativo) { GLB[k] = m; encaixaModelo(k); } }
+    catch (e) { falhas.push(k + ': ' + (e && e.message ? e.message : e)); }
+  }));
+  return falhas;
 };
 const encaixaModelo = k => {
   const u = jj.userData, m = GLB[k];
@@ -864,7 +869,7 @@ const atualiza = dt => {
   const alvoV = mag * (corre ? 8.2 : 4.3) * (J.forma === 'B' ? 1.12 : 1);
   J.vel = lerp(J.vel, alvoV, clamp(dt * 10, 0, 1));
   if (mag > .05) {
-    const ang = Math.atan2(mx, mz) + camS.yaw + Math.PI; // relativo à câmera
+    const ang = Math.atan2(mx, mz) + camS.yaw; // relativo à câmera: ↑/W frente, ↓/S trás, →/D direita, ←/A esquerda
     let df = ang - J.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2; J.face += df * clamp(dt * 12, 0, 1);
   }
   if (J.vel > .01) { const [nx, nz] = colide(J.x + Math.sin(J.face) * J.vel * dt, J.z + Math.cos(J.face) * J.vel * dt); J.x = nx; J.z = nz; }
@@ -1005,10 +1010,15 @@ const iniciar = () => {
   addEventListener('contextmenu', bloqCtx);
   ui.tMenuB.onclick = abreMenu; ui.tDlg.onclick = proxFala;
   montarToque(); tamanho();
-  for (const k in GLB) delete GLB[k]; carregaModelos();
-  objetivo('');
-  if (!sv) intro(); else { titulo('CAPÍTULO 1 · CHECKPOINT', 'O Despertar na Terra', 2.6); atualizaObjetivo(); }
+  for (const k in GLB) delete GLB[k];
+  objetivo(''); jj.visible = false; J.bloq = true;
   ultimo = performance.now(); raf = requestAnimationFrame(laco);
+  carregaModelos().then(falhas => {
+    if (!ativo) return;
+    ui.tCard.style.display = 'none'; jj.visible = true; J.bloq = false;
+    if (falhas.length) aviso('Não consegui carregar: ' + falhas.join(' · ') + '. Mande um print para o suporte.', 12);
+    if (!sv) intro(); else { titulo('CAPÍTULO 1 · CHECKPOINT', 'O Despertar na Terra', 2.6); atualizaObjetivo(); }
+  });
 };
 const bloqCtx = e => { if (ativo) e.preventDefault(); };
 const sair = () => {
@@ -1023,5 +1033,5 @@ const sair = () => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { glb: () => Object.keys(GLB).map(k => k + ':' + Object.keys(GLB[k].acoes).join('+')), visivel: () => ({ corpo: jj.userData.corpo.visible, A: GLB.jjA ? GLB.jjA.g.visible : null, B: GLB.jjB ? GLB.jjB.g.visible : null }), mover: (x, z) => { J.x = x; J.z = z; J.y = hgt(x, z); }, usar: () => perto && perto.acao(), fala: () => proxFala(), pulso, missao: () => MISSOES[S.m] && MISSOES[S.m].id, perto: () => perto && perto.rotulo, faiscas: () => faiscas.map(f => f.g.position.clone()), trans: () => !!trans, intro: () => introOn, pulaIntro, face: a => { J.face = a; } } };
+  _teste: { cam: () => ({ x: cam.position.x, z: cam.position.z }), glb: () => Object.keys(GLB).map(k => k + ':' + Object.keys(GLB[k].acoes).join('+')), visivel: () => ({ corpo: jj.userData.corpo.visible, A: GLB.jjA ? GLB.jjA.g.visible : null, B: GLB.jjB ? GLB.jjB.g.visible : null }), mover: (x, z) => { J.x = x; J.z = z; J.y = hgt(x, z); }, usar: () => perto && perto.acao(), fala: () => proxFala(), pulso, missao: () => MISSOES[S.m] && MISSOES[S.m].id, perto: () => perto && perto.rotulo, faiscas: () => faiscas.map(f => f.g.position.clone()), trans: () => !!trans, intro: () => introOn, pulaIntro, face: a => { J.face = a; } } };
 })();
