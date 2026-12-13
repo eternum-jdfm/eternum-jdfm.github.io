@@ -1,4 +1,4 @@
-// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.5.0
+// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.5.1
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -462,7 +462,7 @@ const tiraPlataforma = raiz => raiz.traverse(o => {
   const bb = g.boundingBox, h = bb.max.y - bb.min.y, cx = (bb.max.x + bb.min.x) / 2, cz = (bb.max.z + bb.min.z) / 2;
   let rPerna = 0, rBaixo = 0, topo = -1e9;
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) - bb.min.y, r = Math.hypot(p.getX(i) - cx, p.getZ(i) - cz); if (y > .12 * h && y < .3 * h) rPerna = Math.max(rPerna, r); if (y < .08 * h) rBaixo = Math.max(rBaixo, r); }
-  if (rBaixo < rPerna * 1.3) return; // não tem plataforma
+  if (rBaixo < rPerna * 1.8 || rBaixo < .25 * h) return; // não tem plataforma (botas largas não contam)
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) - bb.min.y, r = Math.hypot(p.getX(i) - cx, p.getZ(i) - cz); if (y < .1 * h && r > rPerna * 1.15) topo = Math.max(topo, p.getY(i)); }
   const novo = []; for (let t = 0; t < idx.length; t += 3) { const m = Math.max(p.getY(idx[t]), p.getY(idx[t + 1]), p.getY(idx[t + 2])); if (m > topo + .002 * h) novo.push(idx[t], idx[t + 1], idx[t + 2]); }
   g.setIndex(novo); g.computeBoundingBox(); g.computeBoundingSphere();
