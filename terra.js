@@ -1,4 +1,4 @@
-// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.6.0 (Capítulo 2)
+// ETERNUM · Capítulo 1 — O Despertar na Terra · módulo terra.js · versão 2.6.1 (Capítulo 2)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -139,6 +139,8 @@ const CSS = `
 #terra .t-titulo b{display:block;font-family:Orbitron,"Exo 2",sans-serif;font-size:clamp(26px,4vw,44px);letter-spacing:.05em}
 #terra .t-menu{position:absolute;top:14px;right:14px;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,24,.5);color:#dde;font:700 13px "Exo 2",sans-serif;cursor:pointer}
 #terra .t-k7{position:absolute;bottom:44px;left:14px;padding:6px 10px;border-radius:8px;background:rgba(10,12,24,.55);border:1px solid rgba(255,200,60,.35);font-size:13px;display:none}
+#terra .t-cap2{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:12px;background:#ffb347;color:#2a1600;font:800 16px "Exo 2",sans-serif;cursor:pointer;display:none;box-shadow:0 6px 24px rgba(255,179,71,.45);animation:pulsa 1.6s infinite}
+@keyframes pulsa{50%{box-shadow:0 0 34px rgba(255,179,71,.9)}}
 #terra .t-touch{display:none}
 #terra.toque .t-touch{display:block}
 #terra .t-stick{position:absolute;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(10,12,24,.25)}
@@ -163,6 +165,7 @@ const montarUI = () => {
   <div class="t-titulo" id="tTit"><small id="tTitS"></small><b id="tTitB"></b></div>
   <div class="t-flash" id="tFlash"></div>
   <button class="t-menu" id="tMenuB" type="button">Menu (Esc)</button>
+  <button class="t-cap2" id="tCap2" type="button">▶ Começar o Capítulo 2</button>
   <div class="t-touch"><div class="t-stick" id="tStick"><i id="tStickI"></i></div>
     <div class="t-bts"><button id="tbTroca" hidden>TROCA</button><button id="tbCereal" hidden>FLOCOS</button><button id="tbPoder" hidden>PODER</button><button id="tbTrans" hidden>ÓCULOS</button><button id="tbE">USAR</button><button id="tbPulo">PULAR</button><button id="tbCorre">CORRER</button></div></div>
   <div class="t-card" id="tCard"><div id="tCardC"></div></div>`;
@@ -442,6 +445,15 @@ const alienPip = () => {
 };
 
 
+// ===== gestos (atirar, arremessar, pegar) por cima da caminhada =====
+const acao = (E, tipo, dur) => { E.acao = { tipo, t: 0, dur }; };
+const poseAcao = (r, E, dt) => {
+  const a = E.acao; if (!a || !r) return; a.t += dt; const k = Math.sin(Math.min(1, a.t / a.dur) * Math.PI);
+  if (a.tipo === 'tiro') { r.ombro[0].rotation.x = -1.45 * Math.min(1, a.t / (a.dur * .3)) * (a.t > a.dur * .7 ? k * 1.6 : 1); r.ombro[0].rotation.z = .1; r.antebraco[0].rotation.x = -.05; r.tronco.rotation.y = -.18 * k; }
+  if (a.tipo === 'arremesso') { const f = a.t / a.dur; r.ombro[0].rotation.x = f < .35 ? .9 * (f / .35) : lerp(.9, -1.7, Math.min(1, (f - .35) / .3)) * (f > .8 ? (1 - f) / .2 : 1); r.antebraco[0].rotation.x = -.4; r.tronco.rotation.y = (f < .35 ? .3 : -.35) * k; }
+  if (a.tipo === 'pegar') { r.tronco.rotation.x = .55 * k; r.ombro[0].rotation.x = r.ombro[1].rotation.x = -1.0 * k; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.3 * k; r.coxa[0].rotation.x = r.coxa[1].rotation.x = -.45 * k; r.canela[0].rotation.x = r.canela[1].rotation.x = .8 * k; }
+  if (a.t >= a.dur) E.acao = null;
+};
 // ===== esqueleto automático para modelos sem esqueleto (Meshy "texture") =====
 // Detecta quadril, joelhos, ombros e cotovelos pela forma do corpo e cria um esqueleto simples.
 const autoEsqueleto = (T3x, mesh) => { const T3 = T3x;
@@ -648,7 +660,7 @@ const animaModelos = dt => {
   const real = GLB[J.forma === 'A' ? 'jjA' : 'jjB'];
   Object.values(GLB).forEach(m => m.mixer.update(dt));
   if (!real) return;
-  if (real.rig) { poseAndar(real.rig, J.anda, clamp(J.vel / 8.2, 0, 1), !J.chao); const m = real.g.children[0]; if (real.y0 === undefined) real.y0 = m.position.y; m.position.y = real.y0 + (J.chao ? Math.abs(Math.sin(J.anda)) * .03 * clamp(J.vel / 8.2, 0, 1) : 0); return; }
+  if (real.rig) { poseAndar(real.rig, J.anda, clamp(J.vel / 8.2, 0, 1), !J.chao); poseAcao(real.rig, J, dt); const m = real.g.children[0]; if (real.y0 === undefined) real.y0 = m.position.y; m.position.y = real.y0 + (J.chao ? Math.abs(Math.sin(J.anda)) * .03 * clamp(J.vel / 8.2, 0, 1) : 0); return; }
   if (!Object.keys(real.acoes).length) { // modelo sem esqueleto: balanço suave ao andar
     const amp = clamp(J.vel / 8.2, 0, 1), m = real.g.children[0];
     m.position.y = (real.y0 === undefined ? (real.y0 = m.position.y) : real.y0) + (J.chao ? Math.abs(Math.sin(J.anda)) * .05 * amp : .04);
@@ -743,7 +755,7 @@ const atualizaObjetivo = () => {
     const c2 = C2();
     if (c2.falha) { objetivo('Recuperação: leve o K7 até a <b>pedra antiga</b> para recarregar as luvas'); objs.farol.visible = true; objs.farol.position.set(PEDRA.x, hgt(PEDRA.x, PEDRA.z), PEDRA.z); return; }
     if (c2.feito) { objetivo('Capítulo 2 concluído · explore à vontade · <b>C</b> troca de personagem'); objs.farol.visible = false; return; }
-  } else if (S.feito) { objetivo('Capítulo 1 concluído · explore à vontade' + (S.poderes.includes('oculos') ? ' · <b>X</b> tira/põe os óculos' : '')); objs.farol.visible = false; return; }
+  } else if (S.feito) { objetivo('Capítulo 1 concluído · clique em <b>Começar o Capítulo 2</b> (no alto da tela) ou explore' + (S.poderes.includes('oculos') ? ' · <b>X</b> tira/põe os óculos' : '')); objs.farol.visible = false; return; }
   const p = passoAtual(); if (!p) return;
   let t = p.txt; const id = LISTA()[S.m].id;
   if (id === 'pulso') t += ` (${S.frag.length}/3)`;
@@ -830,7 +842,7 @@ const aposTransformacao = () => {
 const pulso = () => {
   if (J.bloq || J.forma !== 'B' || !S.poderes.includes('pulso')) return;
   if (J.energia < 18) { aviso('Energia baixa. Espere um pouco para recarregar.', 1.5); return; }
-  J.energia -= 18; som('tiro');
+  J.energia -= 18; som('tiro'); acao(J, 'tiro', .5);
   // mira automática: faísca mais próxima à frente
   let alvo = null, melhor = 1e9; const fx = Math.sin(J.face), fz = Math.cos(J.face);
   faiscas.forEach(f => { const dx = f.g.position.x - J.x, dz = f.g.position.z - J.z, d = Math.hypot(dx, dz); if (d < 26 && (dx * fx + dz * fz) / d > .2 && d < melhor) { melhor = d; alvo = f; } });
@@ -1034,13 +1046,13 @@ const criaMae = () => {
 const comeCereal = () => {
   const c2 = C2(); if (ctrlEnt() !== K) { aviso('Os Flocos Estelares são para o K7. Troque com <b>C</b>.', 2.5); return; }
   if (c2.cereal <= 0) { aviso('Sem Flocos Estelares. Procure caixas azuis brilhando ou peça ao Pip.', 3); return; }
-  c2.cereal--; K.forca = 20; K.vida = 100; K.energia = 100; som('ok'); explosao(new T3.Vector3(K.x, K.y + 1, K.z), 0xffd23f, 30);
+  c2.cereal--; acao(K, 'pegar', .7); K.forca = 20; K.vida = 100; K.energia = 100; som('ok'); explosao(new T3.Vector3(K.x, K.y + 1, K.z), 0xffd23f, 30);
   aviso('<b>Crunch!</b> Força ×3, salto maior e energia cheia por 20 segundos.', 3); salvar(true);
 };
 const lancaBanana = () => {
   if (ctrlEnt() !== K || K.bloq || J.bloq) return;
   if (K.cd > 0) return; if (K.energia < 10) { aviso('O K7 está sem energia. Espere um pouco ou coma Flocos Estelares (R).', 2); return; }
-  K.cd = .8; K.energia -= 10; som('tiro');
+  K.cd = .8; K.energia -= 10; som('tiro'); acao(K, 'arremesso', .55);
   let alvo = null, melhor = 1e9; const fx = Math.sin(K.face), fz = Math.cos(K.face);
   const cand = drones.filter(d => !d.caindo).map(d => ({ obj: d, p: d.g.position })); if (mae) cand.push({ obj: mae, p: mae.g.position });
   cand.forEach(c => { const dx = c.p.x - K.x, dz = c.p.z - K.z, d = Math.hypot(dx, dz); if (d < 34 && (dx * fx + dz * fz) / d > -.2 && d < melhor) { melhor = d; alvo = c.obj; } });
@@ -1139,7 +1151,7 @@ const atualizaCap2 = dt => {
   if (k7Mundo.g.visible) {
     k7Mundo.g.position.set(K.x, K.y, K.z); if (!cena || cena.fase !== 'trans') k7Mundo.g.rotation.y = K.face;
     K.anda += dt * K.vel * 2.3; const amp = clamp(K.vel / 9, 0, 1);
-    const r = GLB.k7R && GLB.k7R.rig; if (k7Mundo.real.visible && r) poseAndar(r, K.anda, amp, !K.chao);
+    const r = GLB.k7R && GLB.k7R.rig; if (k7Mundo.real.visible && r) { poseAndar(r, K.anda, amp, !K.chao); poseAcao(r, K, dt); }
     else if (k7Mundo.real.visible) k7Mundo.real.position.y = Math.abs(Math.sin(K.anda)) * .06 * amp;
     if (K.forca > 0) { k7Mundo.aura.material.opacity = .35 + Math.sin(tempo * 8) * .15; k7Mundo.aura.rotation.z += dt * 3; k7Mundo.luz.intensity = 1.6; }
     else if (!cena) { k7Mundo.aura.material.opacity = 0; k7Mundo.luz.intensity = 0; }
@@ -1157,9 +1169,9 @@ const atualizaCap2 = dt => {
         const ct = cestaMalha(); ct.position.set(g.position.x, ch, g.position.z); scene.add(ct); linearizar(ct); coletaveis.push({ g: ct, tipo: 'cesta' }); d.morto = true; salvar(true); } } });
   drones = drones.filter(d => !d.morto);
   coletaveis = coletaveis.filter(c => { c.g.rotation.y += dt; const pe = [J, K].some(e => Math.hypot(e.x - c.g.position.x, e.z - c.g.position.z) < 1.4 && (e === J || k7Mundo.g.visible));
-    if (pe) { scene.remove(c.g); c2.cestas++; som('pega'); aviso(`Cesta recuperada! (${c2.cestas}/2)`, 2); atualizaObjetivo(); if (c2.cestas >= 2 && LISTA()[S.m] && LISTA()[S.m].id === 'drones') dialogo([['JohnJohn', 'As duas cestas! Vamos levar pro Pip. Ele deve saber de onde vêm esses drones.']], avanca); salvar(true); return false; } return true; });
+    if (pe) { scene.remove(c.g); c2.cestas++; som('pega'); acao(ctrlEnt(), 'pegar', .8); aviso(`Cesta recuperada! (${c2.cestas}/2)`, 2); atualizaObjetivo(); if (c2.cestas >= 2 && LISTA()[S.m] && LISTA()[S.m].id === 'drones') dialogo([['JohnJohn', 'As duas cestas! Vamos levar pro Pip. Ele deve saber de onde vêm esses drones.']], avanca); salvar(true); return false; } return true; });
   // cereais
-  cereais.forEach((c, i) => { if (c.pego) return; c.g.rotation.y += dt; if ([J, K].some(e => Math.hypot(e.x - c.x, e.z - c.z) < 1.3 && (e === J || k7Mundo.g.visible))) { c.pego = true; c.g.visible = false; c2.cereal++; (c2.cerealPegos = c2.cerealPegos || []).push(i); som('pega'); aviso(`Flocos Estelares! (você tem ${c2.cereal}) · K7 come com <b>R</b>`, 3); salvar(true); } });
+  cereais.forEach((c, i) => { if (c.pego) return; c.g.rotation.y += dt; if ([J, K].some(e => Math.hypot(e.x - c.x, e.z - c.z) < 1.3 && (e === J || k7Mundo.g.visible))) { c.pego = true; c.g.visible = false; c2.cereal++; acao(ctrlEnt(), 'pegar', .8); (c2.cerealPegos = c2.cerealPegos || []).push(i); som('pega'); aviso(`Flocos Estelares! (você tem ${c2.cereal}) · K7 come com <b>R</b>`, 3); salvar(true); } });
   // armadilhas
   if (E === K && !c2.falha) armadilhas.forEach(a => { if (!c2.armadilhas[a.i] && Math.hypot(K.x - a.x, K.z - a.z) < .95 && K.chao) caiArmadilha(a); });
   // coletor-mãe
@@ -1195,7 +1207,7 @@ const tecla = (e, down) => {
   if (k === 'escape') { if (ui.tCard.style.display === 'grid' && !S.feito) return; abreMenu(); return; }
   if (ui.tDlg.style.display === 'block') { if (k === 'e' || k === ' ' || k === 'enter') proxFala(); return; }
   if (introOn) { pulaIntro(); return; }
-  if (k === 'e' && perto && !J.bloq) perto.acao();
+  if (k === 'e' && perto && !J.bloq) { acao(ctrlEnt(), 'pegar', .8); perto.acao(); }
   if (k === ' ') pula();
   if (k === 'f') { if (ctrlEnt() === K) lancaBanana(); else pulso(); }
   if (k === 'c') trocar();
@@ -1230,7 +1242,7 @@ const montarToque = () => {
   renderer.domElement.addEventListener('touchend', () => { olhar = null; });
   const bt = (id, f) => $(id).addEventListener('touchstart', e => { e.preventDefault(); f(); }, { passive: false });
   bt('tbPulo', pula); bt('tbTroca', trocar); bt('tbCereal', comeCereal);
-  bt('tbE', () => { if (ui.tDlg.style.display === 'block') proxFala(); else if (perto && !J.bloq) perto.acao(); });
+  bt('tbE', () => { if (ui.tDlg.style.display === 'block') proxFala(); else if (perto && !J.bloq) { acao(ctrlEnt(), 'pegar', .8); perto.acao(); } });
   bt('tbCorre', () => { toque.corre = !toque.corre; $('tbCorre').style.background = toque.corre ? 'rgba(98,216,255,.5)' : ''; });
   bt('tbPoder', () => { if (ctrlEnt() === K) lancaBanana(); else pulso(); }); bt('tbTrans', alternaOculos);
 };
@@ -1323,7 +1335,7 @@ const atualiza = dt => {
   // fragmentos + ping do relógio
   if (S.cap === 1 && MISSOES[S.m] && MISSOES[S.m].id === 'pulso') {
     let md = 1e9; objs.frag.forEach((f, i) => { if (S.frag.includes(i)) return; const d = Math.hypot(J.x - f.x, J.z - f.z); md = Math.min(md, d); f.l.intensity = d < 12 ? 1.2 : 0; f.cr.material.emissiveIntensity = d < 12 ? 1.6 : .4;
-      if (d < 1.6) { S.frag.push(i); f.g.visible = false; som('pega'); explosao(f.g.position.clone().setY(f.g.position.y + .5), 0x62d8ff, 18); aviso(`Fragmento ${S.frag.length}/3. Está morno e vibra na mão.`, 2.5);
+      if (d < 1.6) { S.frag.push(i); f.g.visible = false; som('pega'); acao(J, 'pegar', .8); explosao(f.g.position.clone().setY(f.g.position.y + .5), 0x62d8ff, 18); aviso(`Fragmento ${S.frag.length}/3. Está morno e vibra na mão.`, 2.5);
         if (S.frag.length >= 3) { dialogo([['JohnJohn', 'Três fragmentos… e todos apontam para o lago. Tem alguém lá?']], avanca); } else { atualizaObjetivo(); salvar(true); } } });
     pingT -= dt; const freq = md < 30 ? clamp(md / 30, .12, 1) * 1.6 : 99;
     ui.tPing.innerHTML = md < 30 ? `⌚ Relógio: ${md < 6 ? 'MUITO PERTO!' : md < 15 ? 'perto' : 'longe'}` : '⌚ Relógio: sem sinal';
@@ -1353,6 +1365,7 @@ const atualiza = dt => {
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap === 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
   atualizaCap2(dt);
+  $('tCap2').style.display = (S.cap === 1 && S.feito && !J.bloq && !trans) ? 'block' : 'none';
   anim.forEach(f => f(tempo));
   procuraInteracao();
 };
@@ -1435,7 +1448,7 @@ const iniciar = () => {
   addEventListener('keydown', onKd, true); addEventListener('keyup', onKu, true);
   addEventListener('mousedown', onMd); addEventListener('mousemove', onMm); addEventListener('mouseup', onMu); addEventListener('wheel', onWheel, { passive: true }); addEventListener('resize', tamanho);
   addEventListener('contextmenu', bloqCtx);
-  ui.tMenuB.onclick = abreMenu; ui.tDlg.onclick = proxFala;
+  ui.tMenuB.onclick = abreMenu; ui.tDlg.onclick = proxFala; $('tCap2').onclick = () => { if (!J.bloq) iniciaCap2(); };
   montarToque(); tamanho();
   for (const k in GLB) delete GLB[k];
   objetivo(''); jj.visible = false; J.bloq = true;
@@ -1461,5 +1474,5 @@ const sair = () => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { cap2: () => iniciaCap2(), maisCereal: () => { C2().cereal += 3; }, k7: () => ({ x: K.x, y: K.y, z: K.z, vida: K.vida, forca: K.forca, ctrl: controle }), c2: () => JSON.parse(JSON.stringify(C2())), moverK: (x, z) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 99); }, drones: () => drones.map(d => ({ x: d.g.position.x, y: d.g.position.y, z: d.g.position.z, caindo: d.caindo })), mae: () => mae && { hp: mae.hp, x: mae.g.position.x, y: mae.g.position.y, z: mae.g.position.z }, faceK: a => { K.face = a; }, cam: () => ({ x: cam.position.x, z: cam.position.z }), glb: () => Object.keys(GLB).map(k => k + ':' + Object.keys(GLB[k].acoes).join('+')), visivel: () => ({ corpo: jj.userData.corpo.visible, A: GLB.jjA ? GLB.jjA.g.visible : null, B: GLB.jjB ? GLB.jjB.g.visible : null }), mover: (x, z) => { J.x = x; J.z = z; J.y = hgt(x, z); }, usar: () => perto && perto.acao(), fala: () => proxFala(), pulso, missao: () => LISTA()[S.m] && LISTA()[S.m].id, perto: () => perto && perto.rotulo, faiscas: () => faiscas.map(f => f.g.position.clone()), trans: () => !!trans, intro: () => introOn, pulaIntro, face: a => { J.face = a; } } };
+  _teste: { gesto: t => acao(ctrlEnt(), t, 3), cap2: () => iniciaCap2(), maisCereal: () => { C2().cereal += 3; }, k7: () => ({ x: K.x, y: K.y, z: K.z, vida: K.vida, forca: K.forca, ctrl: controle }), c2: () => JSON.parse(JSON.stringify(C2())), moverK: (x, z) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 99); }, drones: () => drones.map(d => ({ x: d.g.position.x, y: d.g.position.y, z: d.g.position.z, caindo: d.caindo })), mae: () => mae && { hp: mae.hp, x: mae.g.position.x, y: mae.g.position.y, z: mae.g.position.z }, faceK: a => { K.face = a; }, cam: () => ({ x: cam.position.x, z: cam.position.z }), glb: () => Object.keys(GLB).map(k => k + ':' + Object.keys(GLB[k].acoes).join('+')), visivel: () => ({ corpo: jj.userData.corpo.visible, A: GLB.jjA ? GLB.jjA.g.visible : null, B: GLB.jjB ? GLB.jjB.g.visible : null }), mover: (x, z) => { J.x = x; J.z = z; J.y = hgt(x, z); }, usar: () => perto && perto.acao(), fala: () => proxFala(), pulso, missao: () => LISTA()[S.m] && LISTA()[S.m].id, perto: () => perto && perto.rotulo, faiscas: () => faiscas.map(f => f.g.position.clone()), trans: () => !!trans, intro: () => introOn, pulaIntro, face: a => { J.face = a; } } };
 })();
