@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>ETERNUM</title>
-<!-- ETERNUM · versão 2.0.0 · Edição 1 · Criado por João Daniel F. Moura · © 2026 João Daniel F. Moura. Todos os direitos reservados. -->
+<!-- ETERNUM · versão 2.4.0 · Edição 1 · Criado por João Daniel F. Moura · © 2026 João Daniel F. Moura. Todos os direitos reservados. -->
 <meta name="author" content="João Daniel F. Moura">
 <meta name="copyright" content="© 2026 João Daniel F. Moura. Todos os direitos reservados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,7 +177,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 </style>
 <div id="splash" class="screen" role="button" tabindex="0" aria-label="Começar">
   <img src="logo.jpg" alt="ETERNUM">
-  <div class="ed">EDIÇÃO 1 · PLANETA ORYN</div>
+  <div class="ed">CAPÍTULO 1 · TERRA</div>
   <div class="press" id="splashMsg">Carregando o universo…</div>
   <div class="cr">um jogo de <span>João Daniel F. Moura</span> · © 2026 Todos os direitos reservados</div>
 </div>
@@ -361,7 +361,59 @@ code.cd{display:block;font-size:18px;letter-spacing:.06em;padding:10px;border-ra
 // se algo der errado ao carregar, mostra um aviso em vez de ficar parado em "Carregando…"
 window.addEventListener('error', e => { const m = document.getElementById('splashMsg'); if (m && /Carregando/.test(m.textContent)) m.textContent = 'Algo deu errado ao abrir o jogo. Aperte F5. Se continuar, envie um print para o suporte.'; });
 </script>
-<script src="eternum.js?v=2.0.0"></script>
+<script src="eternum.js?v=2.4.0"></script>
+<style>
+/* a campanha começa na Terra: a tela do motor de Oryn fica escondida até o Capítulo 5 */
+body.pausaCore>*:not(#splash):not(#inicio):not(#terra):not(script):not(style):not(#errBox){display:none!important}
+#inicio{position:fixed;inset:0;z-index:40;display:none;overflow:auto;padding:20px;background:radial-gradient(1200px 700px at 70% 20%,rgba(40,90,160,.35),transparent 60%),radial-gradient(900px 600px at 10% 90%,rgba(60,140,80,.22),transparent 60%),#05040e}
+#inicio .ic{margin:auto;width:min(560px,94vw);padding:26px;border-radius:18px;background:rgba(10,12,28,.82);border:1px solid rgba(98,216,255,.25);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#inicio img{width:150px;border-radius:14px;box-shadow:0 0 40px rgba(98,216,255,.25)}
+#inicio .ed{margin:14px 0 4px;color:#ffb347;letter-spacing:.24em;font-size:12px;font-weight:700}
+#inicio h1{margin:0 0 10px;font:700 clamp(22px,3.4vw,32px) Orbitron,"Exo 2",sans-serif;letter-spacing:.04em}
+#inicio p{color:#c9c5ea;margin:0 0 16px}
+#inicio button{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;font:800 17px "Exo 2",sans-serif;cursor:pointer;background:#62d8ff;color:#05202b}
+#inicio button.g{background:#16132e;color:#e9e6ff;border:1px solid #3a3466;font-size:15px}
+#inicio .ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px;font-size:13px;color:#9d97c7}
+#inicio .ctl span{padding:3px 8px;border:1px solid #2c2850;border-radius:8px}
+#inicio .by{margin-top:14px;font-size:12px;color:#7d78a6}
+@media (max-height:520px){#inicio{padding:10px}#inicio .ic{padding:14px 18px}#inicio img{width:64px}#inicio .ed{margin-top:6px}#inicio h1{font-size:20px;margin-bottom:6px}#inicio p{font-size:13px;margin-bottom:8px}#inicio button{padding:10px;margin:6px 0}#inicio .ctl{display:none}}
+</style>
+<div id="inicio" role="dialog" aria-label="Início do jogo"><div class="ic">
+  <img src="logo.jpg" alt="Logo do jogo ETERNUM">
+  <div class="ed">CAPÍTULO 1 · TERRA</div>
+  <h1>O Despertar na Terra</h1>
+  <p>Uma manhã comum na floresta. Uma cesta de piquenique vazia, pegadas que brilham… e um relógio de pulso que começa a apitar sozinho. JohnJohn e seu inseparável K7 vão descobrir que a Terra guarda um segredo muito antigo.</p>
+  <button id="iniCont" type="button" style="display:none">Continuar do checkpoint</button>
+  <button id="iniNovo" type="button">Começar a aventura</button>
+  <button id="iniFS" type="button" class="g">⛶ Tela cheia</button>
+  <div class="ctl"><span>W A S D andar</span><span>Shift correr</span><span>Espaço pular</span><span>E usar</span><span>Arrastar o mouse: câmera</span><span>Esc menu</span></div>
+  <div class="by">um jogo de João Daniel F. Moura · © 2026 Todos os direitos reservados</div>
+</div></div>
+<script>
+// ---------- início da campanha (Terra) ----------
+window.ETERNUM_PAUSA = true; document.body.classList.add('pausaCore');
+(() => {
+  const SAVE = 'eternum_campanha_v1', $ = id => document.getElementById(id);
+  const temSave = () => { try { return !!localStorage.getItem(SAVE); } catch (e) { return false; } };
+  const mostra = () => { const tem = temSave(); $('iniCont').style.display = tem ? '' : 'none'; $('iniNovo').textContent = tem ? 'Novo jogo (recomeçar o Capítulo 1)' : 'Começar a aventura'; $('iniNovo').className = tem ? 'g' : ''; $('inicio').style.display = 'flex'; };
+  window.ETERNUM_MENU = mostra;
+  let carregando = false;
+  const abre = () => { if (carregando) return; if (window.ETERNUM_TERRA) { $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); return; }
+    carregando = true; const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.textContent = 'Carregando a Terra…';
+    const sc = document.createElement('script'); sc.src = 'terra.js?v=2.4.0';
+    sc.onload = () => { carregando = false; $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); };
+    sc.onerror = () => { carregando = false; mostra(); alert('Não consegui carregar a Terra. Verifique a internet e aperte F5.'); };
+    document.body.appendChild(sc); };
+  let arm = false;
+  $('iniCont').onclick = abre;
+  $('iniNovo').onclick = () => { if (temSave() && !arm) { arm = true; $('iniNovo').textContent = 'Tem certeza? O checkpoint da Terra será apagado. Clique de novo'; return; } arm = false; try { localStorage.removeItem(SAVE); } catch (e) {} abre(); };
+  $('iniFS').onclick = () => { const d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {} };
+  // quando a abertura (splash) some, mostra o início
+  const espera = () => { const sp = $('splash'); if (!sp || sp.style.display === 'none' || sp.style.opacity === '0') { setTimeout(mostra, sp && sp.style.opacity === '0' ? 600 : 0); return; } requestAnimationFrame(espera); };
+  requestAnimationFrame(espera);
+})();
+</script>
+
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
