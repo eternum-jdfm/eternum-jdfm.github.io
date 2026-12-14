@@ -1,4 +1,4 @@
-// ETERNUM · Capítulos 1 a 6 (Terra, Oryn e Vectra) · módulo terra.js · versão 3.3.0 (Capítulo 7 — O Planeta das Sombras)
+// ETERNUM · Capítulos 1 a 6 (Terra, Oryn e Vectra) · módulo terra.js · versão 3.3.1 (falas visíveis nas cenas)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -205,7 +205,9 @@ const CSS = `
 #terra .t-bts #tbFerr{background:radial-gradient(circle at 35% 28%,#fff6cf,#ffd23f 45%,#b8900f);color:#2a1f00;text-shadow:none}
 #terra .t-bts #tbTempo{background:radial-gradient(circle at 35% 28%,#f0e6ff,#b48cff 45%,#6b3fc7);color:#1a0a33;text-shadow:none}
 #terra .t-flash{position:absolute;inset:0;background:#dff6ff;opacity:0;pointer-events:none}
-#terra .t-faixa{position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s;pointer-events:none}
+#terra .t-faixa{position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s;pointer-events:none;z-index:2}
+#terra .t-dlg{z-index:6}
+#terra.cinema .t-dlg{bottom:calc(9vh + 14px)}
 #terra .t-titulo{position:absolute;left:0;right:0;top:38%;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 2px 20px #000}
 #terra .t-titulo small{display:block;color:#ffb347;letter-spacing:.3em;font-weight:700}
 #terra .t-titulo b{display:block;font-family:Orbitron,"Exo 2",sans-serif;font-size:clamp(26px,4vw,44px);letter-spacing:.05em}
@@ -257,7 +259,7 @@ const aviso = (html, seg = 3.5) => { ui.tMsg.innerHTML = html; ui.tMsg.style.opa
 const objetivo = txt => { if (ui.tObjT.innerHTML !== txt) { ui.tObjT.innerHTML = txt; ui.tObj.classList.remove('curto'); clearTimeout(objetivo.t); objetivo.t = setTimeout(() => ui.tObj && ui.tObj.classList.add('curto'), 9000); } ui.tObj.style.display = txt ? '' : 'none'; };
 const cartao = html => { ui.tCardC.innerHTML = html; ui.tCard.style.display = 'grid'; J.bloq = true; ui.tInt.style.display = 'none'; if (objs.marcador) objs.marcador.visible = false; };
 const fechaCartao = () => { ui.tCard.style.display = 'none'; J.bloq = false; };
-const cinema = on => { ui.tF1.style.height = ui.tF2.style.height = on ? '9vh' : '0'; ui.tObj.style.opacity = on ? 0 : 1; };
+const cinema = on => { wrap.classList.toggle('cinema', !!on); ui.tF1.style.height = ui.tF2.style.height = on ? '9vh' : '0'; ui.tObj.style.opacity = on ? 0 : 1; };
 const titulo = (s, b, seg = 3) => { ui.tTitS.textContent = s; ui.tTitB.textContent = b; ui.tTit.style.opacity = 1; setTimeout(() => ui.tTit.style.opacity = 0, seg * 1000); };
 
 // diálogo em fila
