@@ -1,10 +1,11 @@
-// ETERNUM · Capítulos 1 a 3 na Terra · módulo terra.js · versão 2.7.0 (Capítulo 3)
+// ETERNUM · Capítulos 1 a 5 (Terra e Oryn) · módulo terra.js · versão 3.0.0 (Capítulo 5 — Primeiro Contato)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
 'use strict';
 const T3 = window.THREE;
 const SAVE = 'eternum_campanha_v1';
+let MUNDO = 'terra'; // 'terra' ou 'oryn'
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -24,19 +25,26 @@ const trilhaD = (x, z) => { let m = 1e9; for (const L of TRILHAS) for (let i = 0
 const LAGO = { x: -62, z: 58, r: 17 };
 const PEDRA = { x: 56, z: 78 };
 const RUI = { x: -34, z: -64 }, PAR = { x: -50, z: -76, w: 10, d: 8, h: 8 }, CAV = { x: -28, z: -88, r: 6.5 }, ZONA = { x: -38, z: -76, r: 24 }; // região do Capítulo 3
+const NAVE = { x: 40, z: 76 }, HIDE = { x: -41, z: -59 }; // estaleiro e módulo enterrado (Capítulo 4)
 const hBase = (x, z) => 2.6 * Math.sin(x * .021) * Math.cos(z * .018) + 1.6 * Math.sin((x + z) * .034) + .7 * Math.sin(x * .09 + 1) * Math.sin(z * .07);
 ZONA.h = hBase(ZONA.x, ZONA.z) * .8;
-const hgt = (x, z) => {
+NAVE.h = hBase(NAVE.x, NAVE.z) + 7 * Math.exp(-(Math.pow(NAVE.x - PEDRA.x, 2) + Math.pow(NAVE.z - PEDRA.z, 2)) / 900);
+const hgt0 = (x, z) => {
   let h = hBase(x, z);
   const dc = Math.hypot(x, z - 2); if (dc < 34) h = lerp(0, h, ease(clamp((dc - 18) / 16, 0, 1)));
   const dp = Math.hypot(x - PEDRA.x, z - PEDRA.z); h += 7 * Math.exp(-(dp * dp) / 900);
   const dl = Math.hypot(x - LAGO.x, z - LAGO.z); if (dl < LAGO.r + 10) h = lerp(h, -2.6, ease(clamp(1 - (dl - LAGO.r + 4) / 14, 0, 1)));
   const dt = trilhaD(x, z); if (dt < 4) h = lerp(h, h * .7, 1 - dt / 4);
+  const dn = Math.hypot(x - NAVE.x, z - NAVE.z); if (dn < 16) h = lerp(NAVE.h, h, ease(clamp((dn - 8) / 8, 0, 1)));
   const dz3 = Math.hypot(x - ZONA.x, z - ZONA.z); if (dz3 < ZONA.r + 12) h = lerp(ZONA.h, h, ease(clamp((dz3 - ZONA.r) / 12, 0, 1)));
   const db = Math.hypot(x, z); if (db > 150) h += (db - 150) * .35;
   return h;
 };
 
+const CABH = [[-16, -4], [15, -12], [-2, -24]].map(([x, z]) => [x, z, hgt0(x, z)]);
+const hgt = (x, z) => MUNDO === 'oryn' ? hOryn(x, z) : hgtTerra(x, z);
+const hgtTerra = (x, z) => { let h = hgt0(x, z); for (const [cx, cz, ch] of CABH) { const d = Math.hypot(x - cx, z - cz); if (d < 7.5) h = lerp(ch, h, ease(clamp((d - 4.6) / 2.9, 0, 1))); } return h; };
+const pertoCabana = (x, z, r) => CABH.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < r);
 // ================= TEXTURAS (desenhadas por código) =================
 const canv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; };
 // emblema próprio do ETERNUM (ampulheta com órbita) — substitui logos de terceiros
@@ -96,7 +104,7 @@ const objs = {};
 const anim = []; // funções por frame
 let tiros = [], faiscas = [], particulas = [];
 
-const salvar = quiet => { try { S.pos = { x: J.x, z: J.z, face: J.face }; S.forma = J.forma; if (S.c2) S.c2.K = { x: K.x, z: K.z, face: K.face }; localStorage.setItem(SAVE, JSON.stringify(S)); if (!quiet) aviso('Checkpoint salvo.'); return true; } catch (e) { if (!quiet) aviso('Não consegui salvar neste navegador.'); return false; } };
+const salvar = quiet => { try { const P = { x: J.x, z: J.z, face: J.face }; if (MUNDO === 'oryn') S.posO = P; else { S.pos = P; if (S.c2) S.c2.K = { x: K.x, z: K.z, face: K.face }; } S.local = MUNDO; S.forma = J.forma; localStorage.setItem(SAVE, JSON.stringify(S)); if (!quiet) aviso('Checkpoint salvo.'); return true; } catch (e) { if (!quiet) aviso('Não consegui salvar neste navegador.'); return false; } };
 const lerSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); return d && d.v === 1 ? d : null; } catch (e) { return null; } };
 
 // ================= ÁUDIO (gerado por código) =================
@@ -117,8 +125,17 @@ const CSS = `
 #terra .t-obj{position:absolute;top:14px;left:14px;max-width:min(380px,70vw);padding:10px 14px;border-radius:10px;background:linear-gradient(180deg,rgba(10,12,24,.62),rgba(10,12,24,.38));border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);transition:opacity .4s}
 #terra .t-obj>b{display:block;font-size:11px;letter-spacing:.14em;color:#ffb347}
 #terra .t-obj span{font-weight:600}
-#terra .t-int{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(10,12,24,.7);border:1px solid rgba(98,216,255,.5);font-weight:700;display:none;white-space:nowrap}
-#terra .t-int kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:6px;border-radius:6px;background:#62d8ff;color:#05202b;text-align:center}
+#terra .t-int{position:absolute;left:50%;top:60%;transform:translate(-50%,-100%);padding:12px 20px 12px 12px;min-height:52px;box-sizing:border-box;display:none;align-items:center;gap:10px;white-space:nowrap;cursor:pointer;pointer-events:auto;border-radius:18px;font:800 16px "Exo 2",sans-serif;color:#04202b;background:linear-gradient(180deg,#b9f3ff 0%,#62d8ff 45%,#2aa6d6 100%);border:2px solid #e9fbff;border-bottom:6px solid #136f93;box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 22px rgba(98,216,255,.65),inset 0 2px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.5);animation:tIntP 1.6s ease-in-out infinite;touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:5}
+#terra .t-int:active{transform:translate(-50%,-96%);border-bottom-width:3px}
+#terra .t-int::after{content:'';position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);border:9px solid transparent;border-top-color:#136f93}
+@keyframes tIntP{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 14px rgba(98,216,255,.5),inset 0 2px 0 rgba(255,255,255,.7)}50%{box-shadow:0 14px 28px rgba(0,0,0,.5),0 0 30px rgba(98,216,255,.95),inset 0 2px 0 rgba(255,255,255,.7)}}
+#terra.toque .t-int{font-size:18px;min-height:60px;padding:14px 22px 14px 14px}
+#terra.toque .t-int.fixo::after{display:none}
+#terra.toque .t-k7{bottom:166px;left:14px;font-size:12px}
+#terra.toque .t-bar{bottom:196px;left:14px}
+#terra.toque.falando .t-touch,#terra.falando .t-int{display:none!important}
+#terra .t-int kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:9px;background:linear-gradient(180deg,#fff,#d6f6ff);color:#0b4a63;font:900 16px "Exo 2",sans-serif;border-bottom:3px solid #7cc9e3;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+#terra.toque .t-int kbd{font-size:13px;min-width:44px;height:36px}
 #terra .t-msg{position:absolute;left:50%;bottom:28%;transform:translateX(-50%);max-width:min(620px,88vw);text-align:center;padding:10px 16px;border-radius:12px;background:rgba(8,10,20,.72);opacity:0;transition:opacity .35s;pointer-events:none}
 #terra .t-dlg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(680px,92vw);padding:14px 18px;border-radius:14px;background:rgba(8,10,22,.88);border:1px solid rgba(98,216,255,.35);display:none;cursor:pointer}
 #terra .t-dlg b{color:#62d8ff;display:block;font-size:13px;letter-spacing:.08em}
@@ -127,7 +144,7 @@ const CSS = `
 #terra .t-bar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#2b8cff,#62d8ff);box-shadow:0 0 10px #62d8ff;transition:width .15s}
 #terra .t-bar span{font-size:12px;color:#bfe9ff}
 #terra .t-ping{position:absolute;top:14px;right:14px;padding:8px 12px;border-radius:10px;background:rgba(10,12,24,.6);border:1px solid rgba(98,216,255,.4);display:none;font-weight:700;color:#62d8ff}
-#terra .t-card{position:absolute;inset:0;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(10,14,40,.55),rgba(0,0,0,.85))}
+#terra .t-card{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(10,14,40,.55),rgba(0,0,0,.85))}
 #terra .t-card>div{width:min(560px,92vw);padding:24px 26px;border-radius:16px;background:rgba(10,12,28,.92);border:1px solid rgba(98,216,255,.35);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #terra .t-card h2{margin:4px 0 6px;font-family:Orbitron,"Exo 2",sans-serif;letter-spacing:.06em}
 #terra .t-card .cap{color:#ffb347;font-size:12px;letter-spacing:.2em;font-weight:700}
@@ -136,6 +153,36 @@ const CSS = `
 #terra .t-card li i{position:absolute;left:0;font-style:normal}
 #terra .t-btn{display:block;width:100%;margin:8px 0 0;padding:12px;border:0;border-radius:10px;font:800 16px "Exo 2",sans-serif;cursor:pointer;background:#62d8ff;color:#05202b}
 #terra .t-btn.g{background:#1a1838;color:#e9e6ff;border:1px solid #3a3466}
+#terra .t-card>div{max-height:88vh;overflow:auto;box-sizing:border-box}
+#terra .t-inv{position:absolute;top:12px;right:118px;padding:8px 14px;border-radius:12px;border:2px solid #ffe08a;border-bottom:5px solid #a8741a;background:linear-gradient(180deg,#ffe9a8,#ffb347);color:#2a1600;font:900 14px "Exo 2",sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4);touch-action:manipulation}
+#terra .t-inv:active{transform:translateY(2px);border-bottom-width:3px}
+#terra.toque .t-inv{font-size:20px;padding:4px 12px}#terra.toque .t-inv span{display:none}
+#terra .t-abas{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#terra .t-aba{flex:1;min-width:110px;padding:9px 6px;border-radius:10px;border:1px solid #3a3466;border-bottom:4px solid #24204a;background:#1a1838;color:#dde;font:800 13px "Exo 2",sans-serif;cursor:pointer}
+#terra .t-aba.on{background:linear-gradient(180deg,#b9f3ff,#62d8ff);color:#04202b;border-color:#e9fbff;border-bottom-color:#136f93}
+#terra .t-lista{display:grid;gap:8px;margin:8px 0}
+#terra .t-it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(98,216,255,.25)}
+#terra .t-it .ic{font-size:30px;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.25),rgba(98,216,255,.12));flex:none}
+#terra .t-it small{display:block;color:#aab;font-size:12.5px;line-height:1.35}
+#terra .t-it .eq{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;font-weight:800;color:#7be36a}
+#terra .t-eq{margin-top:6px;padding:6px 14px;border-radius:9px;border:0;border-bottom:3px solid #136f93;background:#62d8ff;color:#04202b;font:800 13px "Exo 2",sans-serif;cursor:pointer}
+#terra .t-vazio{color:#9d97c7;text-align:center;padding:10px}
+#terra .t-dz{display:flex;justify-content:center;gap:14px;margin:16px 0}
+#terra .t-sim{width:78px;height:78px;border-radius:16px;border:2px solid #ffe08a;border-bottom:6px solid #a8741a;background:linear-gradient(180deg,#2a2650,#14122c);color:#ffd23f;font-size:40px;cursor:pointer}
+#terra .t-msgp{min-height:1.3em;color:#ff8a8a;text-align:center;font-weight:700}
+#terra .t-luzes{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin:14px 0}
+#terra .t-luz{width:64px;height:64px;border-radius:50%;border:2px solid #556;border-bottom:5px solid #223;background:#1b1f2e;cursor:pointer}
+#terra .t-luz.on{background:radial-gradient(circle at 35% 30%,#fff,#62d8ff 50%,#1d86ad);box-shadow:0 0 18px #62d8ff;border-color:#e9fbff}
+#terra .t-visor{margin:10px auto;width:160px;padding:8px;border-radius:10px;background:#04121a;border:2px solid #62d8ff;color:#9cff6a;font:900 30px monospace;text-align:center}
+#terra .t-tec{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center}
+#terra .t-tec button{height:52px;border-radius:12px;border:1px solid #556;border-bottom:5px solid #223;background:linear-gradient(180deg,#3a3f55,#1f2233);color:#fff;font:900 20px "Exo 2",sans-serif;cursor:pointer}
+#terra .t-simon{display:grid;grid-template-columns:repeat(2,96px);gap:12px;justify-content:center;margin:14px 0}
+#terra .t-simon button{height:96px;border-radius:20px;border:3px solid rgba(255,255,255,.6);border-bottom:8px solid rgba(0,0,0,.35);cursor:pointer;transition:opacity .15s,transform .15s}
+#terra.pausa canvas{filter:saturate(.35) hue-rotate(170deg) brightness(1.08)}
+#terra.nevoa canvas{filter:sepia(.5) hue-rotate(40deg) saturate(1.6)}
+#terra .t-bts #tbEscudo{background:radial-gradient(circle at 35% 28%,#e8fbff,#7ff0ff 45%,#2fa0b0);color:#04202b;text-shadow:none}
+#terra .t-bts #tbFerr{background:radial-gradient(circle at 35% 28%,#fff6cf,#ffd23f 45%,#b8900f);color:#2a1f00;text-shadow:none}
+#terra .t-bts #tbTempo{background:radial-gradient(circle at 35% 28%,#f0e6ff,#b48cff 45%,#6b3fc7);color:#1a0a33;text-shadow:none}
 #terra .t-flash{position:absolute;inset:0;background:#dff6ff;opacity:0;pointer-events:none}
 #terra .t-faixa{position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s;pointer-events:none}
 #terra .t-titulo{position:absolute;left:0;right:0;top:38%;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 2px 20px #000}
@@ -147,11 +194,17 @@ const CSS = `
 @keyframes pulsa{50%{box-shadow:0 0 34px rgba(255,179,71,.9)}}
 #terra .t-touch{display:none}
 #terra.toque .t-touch{display:block}
-#terra .t-stick{position:absolute;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(10,12,24,.25)}
-#terra .t-stick i{position:absolute;left:41px;top:41px;width:48px;height:48px;border-radius:50%;background:rgba(98,216,255,.55)}
-#terra .t-bts{position:absolute;right:18px;bottom:22px;display:grid;grid-template-columns:repeat(2,64px);gap:10px}
-#terra .t-bts button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(10,12,24,.45);color:#fff;font:800 12px "Exo 2",sans-serif}
+#terra .t-stick{position:absolute;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 50% 40%,rgba(98,216,255,.18),rgba(10,12,24,.45));box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 0 18px rgba(98,216,255,.25);touch-action:none}
+#terra .t-stick i{position:absolute;left:37px;top:37px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fbff,#62d8ff 45%,#1d86ad);border-bottom:4px solid #0f5a78;box-shadow:0 6px 12px rgba(0,0,0,.45)}
+#terra .t-bts{position:absolute;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(2,70px);gap:12px;touch-action:none}
+#terra .t-bts button{width:70px;height:70px;border-radius:50%;border:2px solid rgba(255,255,255,.55);border-bottom:6px solid rgba(0,0,0,.45);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.55),rgba(60,70,110,.85) 45%,rgba(14,16,34,.92));color:#fff;font:900 11px "Exo 2",sans-serif;letter-spacing:.04em;box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35);text-shadow:0 1px 2px #000;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#terra .t-bts button:active{transform:translateY(3px);border-bottom-width:3px}
+#terra .t-bts #tbE{background:radial-gradient(circle at 35% 28%,#e8fbff,#62d8ff 45%,#1d86ad);color:#04202b;text-shadow:none}
+#terra .t-bts #tbE.ativo{animation:tIntP 1.2s ease-in-out infinite;transform:scale(1.08)}
+#terra .t-bts #tbPoder{background:radial-gradient(circle at 35% 28%,#fff3d6,#ffb347 45%,#c76a10);color:#2a1600;text-shadow:none}
+#terra .t-bts #tbPulo{background:radial-gradient(circle at 35% 28%,#e9ffe0,#7be36a 45%,#2f8f25);color:#0c2a06;text-shadow:none}
 #terra .t-bts button[hidden]{display:none}
+#terra .t-bts button span{display:block;font-size:22px;line-height:1.1;margin-bottom:1px}
 #terra.limpo .t-obj{opacity:.0}
 `;
 const montarUI = () => {
@@ -164,14 +217,15 @@ const montarUI = () => {
   <div class="t-int" id="tInt"></div>
   <div class="t-msg" id="tMsg"></div>
   <div class="t-bar" id="tBar"><span>Energia de JohnJohn</span><i id="tBarI"></i></div>
-  <div class="t-dlg" id="tDlg"><b id="tDlgN"></b><div id="tDlgT"></div><small>E ou clique para continuar</small></div>
+  <div class="t-dlg" id="tDlg"><b id="tDlgN"></b><div id="tDlgT"></div><small>E, clique ou toque para continuar</small></div>
   <div class="t-faixa" id="tF1" style="top:0"></div><div class="t-faixa" id="tF2" style="bottom:0"></div>
   <div class="t-titulo" id="tTit"><small id="tTitS"></small><b id="tTitB"></b></div>
   <div class="t-flash" id="tFlash"></div>
   <button class="t-menu" id="tMenuB" type="button">Menu (Esc)</button>
+  <button class="t-inv" id="tInvB" type="button">🎒 <span>Inventário (I)</span></button>
   <button class="t-cap2" id="tCap2" type="button">▶ Começar o Capítulo 2</button>
   <div class="t-touch"><div class="t-stick" id="tStick"><i id="tStickI"></i></div>
-    <div class="t-bts"><button id="tbTroca" hidden>TROCA</button><button id="tbCereal" hidden>FLOCOS</button><button id="tbPoder" hidden>PODER</button><button id="tbTrans" hidden>ÓCULOS</button><button id="tbE">USAR</button><button id="tbPulo">PULAR</button><button id="tbCorre">CORRER</button></div></div>
+    <div class="t-bts"><button id="tbTroca" hidden><span>🔄</span>TROCA</button><button id="tbCereal" hidden><span>🥣</span>FLOCOS</button><button id="tbPoder" hidden><span>⚡</span>PODER</button><button id="tbTrans" hidden><span>🕶️</span>ÓCULOS</button><button id="tbFerr" hidden><span>📡</span>SCAN</button><button id="tbTempo" hidden><span>⏳</span>PAUSA</button><button id="tbEscudo" hidden><span>🛡️</span>ESCUDO</button><button id="tbE"><span>✋</span>USAR</button><button id="tbPulo"><span>⬆️</span>PULAR</button><button id="tbCorre"><span>🏃</span>CORRER</button></div></div>
   <div class="t-card" id="tCard"><div id="tCardC"></div></div>`;
   document.body.appendChild(wrap);
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) wrap.classList.add('toque');
@@ -180,7 +234,7 @@ const montarUI = () => {
 let msgT = 0;
 const aviso = (html, seg = 3.5) => { ui.tMsg.innerHTML = html; ui.tMsg.style.opacity = 1; msgT = seg; };
 const objetivo = txt => { ui.tObjT.innerHTML = txt; ui.tObj.style.display = txt ? '' : 'none'; };
-const cartao = html => { ui.tCardC.innerHTML = html; ui.tCard.style.display = 'grid'; J.bloq = true; };
+const cartao = html => { ui.tCardC.innerHTML = html; ui.tCard.style.display = 'grid'; J.bloq = true; ui.tInt.style.display = 'none'; if (objs.marcador) objs.marcador.visible = false; };
 const fechaCartao = () => { ui.tCard.style.display = 'none'; J.bloq = false; };
 const cinema = on => { ui.tF1.style.height = ui.tF2.style.height = on ? '9vh' : '0'; ui.tObj.style.opacity = on ? 0 : 1; };
 const titulo = (s, b, seg = 3) => { ui.tTitS.textContent = s; ui.tTitB.textContent = b; ui.tTit.style.opacity = 1; setTimeout(() => ui.tTit.style.opacity = 0, seg * 1000); };
@@ -213,19 +267,21 @@ const montarCena = () => {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
   wrap.insertBefore(renderer.domElement, wrap.firstChild);
   scene = new T3.Scene();
-  scene.fog = new T3.FogExp2(new T3.Color(0xb9cfe2).convertSRGBToLinear(), .0068);
+  const OR = MUNDO === 'oryn';
+  scene.fog = new T3.FogExp2(new T3.Color(OR ? 0xd9a690 : 0xb9cfe2).convertSRGBToLinear(), OR ? .0075 : .0068);
   cam = new T3.PerspectiveCamera(58, 1, .1, 900);
   // céu em degradê com brilho do sol
   const ceuMat = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false,
     uniforms: { sol: { value: new T3.Vector3(.55, .38, -.74).normalize() } },
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform vec3 sol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(vec3(.80,.86,.92),vec3(.30,.52,.86),pow(h,.55));float s=max(dot(vP,sol),0.);c+=vec3(1.,.82,.55)*pow(s,40.)*.9+vec3(1.,.7,.45)*pow(s,6.)*.25;c=mix(c,vec3(.74,.82,.9),pow(1.-h,8.)*.6);gl_FragColor=vec4(c,1.);}' });
+    fragmentShader: 'uniform vec3 sol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(' + (OR ? 'vec3(.96,.68,.55),vec3(.40,.24,.52)' : 'vec3(.80,.86,.92),vec3(.30,.52,.86)') + ',pow(h,.55));float s=max(dot(vP,sol),0.);c+=vec3(1.,.82,.55)*pow(s,40.)*.9+vec3(1.,.7,.45)*pow(s,6.)*.25;c=mix(c,' + (OR ? 'vec3(.92,.64,.52)' : 'vec3(.74,.82,.9)') + ',pow(1.-h,8.)*.6);gl_FragColor=vec4(c,1.);}' });
   scene.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), ceuMat));
-  hemi = new T3.HemisphereLight(0xcfe6ff, 0x3a4a22, .9); scene.add(hemi);
-  sol = new T3.DirectionalLight(0xfff0d8, 2.1); sol.position.set(55, 38, -74); sol.castShadow = true;
+  hemi = new T3.HemisphereLight(OR ? 0xffd2c0 : 0xcfe6ff, OR ? 0x3a2050 : 0x3a4a22, .9); scene.add(hemi);
+  sol = new T3.DirectionalLight(OR ? 0xffc9a0 : 0xfff0d8, 2.1); sol.position.set(55, 38, -74); sol.castShadow = true;
   sol.shadow.mapSize.set(LEVE ? 1024 : 2048, LEVE ? 1024 : 2048); const sc = sol.shadow.camera; sc.left = sc.bottom = -38; sc.right = sc.top = 38; sc.near = 1; sc.far = 220; sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
   scene.add(sol); scene.add(sol.target);
 
+  if (OR) { montarOryn(); return; }
   // terreno com cores (grama, terra da trilha, areia do lago)
   const N = 200, TAM = 340, geo = new T3.PlaneGeometry(TAM, TAM, N, N); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, cor = new Float32Array(pos.count * 3), c = new T3.Color();
@@ -251,7 +307,7 @@ const montarCena = () => {
   const pontos = []; R = 42;
   for (let i = 0; i < 2600 && pontos.length < 720; i++) {
     const x = (rnd() - .5) * 320, z = (rnd() - .5) * 320;
-    if (Math.hypot(x, z - 2) < 22 || trilhaD(x, z) < 4.5 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 5 || Math.hypot(x - PEDRA.x, z - PEDRA.z) < 14 || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r + 6) continue;
+    if (Math.hypot(x, z - 2) < 22 || trilhaD(x, z) < 4.5 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 5 || Math.hypot(x - PEDRA.x, z - PEDRA.z) < 14 || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r + 6 || Math.hypot(x - NAVE.x, z - NAVE.z) < 11 || pertoCabana(x, z, 7)) continue;
     if (pontos.some(p => Math.abs(p.x - x) < 3.2 && Math.abs(p.z - z) < 3.2)) continue;
     pontos.push({ x, z, s: .75 + rnd() * .7, tipo: rnd() < .6 ? 0 : 1, r: rnd() * 6.3 });
   }
@@ -276,33 +332,19 @@ const montarCena = () => {
   // pedras, arbustos e tufos de grama
   R = 99;
   const pedraG = new T3.DodecahedronGeometry(1, 0), pedras = new T3.InstancedMesh(pedraG, mat(0x7c7f78, { flatShading: true }), 90);
-  for (let i = 0; i < 90; i++) { let x, z; do { x = (rnd() - .5) * 300; z = (rnd() - .5) * 300; } while (trilhaD(x, z) < 3 || Math.hypot(x, z - 2) < 18 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r); const s = .35 + rnd() * 1.1; e.set(rnd() * 3, rnd() * 3, rnd() * 3); q.setFromEuler(e); m4.compose(v.set(x, hgt(x, z) + s * .3, z), q, sc3.set(s * 1.3, s, s)); pedras.setMatrixAt(i, m4); if (s > .7) colisores.push({ x, z, r: s * .9 }); }
+  for (let i = 0; i < 90; i++) { let x, z; do { x = (rnd() - .5) * 300; z = (rnd() - .5) * 300; } while (trilhaD(x, z) < 3 || Math.hypot(x, z - 2) < 18 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r || Math.hypot(x - NAVE.x, z - NAVE.z) < 9 || pertoCabana(x, z, 6)); const s = .35 + rnd() * 1.1; e.set(rnd() * 3, rnd() * 3, rnd() * 3); q.setFromEuler(e); m4.compose(v.set(x, hgt(x, z) + s * .3, z), q, sc3.set(s * 1.3, s, s)); pedras.setMatrixAt(i, m4); if (s > .7) colisores.push({ x, z, r: s * .9 }); }
   pedras.castShadow = pedras.receiveShadow = true; scene.add(pedras);
   const tufoG = new T3.ConeGeometry(.09, .55, 3); tufoG.translate(0, .27, 0);
   const NT = LEVE ? 2200 : 5200, tufos = new T3.InstancedMesh(tufoG, mat(0x5f8a3a), NT);
-  for (let i = 0; i < NT; i++) { let x, z; do { x = (rnd() - .5) * 170; z = (rnd() - .5) * 170 + 20; } while (trilhaD(x, z) < 1.6 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 1 || Math.hypot(x - CAV.x, z - CAV.z) < CAV.r + 1 || Math.abs(x - PAR.x) < PAR.w / 2 + .5 && Math.abs(z - PAR.z) < PAR.d / 2 + .5); e.set((rnd() - .5) * .5, rnd() * 6, (rnd() - .5) * .5); q.setFromEuler(e); const s = .6 + rnd() * .9; m4.compose(v.set(x, hgt(x, z), z), q, sc3.set(s, s, s)); tufos.setMatrixAt(i, m4); cc.setHSL(.25 + rnd() * .06, .5, .3 + rnd() * .12); tufos.setColorAt(i, cc); }
+  for (let i = 0; i < NT; i++) { let x, z; do { x = (rnd() - .5) * 170; z = (rnd() - .5) * 170 + 20; } while (trilhaD(x, z) < 1.6 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 1 || Math.hypot(x - CAV.x, z - CAV.z) < CAV.r + 1 || Math.hypot(x - NAVE.x, z - NAVE.z) < 5.6 || pertoCabana(x, z, 4.8) || Math.abs(x - PAR.x) < PAR.w / 2 + .5 && Math.abs(z - PAR.z) < PAR.d / 2 + .5); e.set((rnd() - .5) * .5, rnd() * 6, (rnd() - .5) * .5); q.setFromEuler(e); const s = .6 + rnd() * .9; m4.compose(v.set(x, hgt(x, z), z), q, sc3.set(s, s, s)); tufos.setMatrixAt(i, m4); cc.setHSL(.25 + rnd() * .06, .5, .3 + rnd() * .12); tufos.setColorAt(i, cc); }
   tufos.instanceColor.needsUpdate = true; tufos.receiveShadow = true; scene.add(tufos);
   const florG = new T3.SphereGeometry(.1, 6, 4), flores = new T3.InstancedMesh(florG, mat(0xffffff), 700);
-  for (let i = 0; i < 700; i++) { const x = (rnd() - .5) * 120, z = (rnd() - .5) * 120 + 10; m4.compose(v.set(x, hgt(x, z) + .35, z), q.identity(), sc3.set(1, 1, 1)); flores.setMatrixAt(i, m4); cc.set([0xffe066, 0xff8fab, 0xffffff, 0xb197fc][i % 4]); flores.setColorAt(i, cc); }
+  for (let i = 0; i < 700; i++) { const x = (rnd() - .5) * 120, z = (rnd() - .5) * 120 + 10, fs = pertoCabana(x, z, 4.8) ? 0 : 1; m4.compose(v.set(x, hgt(x, z) + .35, z), q.identity(), sc3.set(fs, fs, fs)); flores.setMatrixAt(i, m4); cc.set([0xffe066, 0xff8fab, 0xffffff, 0xb197fc][i % 4]); flores.setColorAt(i, cc); }
   flores.instanceColor.needsUpdate = true; scene.add(flores);
 
-  montarCabanas(); montarObjetos(); montarRegiao3();
+  montarCabanas(); montarObjetos(); montarRegiao3(); montarExtras();
 };
 
-const cabana = (x, z, rot, s = 1) => {
-  const g = new T3.Group(); const madeira = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .85 });
-  madeira.map.wrapS = madeira.map.wrapT = T3.RepeatWrapping; madeira.map.repeat.set(2, 1);
-  malha(new T3.BoxGeometry(6, 3, 5), madeira, 0, 1.5, 0, g);
-  const telhado = new T3.CylinderGeometry(.01, 4.6, 2.4, 4, 1); telhado.rotateY(Math.PI / 4); telhado.scale(1, 1, .82);
-  malha(telhado, mat(0x5b2f22, { roughness: .7 }), 0, 4.15, 0, g);
-  malha(new T3.BoxGeometry(1.1, 2, .12), mat(0x3b2416), 0, 1, 2.52, g);
-  const jan = brilho(0xffd58a, .9); malha(new T3.BoxGeometry(1, .8, .1), jan, -1.9, 1.8, 2.52, g); malha(new T3.BoxGeometry(1, .8, .1), jan, 1.9, 1.8, 2.52, g);
-  malha(new T3.BoxGeometry(.5, 1.6, .5), mat(0x6c6c6c), 1.8, 4.4, -.8, g);
-  malha(new T3.BoxGeometry(7, .2, 2), madeira, 0, .1, 3.4, g);
-  g.position.set(x, hgt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
-  caixas.push({ x, z, w: 6.4 * s, d: 5.4 * s, rot, base: hgt(x, z), s });
-  return g;
-};
 const montarCabanas = () => {
   cabana(-16, -4, .5); cabana(15, -12, -.4); cabana(-2, -24, .05, 1.1);
   // fogueira apagada e lenha
@@ -554,13 +596,13 @@ const autoEsqueleto = (T3x, mesh) => { const T3 = T3x;
 // pose de caminhada: fase em radianos, amp 0..1 (parado..correndo), noAr = pulando
 const poseAndar = (r, fase, amp, noAr) => {
   const s = Math.sin(fase), c = Math.cos(fase);
-  if (noAr) { r.coxa[0].rotation.x = -.6; r.coxa[1].rotation.x = .25; r.canela[0].rotation.x = .9; r.canela[1].rotation.x = .5; r.ombro[0].rotation.x = -.7; r.ombro[1].rotation.x = -.7; r.ombro[0].rotation.z = -.25; r.ombro[1].rotation.z = .25; return; }
+  if (noAr) { r.coxa[0].rotation.x = -.6; r.coxa[1].rotation.x = .25; r.canela[0].rotation.x = .9; r.canela[1].rotation.x = .5; r.ombro[0].rotation.x = -.9; r.ombro[1].rotation.x = -.5; r.ombro[0].rotation.z = -.45; r.ombro[1].rotation.z = .45; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.5; return; }
   const a = .55 * amp;
   r.coxa[0].rotation.x = -s * a; r.coxa[1].rotation.x = s * a;
   r.canela[0].rotation.x = Math.max(0, c) * a * 1.4; r.canela[1].rotation.x = Math.max(0, -c) * a * 1.4;
-  r.ombro[0].rotation.x = s * a * .9; r.ombro[1].rotation.x = -s * a * .9;
-  r.ombro[0].rotation.z = -.05 * amp; r.ombro[1].rotation.z = .05 * amp;
-  r.antebraco[0].rotation.x = -.08 - amp * .22; r.antebraco[1].rotation.x = -.08 - amp * .22;
+  r.ombro[0].rotation.x = s * a * 1.25; r.ombro[1].rotation.x = -s * a * 1.25; // braço oposto à perna
+  r.ombro[0].rotation.z = -.2 - .1 * amp; r.ombro[1].rotation.z = .2 + .1 * amp; // mãos longe da calça
+  r.antebraco[0].rotation.x = -.18 - amp * .55 - Math.max(0, -s) * a * .5; r.antebraco[1].rotation.x = -.18 - amp * .55 - Math.max(0, s) * a * .5;
   r.tronco.rotation.y = s * .08 * amp; r.tronco.rotation.x = .08 * amp;
 };
 
@@ -732,6 +774,8 @@ const montarObjetos = () => {
   pedra.position.set(PEDRA.x, hgt(PEDRA.x, PEDRA.z), PEDRA.z); scene.add(pedra); colisores.push({ x: PEDRA.x, z: PEDRA.z, r: 1.1 });
   objs.pedra = { x: PEDRA.x, z: PEDRA.z, g: pedra, m: pedraM, anel: anelP, luz: luzP };
   objs.farol = farol();
+  // marcador 3D de interação (diamante dourado com anel)
+  const mk = new T3.Group(); mk.add(new T3.Mesh(new T3.OctahedronGeometry(.26, 0), new T3.MeshBasicMaterial({ color: 0xffd23f }))); const an = new T3.Mesh(new T3.TorusGeometry(.42, .035, 8, 32), new T3.MeshBasicMaterial({ color: 0x62d8ff, transparent: true, opacity: .85 })); an.rotation.x = Math.PI / 2; mk.add(an); mk.visible = false; scene.add(mk); objs.marcador = mk;
 };
 
 // ================= MISSÕES DO CAPÍTULO 1 =================
@@ -759,7 +803,10 @@ const atualizaObjetivo = () => {
     const c2 = C2();
     if (c2.falha) { objetivo('Recuperação: leve o K7 até a <b>pedra antiga</b> para recarregar as luvas'); objs.farol.visible = true; objs.farol.position.set(PEDRA.x, hgt(PEDRA.x, PEDRA.z), PEDRA.z); return; }
     if (S.cap === 2 && c2.feito) { objetivo('Capítulo 2 concluído · clique em <b>Começar o Capítulo 3</b> (no alto da tela) · <b>C</b> troca de personagem'); objs.farol.visible = false; return; }
-    if (S.cap === 3 && C3().feito) { objetivo('Capítulo 3 concluído · explore à vontade · <b>C</b> troca de personagem'); objs.farol.visible = false; return; }
+    if (S.cap === 3 && C3().feito) { objetivo('Capítulo 3 concluído · clique em <b>Começar o Capítulo 4</b> (no alto da tela) · <b>C</b> troca de personagem'); objs.farol.visible = false; return; }
+    if (S.cap === 4 && C4().feito) { objetivo('Capítulo 4 concluído · clique em <b>Começar o Capítulo 5</b> (no alto da tela) ou use o painel da nave'); objs.farol.visible = false; return; }
+    if (S.cap === 5 && C5().feito) { objetivo(MUNDO === 'oryn' ? 'Capítulo 5 concluído · explore Oryn · o painel da nave leva de volta à Terra' : 'Capítulo 5 concluído · você está na Terra · o painel da nave leva a Oryn'); objs.farol.visible = false; return; }
+    if (S.cap === 5 && MUNDO !== 'oryn') { objetivo('Capítulo 5: use o <b>painel de navegação</b> da nave para voltar a Oryn'); objs.farol.visible = true; objs.farol.position.set(NAVE.x, hgt(NAVE.x, NAVE.z), NAVE.z); return; }
   } else if (S.feito) { objetivo('Capítulo 1 concluído · clique em <b>Começar o Capítulo 2</b> (no alto da tela) ou explore' + (S.poderes.includes('oculos') ? ' · <b>X</b> tira/põe os óculos' : '')); objs.farol.visible = false; return; }
   const p = passoAtual(); if (!p) return;
   let t = p.txt; const id = LISTA()[S.m].id;
@@ -768,9 +815,13 @@ const atualizaObjetivo = () => {
   if (id === 'drones') t += ` (${C2().cestas}/2)`;
   if (id === 'mae' && mae) t += ` (escudo ${3 - mae.hp}/3)`;
   if (id === 'sentinelas') t += ` (${C3().sent.filter(Boolean).length}/3)`;
+  if (id === 'tempo' && S.passo === 0) t += ` (${C4().moedas.length - C4().gastas}/3)`;
+  if (id === 'motores') t += ` (${condutores.filter(c => c.aceso).length}/3)`;
+  if (id === 'craxos') t += ` (${C5().craxos.filter(Boolean).length}/5)`;
   objetivo(t);
   let alvo = p.alvo; if (id === 'drones') { const d = drones.find(x => !x.caindo); alvo = d ? [d.cx, d.cz] : null; }
   if (id === 'sentinelas') { const d = sentinelas.find(x => !x.caindo); alvo = d ? [d.cx, d.cz] : null; }
+  if (id === 'craxos') { const d = craxos.find(x => !x.caindo); alvo = d ? [d.g.position.x, d.g.position.z] : null; }
   if (alvo) { objs.farol.visible = true; objs.farol.position.set(alvo[0], chaoEm(alvo[0], alvo[1], 99), alvo[1]); } else objs.farol.visible = false;
 };
 const avanca = () => {
@@ -780,6 +831,8 @@ const avanca = () => {
 };
 const iniciaMissao = () => {
   const M = LISTA()[S.m]; if (!M) return;
+  if (S.cap === 5) { if (M.id === 'craxos' && MUNDO === 'oryn') criaCraxos(); return; }
+  if (S.cap === 4) return;
   if (S.cap === 3) { if (M.id === 'sentinelas') criaSentinelas(); return; }
   if (S.cap === 2) { if (M.id === 'drones') criaDrones(); if (M.id === 'mae') { criaMae(); if (!C2().cereal) aviso('Procure os <b>Flocos Estelares</b>: sem eles o escudo não quebra.', 4); } return; }
   if (M.id === 'cesta') { objs.pegadas.forEach(p => p.vista = true); }
@@ -849,11 +902,12 @@ const aposTransformacao = () => {
 // ================= PODER: PULSO DE ENERGIA =================
 const pulso = () => {
   if (J.bloq || J.forma !== 'B' || !S.poderes.includes('pulso')) return;
+  if (INV().arma === 'onda') return ondaChoque();
   if (J.energia < 18) { aviso('Energia baixa. Espere um pouco para recarregar.', 1.5); return; }
   J.energia -= 18; som('tiro'); acao(J, 'tiro', .5);
   // mira automática: faísca mais próxima à frente
   let alvo = null, melhor = 1e9; const fx = Math.sin(J.face), fz = Math.cos(J.face);
-  faiscas.concat(sentinelas.filter(s => !s.caindo)).forEach(f => { const dx = f.g.position.x - J.x, dz = f.g.position.z - J.z, d = Math.hypot(dx, dz); if (d < 26 && (dx * fx + dz * fz) / d > .2 && d < melhor) { melhor = d; alvo = f; } });
+  faiscas.concat(sentinelas.filter(s => !s.caindo), condutores.filter(c => !c.aceso && S.cap === 4 && LISTA()[S.m] && LISTA()[S.m].id === 'motores'), craxos.filter(c => !c.caindo)).forEach(f => { const dx = f.g.position.x - J.x, dz = f.g.position.z - J.z, d = Math.hypot(dx, dz); if (d < 26 && (dx * fx + dz * fz) / d > .2 && d < melhor) { melhor = d; alvo = f; } });
   const g = new T3.Group(); malha(new T3.SphereGeometry(.16, 12, 10), new T3.MeshBasicMaterial({ color: 0xbff4ff }), 0, 0, 0, g);
   g.add(new T3.Mesh(new T3.SphereGeometry(.35, 12, 10), new T3.MeshBasicMaterial({ color: 0x62d8ff, transparent: true, opacity: .35, blending: T3.AdditiveBlending, depthWrite: false })));
   const l = new T3.PointLight(0x62d8ff, 1.6, 6); g.add(l);
@@ -871,14 +925,28 @@ const explosao = (p, cor, n = 26) => { for (let i = 0; i < n; i++) faisca(p.x, p
 let perto = null;
 const procuraInteracao = () => {
   perto = null; const E = ctrlEnt();
-  const p = passoAtual(); const fimCap = S.cap === 1 ? S.feito : S.cap === 2 ? C2().feito : C3().feito;
-  if (S.cap >= 2 && C2().falha) { if (Math.hypot(J.x - PEDRA.x, J.z - PEDRA.z) < 4.2) perto = { rotulo: 'Recarregar as luvas do K7', acao: recarregaLuvas }; }
-  else if (!fimCap && p && p.usar && p.alvo && Math.hypot(E.x - p.alvo[0], E.z - p.alvo[1]) < p.raio) perto = { rotulo: p.rotulo, acao: usarPasso };
-  if (!perto && S.cap === 1 && S.m > MISSOES.findIndex(x => x.id === 'pip') && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.4) perto = { rotulo: 'Falar com o Pip', acao: () => dialogo([['Pip', ['Crunch! Ainda tem um pouco de Flocos Estelares. Quer?', 'Na minha terra, ninguém sabe fazer flocos assim. Vocês são gênios!', 'A pedra do morro cantou de novo à noite. Você ouviu?'][Math.floor(rnd() * 3)]]]) };
-  if (perto) { ui.tInt.innerHTML = `<kbd>E</kbd>${perto.rotulo}`; ui.tInt.style.display = 'block'; } else ui.tInt.style.display = 'none';
+  const p = passoAtual(); const fimCap = S.cap === 1 ? S.feito : S.cap === 2 ? C2().feito : S.cap === 3 ? C3().feito : S.cap === 4 ? C4().feito : C5().feito || MUNDO !== 'oryn';
+  if (S.cap >= 2 && C2().falha) { if (Math.hypot(J.x - PEDRA.x, J.z - PEDRA.z) < 4.2) perto = { rotulo: 'Recarregar as luvas do K7', acao: recarregaLuvas, pos: [PEDRA.x, PEDRA.z] }; }
+  else if (!fimCap && p && p.usar && p.alvo && Math.hypot(E.x - p.alvo[0], E.z - p.alvo[1]) < p.raio) perto = { rotulo: p.rotulo, acao: usarPasso, pos: p.alvo };
+  if (!perto && S.cap === 1 && S.m > MISSOES.findIndex(x => x.id === 'pip') && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.4) perto = { rotulo: 'Falar com o Pip', acao: () => dialogo([['Pip', ['Crunch! Ainda tem um pouco de Flocos Estelares. Quer?', 'Na minha terra, ninguém sabe fazer flocos assim. Vocês são gênios!', 'A pedra do morro cantou de novo à noite. Você ouviu?'][Math.floor(rnd() * 3)]]]), pos: [objs.pip.x, objs.pip.z] };
+  if (!perto && S.cap === 4 && C4().pip && !voo && C2().cereal === 0 && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.6) perto = { rotulo: 'Pedir Flocos Estelares ao Pip', acao: () => dialogo([['Pip', 'Mais flocos? Tá bom, tá bom… só uma caixa. Crunch.']], () => { C2().cereal += 1; aviso('Você ganhou <b>1 Flocos Estelares</b>.', 2.5); salvar(true); }), pos: [objs.pip.x, objs.pip.z] };
+  if (!perto) perto = procuraExtras(E);
+  const tq = wrap.classList.contains('toque'); const fala = ui.tDlg.style.display === 'block'; wrap.classList.toggle('falando', fala); if (fala || J.bloq) perto = null;
+  if (perto) { const h = `<kbd>${tq ? 'TOQUE' : 'E'}</kbd>${perto.rotulo}`; if (ui.tInt.innerHTML !== h) ui.tInt.innerHTML = h; ui.tInt.style.display = 'flex'; } else ui.tInt.style.display = 'none';
+  const bE = $('tbE'); if (bE) bE.classList.toggle('ativo', !!perto);
+  // marcador 3D sobre o objeto + botão preso a ele na tela
+  const mk = objs.marcador; if (!mk) return; mk.visible = !!perto && !J.bloq;
+  if (perto && perto.pos) { const [x, z] = perto.pos, y = chaoEm(x, z, Math.max(E.y, hgt(x, z)) + 2) + 2.3; mk.position.set(x, y + Math.sin(tempo * 3) * .12, z); mk.rotation.y += .04;
+    const v = mk.position.clone(); v.y += .5; v.project(cam); const w = wrap.clientWidth, hh = wrap.clientHeight;
+    if (tq) { ui.tInt.classList.add('fixo'); ui.tInt.style.left = '50%'; ui.tInt.style.top = (hh - 24) + 'px'; }
+    else if (v.z < 1) { ui.tInt.style.left = clamp((v.x + 1) / 2 * w, 130, w - 130) + 'px'; ui.tInt.style.top = clamp((1 - v.y) / 2 * hh, 90, hh - (tq ? 200 : 90)) + 'px'; } else { ui.tInt.style.left = '50%'; ui.tInt.style.top = '72%'; } }
+  else if (perto) { ui.tInt.style.left = '50%'; ui.tInt.style.top = tq ? (wrap.clientHeight - 24) + 'px' : '72%'; }
 };
+const usarInteracao = () => { if (ui.tDlg.style.display === 'block') { proxFala(); return; } if (perto && !J.bloq) { acao(ctrlEnt(), 'pegar', .8); perto.acao(); } };
 const usarPasso = () => {
   const M = LISTA()[S.m];
+  if (S.cap === 5) return usarPasso5(M);
+  if (S.cap === 4) return usarPasso4(M);
   if (S.cap === 3) return usarPasso3(M);
   if (S.cap === 2) {
     if (M.id === 'luvas') return cenaLuvas();
@@ -931,7 +999,7 @@ let k7Mundo = null; // grupo do K7 fora da mochila
 const novoC2 = () => ({ k7real: false, telhado: false, cestas: 0, drones: [0, 0], cereal: 0, mae: 3, maeFeito: false, falha: false, ctrl: 'J', armadilhas: [0, 0, 0], K: null, feito: false, missaoAntes: -1 });
 const C2 = () => S.c2 || (S.c2 = novoC2());
 const ctrlEnt = () => (S && S.cap >= 2 && C2().k7real && !C2().falha && controle === 'K') ? K : J;
-const LISTA = () => (S.cap === 3 ? MISSOES3 : S.cap === 2 ? MISSOES2 : MISSOES);
+const LISTA = () => (S.cap === 5 ? MISSOES5 : S.cap === 4 ? MISSOES4 : S.cap === 3 ? MISSOES3 : S.cap === 2 ? MISSOES2 : MISSOES);
 const CAB2 = { x: -2, z: -24 }, BAU = { x: 1.6, z: -19.4 }, TELHADO = { x: 15, z: -12 }, MAE = { x: 34, z: 52 };
 const ARMADILHAS = [[-14, 23], [25, 58], [30, 46]];
 
@@ -975,7 +1043,7 @@ const k7Lugar = onde => {
 
 // ---------- telhados (dá para subir com o super salto) ----------
 const telhadoY = (b, x, z) => { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const lx = (x - b.x) * cs - (z - b.z) * sn, lz = (x - b.x) * sn + (z - b.z) * cs; const ex = 3.25 * b.s, ez = 2.67 * b.s; const f = Math.max(Math.abs(lx) / ex, Math.abs(lz) / ez); if (f > 1) return null; return b.base + b.s * (2.95 + 2.4 * (1 - f)); };
-const chaoEm = (x, z, y) => { let h = hgt(x, z); for (const b of caixas) { if (b.topo !== undefined) { if (Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.d / 2 && y >= b.topo - .45 && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
+const chaoEm = (x, z, y) => { let h = hgt(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { if (Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.d / 2 && y >= b.topo - .45 && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
 
 // ---------- movimento genérico (JohnJohn ou K7) ----------
 const moveEnt = (E, ang, alvoV, dt) => {
@@ -1025,7 +1093,7 @@ const criaCap2 = () => {
   objs.bau = { g: bau, tampa, luvas, luz: lb };
   if (c2.k7real) { luvas.visible = false; lb.intensity = 0; tampa.rotation.x = -1.6; }
   // cesta no telhado
-  const b = caixas.find(c => Math.hypot(c.x - TELHADO.x, c.z - TELHADO.z) < 1); const cy = telhadoY(b, TELHADO.x, TELHADO.z);
+  const b = caixas.find(c => c.teto && Math.hypot(c.x - TELHADO.x, c.z - TELHADO.z) < 1); const cy = telhadoY(b, TELHADO.x, TELHADO.z);
   const ct = cestaMalha(); ct.position.set(TELHADO.x, cy - .05, TELHADO.z); scene.add(ct); objs.cestaTelhado = ct; ct.visible = !c2.telhado;
   // armadilhas de banana natural (sem brilho)
   armadilhas = ARMADILHAS.map(([x, z], i) => { const g = new T3.Group(); for (let k = 0; k < 4; k++) { const ban = malha(new T3.TorusGeometry(.16, .045, 6, 12, Math.PI * .8), mat(0xf2d64b, { roughness: .6 }), Math.cos(k * 1.6) * .18, .06, Math.sin(k * 1.6) * .18, g); ban.rotation.set(Math.PI / 2, 0, k); } g.position.set(x, hgt(x, z), z); scene.add(g); g.visible = !c2.armadilhas[i]; return { x, z, g, i }; });
@@ -1063,7 +1131,7 @@ const lancaBanana = () => {
   if (K.cd > 0) return; if (K.energia < 10) { aviso('O K7 está sem energia. Espere um pouco ou coma Flocos Estelares (R).', 2); return; }
   K.cd = .8; K.energia -= 10; som('tiro'); acao(K, 'arremesso', .55);
   let alvo = null, melhor = 1e9; const fx = Math.sin(K.face), fz = Math.cos(K.face);
-  const cand = drones.filter(d => !d.caindo).map(d => ({ obj: d, p: d.g.position })); if (mae) cand.push({ obj: mae, p: mae.g.position }); sentinelas.filter(s => !s.caindo).forEach(s => cand.push({ obj: s, p: s.g.position }));
+  const cand = drones.filter(d => !d.caindo).map(d => ({ obj: d, p: d.g.position })); if (mae) cand.push({ obj: mae, p: mae.g.position }); sentinelas.filter(s => !s.caindo).forEach(s => cand.push({ obj: s, p: s.g.position })); craxos.filter(c => !c.caindo).forEach(c => cand.push({ obj: c, p: c.g.position }));
   cand.forEach(c => { const dx = c.p.x - K.x, dz = c.p.z - K.z, d = Math.hypot(dx, dz); if (d < 34 && (dx * fx + dz * fz) / d > -.2 && d < melhor) { melhor = d; alvo = c.obj; } });
   const g = new T3.Group(); const b = malha(new T3.TorusGeometry(.17, .055, 8, 16, Math.PI * .85), new T3.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffb400, emissiveIntensity: 1.2, roughness: .4 }), 0, 0, 0, g); b.rotation.x = Math.PI / 2;
   const l = new T3.PointLight(0xffc83c, 1.4, 5); g.add(l); g.position.set(K.x + fx * .5, K.y + 1, K.z + fz * .5); scene.add(g); linearizar(g);
@@ -1074,6 +1142,7 @@ const explodeBanana = (bn, p) => {
   explosao(p, 0xffd84a, 36); onda(p, 0xffc83c); som('bum');
   drones.forEach(d => { if (!d.caindo && d.g.position.distanceTo(p) < 3.2) { d.caindo = true; d.vy = 2; aviso('Drone derrubado!', 1.6); } });
   sentinelas.forEach(s => { if (s.g.position.distanceTo(p) < 3.2) derrubaSentinela(s); });
+  craxos.slice().forEach(c => { if (!c.caindo && c.g.position.distanceTo(p) < 3.4) derrubaCraxo(c); });
   if (mae && mae.g.position.distanceTo(p) < 4.2) {
     if (!bn.forte) { mae.flash = .4; aviso('O <b>escudo</b> bloqueou! Coma os <b>Flocos Estelares</b> (R) para ficar forte.', 3); }
     else { mae.hp--; C2().mae = mae.hp; mae.flash = .6; explosao(mae.g.position, 0x62a8ff, 50); aviso(mae.hp > 0 ? `Escudo rachando! (${3 - mae.hp}/3)` : 'O Coletor-Mãe caiu!', 2.2); if (mae.hp <= 0) derrubaMae(); salvar(true); }
@@ -1174,7 +1243,7 @@ const atualizaCap2 = dt => {
     dialogo([['JohnJohn', 'Isso, K7! Que salto!'], ['JohnJohn', 'Ei… olha lá perto do lago. Dois drones carregando cestas! Não são do Pip.'], ['JohnJohn', 'Joga uma banana neles!']], () => { avanca(); });
   }
   // drones
-  drones.forEach(d => { const g = d.g; d.g.userData.rot.forEach(r => r.rotation.y += dt * 30);
+  drones.forEach(d => { const dt = dtE; const g = d.g; d.g.userData.rot.forEach(r => r.rotation.y += dt * 30);
     if (!d.caindo) { d.fase += dt * .5; g.position.x = d.cx + Math.cos(d.fase) * d.r; g.position.z = d.cz + Math.sin(d.fase) * d.r; g.position.y = hgt(g.position.x, g.position.z) + 4 + Math.sin(d.fase * 3) * .4; g.rotation.y = -d.fase; }
     else { d.vy -= 12 * dt; g.position.y += d.vy * dt; g.rotation.z += dt * 5; const ch = hgt(g.position.x, g.position.z);
       if (g.position.y < ch + .3) { explosao(g.position, 0xff7a3c, 30); onda(g.position, 0xff7a3c); som('bum'); scene.remove(g); c2.drones[d.i] = 1;
@@ -1187,13 +1256,13 @@ const atualizaCap2 = dt => {
   // armadilhas
   if (E === K && !c2.falha) armadilhas.forEach(a => { if (!c2.armadilhas[a.i] && Math.hypot(K.x - a.x, K.z - a.z) < .95 && K.chao) caiArmadilha(a); });
   // coletor-mãe
-  if (mae) { const g = mae.g; g.userData.rot.forEach(r => r.rotation.y += dt * 25); g.position.y = hgt(MAE.x, MAE.z) + 5 + Math.sin(tempo) * .5; g.rotation.y += dt * .3;
+  if (mae) { const dt = dtE; const g = mae.g; g.userData.rot.forEach(r => r.rotation.y += dt * 25); g.position.y = hgt(MAE.x, MAE.z) + 5 + Math.sin(tempo) * .5; g.rotation.y += dt * .3;
     mae.esc.material.opacity = .18 + (mae.flash > 0 ? .5 : 0) - (3 - mae.hp) * .04; mae.flash = Math.max(0, mae.flash - dt);
     const d = Math.hypot(E.x - g.position.x, E.z - g.position.z);
     if (d < 28 && !J.bloq) { mae.tiroT -= dt; if (mae.tiroT < 0) { mae.tiroT = 2.6; const o = new T3.Mesh(new T3.SphereGeometry(.25, 10, 8), new T3.MeshBasicMaterial({ color: 0xff3b3b })); o.position.copy(g.position).setY(g.position.y - .6); scene.add(o); const ad = new T3.Vector3(E.x, E.y + 1, E.z).sub(o.position).normalize().multiplyScalar(9); orbes.push({ m: o, v: ad, vida: 4 }); } } }
-  orbes = orbes.filter(o => { o.vida -= dt; o.m.position.addScaledVector(o.v, dt); if (rnd() < .5) faisca(o.m.position.x, o.m.position.y, o.m.position.z, 0xff3b3b, .3);
+  orbes = orbes.filter(o => { const dt = dtE; o.vida -= dt; o.m.position.addScaledVector(o.v, dt); if (rnd() < .5) faisca(o.m.position.x, o.m.position.y, o.m.position.z, 0xff3b3b, .3);
     const hit = [J, K].find(e => (e === J || k7Mundo.g.visible) && o.m.position.distanceTo(new T3.Vector3(e.x, e.y + 1, e.z)) < .8);
-    if (hit) { if (hit === K) { K.vida -= 15; aviso('O K7 foi atingido!', 1.2); if (K.vida <= 0) { K.vida = 100; K.x -= Math.sin(K.face) * 8; K.z -= Math.cos(K.face) * 8; aviso('O K7 ficou tonto e recuou. Coma os Flocos (R) antes de voltar!', 3); } } else { J.energia = Math.max(0, J.energia - 20); aviso('JohnJohn foi atingido!', 1.2); } som('bum'); }
+    if (hit) { if (hit === K) { K.vida -= 15; aviso('O K7 foi atingido!', 1.2); if (K.vida <= 0) { K.vida = 100; K.x -= Math.sin(K.face) * 8; K.z -= Math.cos(K.face) * 8; aviso('O K7 ficou tonto e recuou. Coma os Flocos (R) antes de voltar!', 3); } } else if (escudoT > 0) { aviso('🛡️ O escudo bloqueou!', 1); } else { J.energia = Math.max(0, J.energia - 20); aviso('JohnJohn foi atingido!', 1.2); } som('bum'); }
     if (hit || o.vida <= 0 || o.m.position.y < hgt(o.m.position.x, o.m.position.z)) { scene.remove(o.m); return false; } return true; });
   // bananas
   bananas = bananas.filter(bn => { bn.vida -= dt; bn.b.rotation.z += dt * 14;
@@ -1204,7 +1273,7 @@ const atualizaCap2 = dt => {
     if (bn.vida <= 0 || bn.g.position.y < hgt(bn.g.position.x, bn.g.position.z)) { explodeBanana(bn, bn.g.position.clone()); scene.remove(bn.g); return false; } return true; });
   // missão de recuperação: objetivo especial
   // HUD do K7
-  const hk = $('tK7'); if (hk) { const mostra = c2.k7real; hk.style.display = mostra ? 'block' : 'none'; if (mostra) hk.innerHTML = c2.falha ? '🧸 K7 (pelúcia) · luvas sem energia' : `🐒 K7 ${controle === 'K' ? '<b>(você)</b>' : ''} · ❤ ${Math.round(K.vida)} · ⚡ ${Math.round(K.energia)} · 🥣 ${c2.cereal}${K.forca > 0 ? ` · <b style="color:#ffd84a">FORÇA ${Math.ceil(K.forca)}s</b>` : ''}`; }
+  const hk = $('tK7'); if (hk) { const mostra = c2.k7real; hk.style.display = mostra ? 'block' : 'none'; if (mostra) hk.innerHTML = c2.falha ? '🧸 K7 (pelúcia) · luvas sem energia' : `🐒 K7 ${controle === 'K' ? '<b>(você)</b>' : ''} · ❤ ${Math.round(K.vida)} · ⚡ ${Math.round(K.energia)} · 🥣 ${c2.cereal}${K.forca > 0 ? ` · <b style="color:#ffd84a">FORÇA ${Math.ceil(K.forca)}s</b>` : ''}${S.cap >= 4 ? ` · ⏳ ${C4().moedas.length - C4().gastas}` : ''}`; }
 };
 
 // ================= CAPÍTULO 3 — OS SEGREDOS ESCONDIDOS DA TERRA =================
@@ -1343,10 +1412,12 @@ const concluiCap3 = () => {
       <li><i>⚡</i><b>Habilidade:</b> o K7 agora escala paredes de cipós.</li>
       <li><i>🛠</i><b>Peças da nave:</b> ✔ núcleo · ✔ estrutura · ✔ energia · ◐ coordenadas (metade) · ✖ navegação.</li>
       <li><i>❓</i><b>Mistério:</b> quem é “O”, que assina as mensagens do triângulo vermelho?</li>
-      <li><i>➡</i><b>Próximo:</b> Capítulo 4 — A Construção da Primeira Nave (em produção).</li>
+      <li><i>➡</i><b>Próximo:</b> Capítulo 4 — A Construção da Primeira Nave.</li>
     </ul>
-    <button class="t-btn" id="tcC">Continuar explorando</button>
+    <button class="t-btn" id="tc4">Começar o Capítulo 4</button>
+    <button class="t-btn g" id="tcC">Continuar explorando</button>
     <button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
+  $('tc4').onclick = iniciaCap4;
   $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); };
   $('tcM').onclick = () => sair();
 };
@@ -1363,15 +1434,15 @@ const iniciaCap3 = () => {
 const atualizaCap3 = dt => {
   if (porta3 && porta3.abre && porta3.t < 1) { porta3.t = Math.min(1, porta3.t + dt / 2.2); porta3.m.position.y = 2 - porta3.t * 4.2; objs.c3.cabo.rotation.x = -.6 + porta3.t * 1.2; if (porta3.t >= 1) porta3.col.r = 0; if (rnd() < .5) faisca(CAV.x + (rnd() - .5) * 4, objs.c3.base + .3, CAV.z + CAV.r, 0x8a8478, .7); }
   if (objs.c3) { objs.c3.nuc.rotation.y += dt * 1.5; objs.c3.nuc.position.y = PAR.h + .8 + Math.sin(tempo * 2) * .1; objs.c3.bl.material.emissiveIntensity = Math.sin(tempo * 6) > 0 ? 2.6 : .3; objs.c3.holo.rotation.y += dt; }
-  if (S.cap !== 3) return; const c3 = C3(), E = ctrlEnt();
+  if (S.cap < 3 || MUNDO !== 'terra') return; const c3 = C3(), E = ctrlEnt();
   // escalada do K7: andando contra a face de cipós do paredão
   escala = false;
-  if (E === K && !c3.feito) { const lx = K.x - PAR.x, lz = K.z - (PAR.z + PAR.d / 2); const topo = objs.c3.base + PAR.h;
+  if (E === K) { const lx = K.x - PAR.x, lz = K.z - (PAR.z + PAR.d / 2); const topo = objs.c3.base + PAR.h;
     const empurra = (keys.w || keys.arrowup || keys.s || keys.arrowdown || keys.a || keys.arrowleft || keys.d || keys.arrowright || toque.ativo) && Math.cos(K.face - Math.PI) > .4;
     if (Math.abs(lx) < PAR.w * .3 && lz > -.2 && lz < 1.1 && K.y < topo + .05 && empurra) { escala = true; K.vy = 0; K.y = Math.min(topo + .1, Math.max(K.y, hgt(K.x, K.z)) + 3.4 * dt); K.chao = false; K.anda += dt * 6;
       if (K.y >= topo) { K.y = topo; K.z = PAR.z + PAR.d / 2 - 1.2; K.chao = true; if (!c3.topo) { c3.topo = true; som('ok'); aviso('O K7 chegou ao topo do paredão!', 2); const M = LISTA()[S.m]; if (M && M.id === 'escalada' && S.passo === 0) avanca(); } } } }
   // sentinelas
-  sentinelas.forEach(s => { const g = s.g; g.userData.rot.forEach(r => r.rotation.y += dt * 30);
+  sentinelas.forEach(s => { const dt = dtE; const g = s.g; g.userData.rot.forEach(r => r.rotation.y += dt * 30);
     if (!s.caindo) { s.fase += dt * .6; g.position.set(s.cx + Math.cos(s.fase) * s.r, 0, s.cz + Math.sin(s.fase) * s.r); g.position.y = hgt(g.position.x, g.position.z) + 3.6 + Math.sin(s.fase * 3) * .3; g.rotation.y = Math.atan2(E.x - g.position.x, E.z - g.position.z);
       const d = Math.hypot(E.x - g.position.x, E.z - g.position.z);
       if (d < 24 && !J.bloq) { s.tiroT -= dt; if (s.tiroT < 0) { s.tiroT = 3.2; const o = new T3.Mesh(new T3.SphereGeometry(.2, 10, 8), new T3.MeshBasicMaterial({ color: 0xff3b3b })); o.position.copy(g.position).setY(g.position.y - .4); scene.add(o); orbes.push({ m: o, v: new T3.Vector3(E.x, E.y + 1, E.z).sub(o.position).normalize().multiplyScalar(8), vida: 4 }); } } }
@@ -1380,6 +1451,665 @@ const atualizaCap3 = dt => {
         if (c3.sent.every(Boolean)) { c3.celula = true; const cel = new T3.Vector3(g.position.x, ch + .6, g.position.z); explosao(cel, 0x9cff6a, 30); setTimeout(() => dialogo([['JohnJohn', 'Pronto, todos no chão! E esse último soltou uma célula de energia… ainda quente.'], ['JohnJohn', 'O Pip precisa ver isso. Ele sabe mais do que conta.']], avanca), 700); }
         atualizaObjetivo(); salvar(true); } } });
   sentinelas = sentinelas.filter(s => !s.morto);
+};
+
+// ================= CAPÍTULO 4 — A CONSTRUÇÃO DA PRIMEIRA NAVE =================
+// A nave é montada ao lado da pedra antiga (o coração dela) e evolui a cada peça conquistada.
+// Introduz a Moeda do Tempo: energia do tempo condensada, que some quando é usada.
+const C4 = () => S.c4 || (S.c4 = novoC4());
+const novoC4 = () => ({ etapa: 0, pip: false, revelado: false, modulo: false, moedas: [], gastas: 0, condutores: [0, 0, 0], voou: false, feito: false });
+const MOEDAS = [[-58, 10], [20, -40], [72, 30], [-22, 84], [8, 104]];
+const MISSOES4 = [
+  { id: 'estaleiro', nome: 'O coração da nave', passos: [{ txt: 'Leve as peças até o lado da <b>pedra antiga</b>, no morro leste: ela é o coração da nave', alvo: [NAVE.x, NAVE.z], raio: 4.5, usar: true, rotulo: 'Montar as peças da nave' }] },
+  { id: 'pip4', nome: 'Um engenheiro de outro mundo', passos: [{ txt: 'Recrute o <b>Pip</b>, no lago: ele entende de naves', alvo: [-46, 46], raio: 2.6, usar: true, rotulo: 'Chamar o Pip para a equipe' }] },
+  { id: 'navegacao', nome: 'O módulo enterrado', passos: [
+    { txt: 'Nas <b>ruínas</b>, com o K7, coma os Flocos Estelares (<b>R</b>): a percepção dele revela o que está escondido', alvo: [RUI.x, RUI.z] },
+    { txt: 'Com o K7, desenterre o <b>módulo de navegação</b> que brilhou', alvo: [HIDE.x, HIDE.z], raio: 2, usar: true, rotulo: 'Desenterrar o módulo', soK7: true },
+    { txt: 'Leve o módulo para a nave e instale', alvo: [NAVE.x, NAVE.z], raio: 4.5, usar: true, rotulo: 'Instalar a navegação' }] },
+  { id: 'tempo', nome: 'A Moeda do Tempo', passos: [
+    { txt: 'Encontre <b>3 Moedas do Tempo</b> (ampulhetas douradas). O relógio apita perto delas', alvo: null },
+    { txt: 'Volte à nave e use as 3 moedas para completar as coordenadas', alvo: [NAVE.x, NAVE.z], raio: 4.5, usar: true, rotulo: 'Restaurar as coordenadas' }] },
+  { id: 'motores', nome: 'Teste dos motores', passos: [{ txt: 'Carregue os 3 condutores dos motores com o <b>Pulso de Energia</b> (JohnJohn guerreiro: <b>X</b>, depois clique ou <b>F</b>)', alvo: [NAVE.x, NAVE.z] }] },
+  { id: 'voo', nome: 'O primeiro voo', passos: [{ txt: 'Tudo pronto. Embarque na nave com o K7', alvo: [NAVE.x, NAVE.z], raio: 4.5, usar: true, rotulo: 'Embarcar e decolar' }] },
+];
+let nave = null, moedasM = [], condutores = [], voo = null, espaco = null, moduloM = null;
+const naveMalha = () => {
+  const g = new T3.Group(), branco = mat(0xd9dde3, { metalness: .3, roughness: .35 }), cinza = mat(0x5d636c, { metalness: .4, roughness: .5 }), ouro = mat(0xc9a227, { metalness: .6, roughness: .35 });
+  const p = { e1: new T3.Group(), e2: new T3.Group(), e3: new T3.Group(), e4: new T3.Group(), e5: new T3.Group() }; Object.values(p).forEach(x => g.add(x));
+  // 1: esqueleto (costelas, quilha, pernas)
+  for (let i = 0; i < 5; i++) { const r = malha(new T3.TorusGeometry(1.35 - Math.abs(i - 1.6) * .16, .07, 6, 24), cinza, 0, 1.7, -2.6 + i * 1.3, p.e1); }
+  malha(new T3.BoxGeometry(.25, .2, 6.8), cinza, 0, .55, 0, p.e1);
+  [[-1.4, 1.6], [1.4, 1.6], [0, -2.4]].forEach(([x, z]) => { const l = malha(new T3.CylinderGeometry(.08, .1, 1.3, 6), cinza, x, .55, z, p.e1); l.rotation.z = x * .15; malha(new T3.CylinderGeometry(.3, .35, .08, 10), cinza, x * 1.1, .04, z, p.e1); });
+  // 2: casco + núcleo
+  const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new T3.Vector2(Math.max(.02, Math.sin(Math.pow(t, .8) * Math.PI) * 1.35 * (t < .5 ? 1 : 1 - (t - .5) * .55)), -3.6 + t * 7.2)); }
+  const casco = malha(new T3.LatheGeometry(pts, 28), branco, 0, 1.7, 0, p.e2); casco.rotation.x = Math.PI / 2;
+  malha(new T3.TorusGeometry(1.32, .06, 8, 32), brilho(0x62d8ff, 1.6), 0, 1.7, -.4, p.e2);
+  // 3: cabine e navegação
+  const cab = malha(new T3.SphereGeometry(.85, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: 0x7fc8ff, transparent: true, opacity: .55, roughness: .05, metalness: .2 }), 0, 2.55, 1.6, p.e3); cab.scale.set(1, .7, 1.4);
+  const ant = new T3.Group(); malha(new T3.CylinderGeometry(.03, .03, .8, 6), cinza, 0, .4, 0, ant); const disco = malha(new T3.SphereGeometry(.35, 14, 6, 0, Math.PI * 2, 0, .9), cinza, 0, .8, 0, ant); disco.rotation.x = Math.PI; ant.position.set(0, 2.9, -1.4); p.e3.add(ant);
+  // 4: painel de coordenadas (ampulheta dourada)
+  [-1, 1].forEach(s => { const pn = malha(new T3.BoxGeometry(.06, .8, 1.2), ouro, s * 1.33, 1.75, .3, p.e4); const amp = malha(new T3.PlaneGeometry(.7, .7), new T3.MeshBasicMaterial({ map: texRuna(), transparent: true, side: T3.DoubleSide }), s * 1.37, 1.75, .3, p.e4); amp.rotation.y = s * Math.PI / 2; });
+  // 5: asas, motores e chamas
+  [-1, 1].forEach(s => { const asa = malha(new T3.BoxGeometry(2.4, .12, 1.8), branco, s * 2.2, 1.35, -1.5, p.e5); asa.rotation.z = s * -.12; asa.rotation.y = s * .2;
+    malha(new T3.CylinderGeometry(.42, .5, 2.2, 16), cinza, s * 3, 1.25, -2, p.e5).rotation.x = Math.PI / 2; malha(new T3.TorusGeometry(.44, .05, 8, 20), brilho(0xffb347, 1.4), s * 3, 1.25, -3.1, p.e5); });
+  const chamas = [-1, 1, 0].map(s => { const c = new T3.Mesh(new T3.ConeGeometry(s ? .4 : .6, s ? 2.2 : 3, 16, 1, true), new T3.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .85, blending: T3.AdditiveBlending, depthWrite: false })); c.rotation.x = -Math.PI / 2; c.position.set(s * 3, s ? 1.25 : 1.7, s ? -4.2 : -5); c.visible = false; g.add(c); return c; });
+  const luz = new T3.PointLight(0xffa040, 0, 14); luz.position.set(0, 1.5, -5); g.add(luz);
+  g.userData = { p, chamas, luz }; return g;
+};
+const etapaNave = () => { if (!nave) return; const e = C4().etapa, p = nave.g.userData.p; p.e1.visible = e >= 1; p.e2.visible = e >= 2; p.e3.visible = e >= 3; p.e4.visible = e >= 4; p.e5.visible = e >= 5; };
+const chamasNave = (on, k = 1) => { const u = nave.g.userData; u.chamas.forEach((c, i) => { c.visible = on; c.scale.set(1, (.8 + Math.random() * .4) * k, 1); }); u.luz.intensity = on ? 4 * k : 0; };
+const criaCap4 = () => {
+  const c4 = C4();
+  if (!nave) { // plataforma e andaimes do estaleiro + a nave
+    const base = hgt(NAVE.x, NAVE.z), g = new T3.Group(); g.position.set(NAVE.x, base, NAVE.z); g.rotation.y = -.6; scene.add(g);
+    const pad = new T3.Group(); pad.position.set(NAVE.x, base, NAVE.z); scene.add(pad);
+    malha(new T3.CylinderGeometry(5.2, 5.4, .2, 40), mat(0x4a4f57, { metalness: .3 }), 0, -.06, 0, pad); malha(new T3.TorusGeometry(4.6, .05, 6, 48), brilho(0x62d8ff, .9), 0, .05, 0, pad).rotation.x = Math.PI / 2;
+    [[-4, -3], [4, -3], [-4, 3], [4, 3]].forEach(([x, z]) => { malha(new T3.BoxGeometry(.15, 5, .15), mat(0x8a6a3a), x, 2.5, z, pad); malha(new T3.BoxGeometry(.12, .12, 6), mat(0x8a6a3a), x, 4.8, 0, pad); });
+    const ng = naveMalha(); g.add(ng); nave = { g: ng, raiz: g, base, voando: false };
+    colisores.push({ x: NAVE.x, z: NAVE.z, r: 2.2 });
+    // condutores dos motores
+    condutores = [0, 1, 2].map(i => { const a = i * 2.1 + .5, x = NAVE.x + Math.cos(a) * 5.8, z = NAVE.z + Math.sin(a) * 5.8, h0 = hgt(x, z); scene.add(malha(new T3.CylinderGeometry(.12, .2, 2.2, 8), mat(0x5d636c, { metalness: .4 }), x, h0 + 1.1, z)); const bola = malha(new T3.SphereGeometry(.32, 16, 12), brilho(0x445566, .2), x, h0 + 2.5, z); scene.add(bola); const l = new T3.PointLight(0x62d8ff, 0, 6); bola.add(l); colisores.push({ x, z, r: .4 }); return { g: bola, bola, l, i, h0, aceso: !!c4.condutores[i] }; });
+    // módulo de navegação enterrado (escondido)
+    const mg = new T3.Group(); malha(new T3.BoxGeometry(.7, .45, .5), mat(0x5d636c, { metalness: .5 }), 0, .1, 0, mg); malha(new T3.BoxGeometry(.5, .08, .3), brilho(0x62d8ff, 2), 0, .36, 0, mg); const ml = new T3.PointLight(0x62d8ff, 1.4, 5); ml.position.y = .8; mg.add(ml); mg.position.set(HIDE.x, hgt(HIDE.x, HIDE.z), HIDE.z); mg.rotation.set(.3, .7, .2); scene.add(mg); moduloM = mg;
+    // Moedas do Tempo
+    moedasM = MOEDAS.map(([x, z], i) => { const mm = new T3.Group(), o = brilho(0xffc83c, 1.4); const a = malha(new T3.ConeGeometry(.22, .3, 16), o, 0, .17, 0, mm); a.rotation.x = Math.PI; malha(new T3.ConeGeometry(.22, .3, 16), o, 0, -.17, 0, mm); malha(new T3.TorusGeometry(.32, .03, 8, 28), brilho(0x62d8ff, 1.6), 0, 0, 0, mm); const l = new T3.PointLight(0xffc83c, .9, 5); mm.add(l); mm.position.set(x, hgt(x, z) + 1, z); scene.add(mm); return { g: mm, x, z, i }; });
+    linearizar(scene);
+  }
+  etapaNave(); condutores.forEach(c => acendeCondutor(c, c.aceso, true)); moduloM.visible = c4.revelado && !c4.modulo;
+  moedasM.forEach(m => { m.g.visible = !c4.moedas.includes(m.i); });
+  if (c4.pip) pipNoEstaleiro();
+};
+const pipNoEstaleiro = () => { const x = NAVE.x + 6, z = NAVE.z - 4; const col = colisores.find(c => c.x === objs.pip.x && c.z === objs.pip.z); objs.pip.x = x; objs.pip.z = z; if (col) { col.x = x; col.z = z; } objs.pip.g.position.set(x, hgt(x, z), z); };
+const acendeCondutor = (c, on, quieto) => { c.aceso = on; C4().condutores[c.i] = on ? 1 : 0; c.bola.material.emissive.set(on ? 0x62d8ff : 0x445566).convertSRGBToLinear(); c.bola.material.emissiveIntensity = on ? 2.4 : .2; c.l.intensity = on ? 1.6 : 0; if (on && !quieto) { explosao(c.bola.getWorldPosition(new T3.Vector3()), 0x62d8ff, 26); som('ok'); } };
+const usarPasso4 = M => {
+  const c4 = C4();
+  if (M.id === 'estaleiro') { c4.etapa = 2; etapaNave(); som('trans'); objs.pedra.luz.intensity = 7; setTimeout(() => objs.pedra.luz.intensity = 3, 1200); explosao(new T3.Vector3(NAVE.x, nave.base + 2, NAVE.z), 0x62d8ff, 60); onda(new T3.Vector3(NAVE.x, nave.base + 2, NAVE.z), 0x62d8ff);
+    return dialogo([
+      ['JohnJohn', 'Núcleo, estrutura, célula de energia… olha a pedra antiga brilhando! As peças estão se encaixando sozinhas!'],
+      ['K7', 'UUH! (o K7 pula em volta do casco recém-formado)'],
+      ['JohnJohn', 'É uma nave de verdade, K7. Mas sem navegação ela não sai do chão. Precisamos de alguém que entenda disso.'],
+      ['JohnJohn', 'O Pip! Ele disse que é “de longe”. Bem longe.'],
+    ], avanca); }
+  if (M.id === 'pip4') { c4.pip = true; C2().cereal += 2;
+    return dialogo([
+      ['JohnJohn', 'Pip, a gente montou o esqueleto de uma nave. Você entende disso?'],
+      ['Pip', 'Se eu entendo? Minha nave caiu… quer dizer, POUSOU aqui perto faz anos. Eu sou engenheiro! Crunch.'],
+      ['Pip', 'Falta a navegação. Os cientistas enterraram o módulo nas ruínas. Só um nariz muito bom acha.'],
+      ['Pip', 'O K7 com Flocos Estelares fica com a percepção afiadíssima. Tome mais duas caixas.'],
+      ['Pip', 'E a outra metade das coordenadas virou <b>Moeda do Tempo</b>: ampulhetas douradas espalhadas pela Terra. Seu relógio apita perto delas.'],
+      ['JohnJohn', 'Moeda do Tempo?'],
+      ['Pip', 'Energia do tempo condensada. Onde a Energia Eternum foi usada, o tempo “sobra” e vira moeda. Use com sabedoria: o que se gasta não volta.'],
+      ['Pip', 'Vou esperar vocês no estaleiro. Corram!'],
+    ], () => { pipNoEstaleiro(); aviso('O <b>Pip</b> entrou para a equipe! Você ganhou <b>2 Flocos Estelares</b>.', 4); avanca(); }); }
+  if (M.id === 'navegacao' && S.passo === 1) { if (ctrlEnt() !== K) { aviso('Só o <b>K7</b> sente onde cavar. Troque com <b>C</b>.', 2.5); return; }
+    c4.modulo = true; moduloM.visible = false; acao(K, 'pegar', .9); som('pega'); explosao(moduloM.position.clone().setY(moduloM.position.y + .5), 0x62d8ff, 26);
+    return dialogo([['K7', 'Uuh-uuh! (o K7 cava rapidinho e levanta uma caixa de metal brilhando)'], ['JohnJohn', 'O módulo de navegação! Vamos levar para a nave.']], avanca); }
+  if (M.id === 'navegacao' && S.passo === 2) { c4.etapa = 3; etapaNave(); som('ok'); explosao(new T3.Vector3(NAVE.x, nave.base + 2.8, NAVE.z), 0x7fc8ff, 40);
+    return dialogo([['Pip', 'Módulo de navegação! Encaixa aqui… isso! Agora ela sabe ONDE está.'], ['Pip', 'Mas ainda não sabe PARA ONDE ir. Faltam as coordenadas: tragam 3 Moedas do Tempo.']], () => { avanca(); }); }
+  if (M.id === 'tempo') { if (c4.moedas.length - c4.gastas < 3) { aviso('Você precisa de <b>3 Moedas do Tempo</b>.', 2.5); return; }
+    c4.gastas += 3; c4.etapa = 4; etapaNave(); som('trans'); explosao(new T3.Vector3(NAVE.x, nave.base + 1.8, NAVE.z), 0xffc83c, 60); onda(new T3.Vector3(NAVE.x, nave.base + 1.8, NAVE.z), 0xffc83c);
+    return dialogo([
+      ['JohnJohn', 'As três moedas… estão derretendo dentro do painel dourado!'],
+      ['Pip', 'Coordenadas completas! Um planeta aqui perto… com sinais de vida.'],
+      ['Pip', 'Guarde as outras Moedas do Tempo. Um dia vão fazer muita falta.'],
+      ['JohnJohn', 'Agora só faltam os motores.'],
+    ], () => { c4.etapa = 5; etapaNave(); avanca(); }); }
+  if (M.id === 'voo') return decola();
+};
+// atualização do capítulo 4 (todo quadro)
+const atualizaCap4 = dt => {
+  if (S.cap < 4 || MUNDO !== 'terra') return; const c4 = C4(), E = ctrlEnt(), M = LISTA()[S.m];
+  passoVoo(dt); if (voo) return;
+  // moedas: giram e são pegas por quem encostar
+  let md = 1e9; moedasM.forEach(m => { if (!m.g.visible) return; m.g.rotation.y += dt * 2; m.g.position.y = hgt(m.x, m.z) + 1 + Math.sin(tempo * 2 + m.i) * .15; const d = Math.hypot(J.x - m.x, J.z - m.z); md = Math.min(md, d);
+    if ([J, K].some(e => Math.hypot(e.x - m.x, e.z - m.z) < 1.4 && (e === J || k7Mundo.g.visible))) { m.g.visible = false; c4.moedas.push(m.i); som('pega'); acao(ctrlEnt(), 'pegar', .8); explosao(m.g.position, 0xffc83c, 26); aviso(`<b>Moeda do Tempo!</b> (você tem ${c4.moedas.length - c4.gastas})`, 2.5); atualizaObjetivo(); salvar(true); } });
+  if (M && M.id === 'tempo' && S.passo === 0 && c4.moedas.length - c4.gastas >= 3 && !J.bloq) dialogo([['JohnJohn', 'Três Moedas do Tempo! Elas pesam… mas parece que pesam no tempo, não na mão.'], ['JohnJohn', 'Vamos voltar para a nave.']], avanca);
+  if (M && M.id === 'tempo' && S.passo === 0 && c4.moedas.length - c4.gastas < 3) { ui.tPing.style.display = 'block'; ui.tPing.innerHTML = md < 40 ? `⏳ Relógio: ${md < 8 ? 'MUITO PERTO!' : md < 20 ? 'perto' : 'longe'}` : '⏳ Relógio: procure mais longe'; pingT -= dt; if (pingT < 0 && md < 40) { pingT = clamp(md / 40, .12, 1) * 1.6; som('ping'); } }
+  else if (S.cap === 4 && ui.tPing.style.display === 'block') ui.tPing.style.display = 'none';
+  // percepção do K7 revela o módulo enterrado
+  if (M && M.id === 'navegacao' && S.passo === 0 && E === K && K.forca > 0 && Math.hypot(K.x - HIDE.x, K.z - HIDE.z) < 16 && !c4.revelado) {
+    c4.revelado = true; moduloM.visible = true; som('ok'); explosao(moduloM.position.clone().setY(moduloM.position.y + 1), 0x62d8ff, 30);
+    dialogo([['K7', 'Uuh?! (as orelhas do K7 se mexem e ele aponta para um brilho fraco debaixo da terra)'], ['JohnJohn', 'Você achou! Tem alguma coisa enterrada ali.']], avanca); }
+  if (M && M.id === 'navegacao' && S.passo === 0 && E === K && K.forca <= 0 && Math.hypot(K.x - RUI.x, K.z - RUI.z) < 10 && C2().cereal === 0 && msgT <= 0) aviso('Sem Flocos Estelares. Peça mais ao <b>Pip</b>, no estaleiro.', 3);
+  // condutores: acendem com o Pulso de Energia
+  if (M && M.id === 'motores' && condutores.every(c => c.aceso) && !J.bloq) { J.bloq = true; chamasNave(true, .7); nave.teste = 2.6; som('trans');
+    setTimeout(() => dialogo([['Pip', 'Motores: OK! Escudo: OK! Biscoitos de bordo: OK! Crunch.'], ['JohnJohn', 'Ela está tremendo… está viva!'], ['JohnJohn', 'K7… é agora. Vamos ver a Terra lá de cima.']], () => { chamasNave(false); J.bloq = false; avanca(); }), 1500); }
+  if (nave && nave.teste > 0) { nave.teste -= dt; chamasNave(true, .7); nave.g.position.x = (Math.random() - .5) * .06; if (nave.teste <= 0) { nave.g.position.x = 0; chamasNave(false); } }
+  condutores.forEach(c => { c.bola.position.y = c.h0 + 2.5 + Math.sin(tempo * 2 + c.i) * .08; });
+  if (moduloM && moduloM.visible) moduloM.children[2].intensity = 1 + Math.sin(tempo * 4) * .5;
+};
+// ----- decolagem e a Terra vista do espaço -----
+const texTerra = () => canv(1024, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1b4f8a'); gr.addColorStop(.5, '#1f64a8'); gr.addColorStop(1, '#1b4f8a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  R = 314; const cont = [[180, 170, 90], [250, 300, 70], [520, 160, 110], [560, 300, 80], [760, 200, 120], [840, 340, 60], [400, 380, 50]];
+  cont.forEach(([cx, cy, r]) => { for (let i = 0; i < 70; i++) { const a = rnd() * 6.28, d = Math.pow(rnd(), .6) * r; const x = cx + Math.cos(a) * d * 1.3, y = cy + Math.sin(a) * d * .8, rr = 10 + rnd() * 26; g.fillStyle = rnd() < .7 ? '#3f7a3a' : (rnd() < .5 ? '#8a7a4a' : '#2f6330'); g.beginPath(); g.arc(x, y, rr, 0, 6.3); g.fill(); } });
+  g.fillStyle = '#eef4f8'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 22, w, 22);
+});
+const texNuvens = () => canv(1024, 512, (g, w, h) => { g.clearRect(0, 0, w, h); R = 77; for (let i = 0; i < 260; i++) { const x = rnd() * w, y = 40 + rnd() * (h - 80), r = 8 + rnd() * 30; g.fillStyle = `rgba(255,255,255,${.25 + rnd() * .45})`; g.beginPath(); g.ellipse(x, y, r * 2, r * .7, 0, 0, 6.3); g.fill(); } });
+const montarEspaco = () => {
+  if (espaco) return; const sc = new T3.Scene(), cm = new T3.PerspectiveCamera(50, cam.aspect, .1, 3000);
+  const terra = new T3.Mesh(new T3.SphereGeometry(60, 64, 40), new T3.MeshStandardMaterial({ map: texTerra(), roughness: .8 })); sc.add(terra);
+  const nuv = new T3.Mesh(new T3.SphereGeometry(60.8, 64, 40), new T3.MeshStandardMaterial({ map: texNuvens(), transparent: true, depthWrite: false })); sc.add(nuv);
+  sc.add(new T3.Mesh(new T3.SphereGeometry(64, 48, 32), new T3.MeshBasicMaterial({ color: 0x6fb6ff, transparent: true, opacity: .16, side: T3.BackSide, blending: T3.AdditiveBlending, depthWrite: false })));
+  const n = 1800, pos = new Float32Array(n * 3); R = 5; for (let i = 0; i < n; i++) { const a = rnd() * 6.28, b = Math.acos(rnd() * 2 - 1), r = 1200; pos[i * 3] = Math.sin(b) * Math.cos(a) * r; pos[i * 3 + 1] = Math.cos(b) * r; pos[i * 3 + 2] = Math.sin(b) * Math.sin(a) * r; }
+  const sg = new T3.BufferGeometry(); sg.setAttribute('position', new T3.BufferAttribute(pos, 3)); sc.add(new T3.Points(sg, new T3.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false })));
+  const sl = new T3.DirectionalLight(0xfff2dd, 2.4); sl.position.set(-120, 40, 80); sc.add(sl); sc.add(new T3.AmbientLight(0x223344, .5));
+  const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.position.set(5, -4, 112); nv.rotation.y = Math.PI * .92; sc.add(nv);
+  linearizar(sc); espaco = { scene: sc, cam: cm, terra, nuv, nave: nv, on: false };
+};
+const decola = () => {
+  J.bloq = true; cinema(true); controle = 'J'; montarEspaco(); som('trans');
+  voo = { t: 0, fase: 'chao', falou: false };
+  dialogo([['JohnJohn', 'Cinto, K7. Segura firme!'], ['K7', 'UUH-UUH! (o K7 aperta as luvas no painel)']], () => { J.bloq = true; jj.visible = false; k7Mundo.g.visible = false; voo.fase = 'sobe'; voo.t = 0; });
+};
+const passoVoo = dt => {
+  if (!voo) return; const v = voo; if (v.fase === 'chao') return; v.t += dt;
+  if (v.fase === 'sobe') { const k = Math.max(0, v.t - 1.4); nave.g.position.y = k * k * 1.8; nave.g.position.x = v.t < 1.6 ? (Math.random() - .5) * .08 : 0; nave.g.rotation.x = -clamp(k * .08, 0, .35); chamasNave(true, 1 + k * .2);
+    if (rnd() < .9) faisca(NAVE.x + (rnd() - .5) * 4, nave.base + .3, NAVE.z + (rnd() - .5) * 4, 0xcfc6b8, 1);
+    if (v.t > 6.2 && v.t - dt <= 6.2) { ui.tFlash.style.transition = 'opacity 1s'; ui.tFlash.style.opacity = 1; }
+    if (v.t > 7.4) { v.fase = 'espaco'; v.t = 0; espaco.on = true; ui.tFlash.style.opacity = 0; titulo('CHECKPOINT ESPECIAL', 'A Terra vista do espaço', 5); } }
+  if (v.fase === 'espaco') { espaco.terra.rotation.y += dt * .02; espaco.nuv.rotation.y += dt * .028; espaco.nave.position.y = -4 + Math.sin(v.t * .8) * .15;
+    if (v.t > 4.5 && !v.falou) { v.falou = true; dialogo([
+      ['JohnJohn', 'K7… olha. É a Terra. A nossa casa.'],
+      ['K7', '(o K7 encosta a mão na janela, em silêncio)'],
+      ['JohnJohn', 'Tudo começou com uma cesta de piquenique vazia. E agora… a gente está no espaço.'],
+      ['JohnJohn', 'As coordenadas apontam para um planeta aqui perto. Seja quem for o “O”, a gente chega primeiro.'],
+      ['K7', 'UUH-UUH-AAH!'],
+    ], concluiCap4); } }
+};
+const camVoo = dt => {
+  if (!voo || voo.fase === 'chao') return false;
+  if (voo.fase === 'sobe') { const alvo = new T3.Vector3(NAVE.x, nave.base + 1.6 + nave.g.position.y * .85, NAVE.z); camPos.set(NAVE.x + 13, nave.base + 3 + nave.g.position.y * .45, NAVE.z + 11); cam.position.lerp(camPos, clamp(dt * 3, 0, 1)); cam.lookAt(alvo); return true; }
+  const t = voo.t, a = .15 + t * .025; espaco.cam.position.set(18 + Math.sin(a) * 8, -1 + Math.sin(t * .2) * 1.5, 128 - t * .6); espaco.cam.lookAt(0, 0, 0); return true;
+};
+const voltaTerra = () => {
+  voo = null; if (espaco) espaco.on = false; cinema(false); chamasNave(false); nave.g.position.set(0, 0, 0); nave.g.rotation.x = 0;
+  J.x = NAVE.x + 4; J.z = NAVE.z + 4; J.y = hgt(J.x, J.z); J.face = Math.atan2(NAVE.x - J.x, NAVE.z - J.z); jj.visible = true; camS.yaw = J.face + Math.PI;
+  if (C2().k7real && !C2().falha) { k7Lugar('real'); K.x = J.x + 1.5; K.z = J.z + 1; K.y = hgt(K.x, K.z); }
+  J.bloq = false; fechaCartao(); atualizaObjetivo(); salvar(true);
+};
+const concluiCap4 = () => {
+  const c4 = C4(); c4.voou = true; c4.feito = true; salvar(true); som('ok');
+  cartao(`<div class="cap">CAPÍTULO 4 CONCLUÍDO · CHECKPOINT ESPECIAL</div><h2>A Construção da Primeira Nave</h2>
+    <ul>
+      <li><i>🚀</i><b>Conquista:</b> JohnJohn e K7 construíram a primeira nave e viram a Terra do espaço.</li>
+      <li><i>🤝</i><b>Equipe:</b> o Pip, engenheiro de outro mundo, agora faz parte da missão.</li>
+      <li><i>⏳</i><b>Moeda do Tempo:</b> energia do tempo condensada. Você guardou ${Math.max(0, c4.moedas.length - c4.gastas)} — o que se gasta não volta.</li>
+      <li><i>❓</i><b>Mistério:</b> um planeta próximo com sinais de vida… e “O” também está procurando.</li>
+      <li><i>➡</i><b>Próximo:</b> Capítulo 5 — Primeiro Contato, no planeta Oryn.</li>
+    </ul>
+    <button class="t-btn" id="tc5">🚀 Viajar para Oryn (Capítulo 5)</button>
+    <button class="t-btn g" id="tcT">Voltar para a Terra e explorar</button>
+    <button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
+  $('tc5').onclick = () => { fechaCartao(); voo = null; partir('oryn'); };
+  $('tcT').onclick = voltaTerra;
+  $('tcM').onclick = () => { voltaTerra(); sair(); };
+};
+const iniciaCap4 = () => {
+  S.cap = 4; S.m = 0; S.passo = 0; S.c4 = novoC4(); fechaCartao(); criaCap4(); salvar(true);
+  titulo('CAPÍTULO 4', 'A Construção da Primeira Nave', 3.6);
+  setTimeout(() => dialogo([
+    ['JohnJohn', 'Núcleo, estrutura, energia… e o Pip disse que a pedra antiga é o coração da nave.'],
+    ['JohnJohn', 'Então é lá, no morro leste, que a gente vai construir. Bora, K7!'],
+  ], () => { atualizaObjetivo(); iniciaMissao(); }), 900);
+};
+
+// ================= INVENTÁRIO, CABANAS POR DENTRO, DESAFIOS E PODERES NOVOS =================
+const INV = () => S.inv || (S.inv = { armas: [], arma: 'pulso', ferr: [], ferrAtiva: null, bilhete: false, baus: {}, reparo: false, dica: false });
+const ITENS = {
+  pulso: { ic: '⚡', n: 'Pulso de Energia', d: 'Tiro teleguiado do JohnJohn guerreiro. Gasta pouca energia.' },
+  onda: { ic: '💥', n: 'Onda de Choque', d: 'Explosão de energia em volta do JohnJohn guerreiro. Derruba tudo num raio de 8 metros. Gasta muita energia.' },
+  banana: { ic: '🍌', n: 'Bananas Tecnológicas', d: 'Arma do K7. Teleguiadas e explosivas. Com Flocos Estelares ficam fortes.' },
+  chave: { ic: '🔧', n: 'Chave Multiuso', d: 'Abre painéis parafusados e mecanismos antigos.' },
+  soldador: { ic: '🔥', n: 'Soldador de Plasma', d: 'Conserta metal e peças da nave.' },
+  scanner: { ic: '📡', n: 'Scanner Ampulheta', d: 'Aperte Q (ou o botão SCAN) para achar o segredo mais perto: baús, moedas e desafios.' },
+};
+const PODERES_INFO = {
+  pulso: ['⚡', 'Pulso de Energia', 'Clique ou F (JohnJohn guerreiro).'], oculos: ['🕶️', 'Forma guerreiro', 'X tira e põe os óculos.'], troca: ['🔄', 'Troca de herói', 'C alterna JohnJohn e K7.'],
+  salto: ['⬆️', 'Super salto (K7)', 'Espaço com o K7.'], banana: ['🍌', 'Bananas (K7)', 'Clique ou F com o K7.'], escalada: ['🧗', 'Escalada (K7)', 'Ande contra paredes de cipós.'],
+  escudo: ['🛡️', 'Escudo de Cristal', 'G: bolha de cristal que bloqueia mordidas e tiros por 6 segundos.'],
+  pausa: ['⏳', 'Pausa do Tempo', 'T: gasta 1 Moeda do Tempo e deixa inimigos e tiros quase parados por 8 segundos.'],
+};
+const moedasDisp = () => S.c4 ? S.c4.moedas.length - S.c4.gastas : 0;
+let pausaT = 0, dtE = 0, scanT = 0, scanCd = 0, dentroCab = null, cabinas = [], extras = [];
+const ganha = (tipo, id, extra) => {
+  const iv = INV(), it = ITENS[id] || { ic: PODERES_INFO[id][0], n: PODERES_INFO[id][1], d: PODERES_INFO[id][2] };
+  if (tipo === 'arma' && !iv.armas.includes(id)) iv.armas.push(id);
+  if (tipo === 'ferr' && !iv.ferr.includes(id)) { iv.ferr.push(id); if (id === 'scanner') iv.ferrAtiva = 'scanner'; }
+  if (tipo === 'poder' && !S.poderes.includes(id)) S.poderes.push(id);
+  som('ok'); setTimeout(() => som('pega'), 250); titulo(tipo === 'poder' ? 'NOVO PODER!' : tipo === 'arma' ? 'NOVA ARMA!' : 'NOVA FERRAMENTA!', it.ic + ' ' + it.n, 3.4);
+  aviso(`${it.ic} <b>${it.n}</b> — ${it.d}${extra || ''} <br>Veja no <b>🎒 Inventário</b> (tecla <b>I</b>).`, 6); salvar(true);
+};
+// ---------- inventário ----------
+let abaInv = 'armas';
+const abreInv = (aba) => {
+  if (J.bloq && ui.tCard.style.display !== 'grid') return; abaInv = aba || abaInv; const iv = INV(), c2 = S.c2, c3 = S.c3, c4 = S.c4;
+  const card = (ic, n, d, extra = '') => `<div class="t-it"><b class="ic">${ic}</b><div><b>${n}</b><small>${d}</small>${extra}</div></div>`;
+  let h = '';
+  if (abaInv === 'armas') {
+    const armasJ = (S.poderes.includes('pulso') ? ['pulso'] : []).concat(iv.armas);
+    armasJ.forEach(a => h += card(ITENS[a].ic, ITENS[a].n, ITENS[a].d, iv.arma === a ? '<em class="eq">✔ EQUIPADA (JohnJohn)</em>' : `<button class="t-eq" data-arma="${a}">Equipar</button>`));
+    if (S.poderes.includes('banana')) h += card('🍌', ITENS.banana.n, ITENS.banana.d, '<em class="eq">✔ do K7</em>');
+    if (!armasJ.length && !S.poderes.includes('banana')) h += '<p class="t-vazio">Nenhuma arma ainda. Termine o Capítulo 1 e explore as cabanas.</p>';
+  }
+  if (abaInv === 'ferr') {
+    iv.ferr.forEach(f => h += card(ITENS[f].ic, ITENS[f].n, ITENS[f].d, f === 'scanner' ? (iv.ferrAtiva === 'scanner' ? '<em class="eq">✔ NA MÃO (Q)</em>' : '<button class="t-eq" data-ferr="scanner">Segurar</button>') : '<em class="eq">✔ uso automático</em>'));
+    if (!iv.ferr.length) h += '<p class="t-vazio">Nenhuma ferramenta ainda. Entre nas cabanas e resolva os desafios dos baús.</p>';
+  }
+  if (abaInv === 'itens') {
+    const L = [];
+    if (c2 && c2.cereal) L.push(['🥣', `Flocos Estelares × ${c2.cereal}`, 'O K7 come com R: força, salto e percepção.']);
+    if (c4 && moedasDisp() > 0) L.push(['⏳', `Moedas do Tempo × ${moedasDisp()}`, 'Energia do tempo condensada. O que se gasta não volta.']);
+    if (S.frag && S.frag.length && S.cap === 1 && !S.poderes.includes('oculos')) L.push(['🔷', `Fragmentos × ${S.frag.length}`, 'Pedaços azuis que reagem ao relógio.']);
+    if (iv.bilhete) L.push(['📜', 'Bilhete antigo', '“Primeiro a Lua acorda, depois a Estrela brilha, e por fim o Tempo escorre.”']);
+    if (c2 && c2.maeFeito) L.push(['🔺', 'Emblema do triângulo vermelho', 'Caiu do Coletor-Mãe. De quem será?']);
+    if (c3 && c3.nucleo && !(c4 && c4.etapa >= 2)) L.push(['🧊', 'Núcleo tecnológico', 'Peça da nave.']);
+    if (c3 && c3.terminal && !(c4 && c4.etapa >= 2)) L.push(['🔩', 'Peça de estrutura', 'Peça da nave.']);
+    if (c3 && c3.celula && !(c4 && c4.etapa >= 2)) L.push(['🔋', 'Célula de energia', 'Peça da nave.']);
+    if (c4 && c4.modulo && c4.etapa < 3) L.push(['🧭', 'Módulo de navegação', 'Leve para a nave.']);
+    if (c4 && c4.etapa >= 2) L.push(['🚀', `Nave: etapa ${c4.etapa}/5${iv.reparo ? ' · casco reforçado' : ''}`, 'No estaleiro, ao lado da pedra antiga.']);
+    L.forEach(x => h += card(...x)); if (!L.length) h += '<p class="t-vazio">Mochila vazia por enquanto.</p>';
+  }
+  if (abaInv === 'poderes') {
+    S.poderes.forEach(p => { const P = PODERES_INFO[p]; if (P) h += card(P[0], P[1], P[2], p === 'pausa' ? `<button class="t-eq" data-pausa="1">Usar agora (${moedasDisp()} ⏳)</button>` : ''); });
+    if (!S.poderes.length) h += '<p class="t-vazio">Os poderes aparecem conforme a história avança.</p>';
+  }
+  const ab = [['armas', '⚔️ Armas'], ['ferr', '🛠️ Ferramentas'], ['itens', '🎒 Itens'], ['poderes', '✨ Poderes']].map(([k, n]) => `<button class="t-aba${k === abaInv ? ' on' : ''}" data-aba="${k}">${n}</button>`).join('');
+  cartao(`<div class="cap">INVENTÁRIO · TECLA I</div><h2>🎒 Mochila do JohnJohn</h2><div class="t-abas">${ab}</div><div class="t-lista">${h}</div><button class="t-btn" id="tiF">Fechar e voltar ao jogo</button>`);
+  ui.tCardC.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => abreInv(b.dataset.aba));
+  ui.tCardC.querySelectorAll('[data-arma]').forEach(b => b.onclick = () => { INV().arma = b.dataset.arma; som('pega'); salvar(true); abreInv(); });
+  ui.tCardC.querySelectorAll('[data-ferr]').forEach(b => b.onclick = () => { INV().ferrAtiva = b.dataset.ferr; som('pega'); salvar(true); abreInv(); });
+  ui.tCardC.querySelectorAll('[data-pausa]').forEach(b => b.onclick = () => { fechaCartao(); pausaTempo(); });
+  $('tiF').onclick = fechaCartao;
+};
+// ---------- armas, ferramenta e Pausa do Tempo ----------
+const ondaChoque = () => {
+  if (J.energia < 35) { aviso('Energia baixa para a Onda de Choque (precisa de 35).', 1.8); return; }
+  J.energia -= 35; acao(J, 'tiro', .6); som('bum'); const p = new T3.Vector3(J.x, J.y + 1, J.z); explosao(p, 0x62d8ff, 60);
+  for (let i = 0; i < 3; i++) setTimeout(() => onda(new T3.Vector3(J.x, J.y + .6 + i * .5, J.z), 0x9ff0ff), i * 90);
+  const R8 = (q) => Math.hypot(q.x - J.x, q.z - J.z) < 8.5;
+  faiscas.slice().forEach(f => { if (R8(f.g.position)) { explosao(f.g.position, 0xfff1a8, 34); scene.remove(f.g); faiscas = faiscas.filter(x => x !== f); S.faiscas++; atualizaObjetivo(); salvar(true); if (S.faiscas >= 3) concluiCapitulo(); } });
+  sentinelas.forEach(s => { if (!s.caindo && R8(s.g.position)) derrubaSentinela(s); });
+  craxos.slice().forEach(c => { if (!c.caindo && R8(c.g.position)) derrubaCraxo(c); });
+  drones.forEach(d => { if (!d.caindo && R8(d.g.position)) { d.caindo = true; d.vy = 2; aviso('Drone derrubado!', 1.6); } });
+  if (S.cap === 4 && LISTA()[S.m] && LISTA()[S.m].id === 'motores') condutores.forEach(c => { if (!c.aceso && R8(c.bola.position)) { acendeCondutor(c, true); atualizaObjetivo(); salvar(true); } });
+  if (mae && R8(mae.g.position)) { mae.flash = .4; aviso('O escudo do Coletor-Mãe aguenta a onda. Só o K7 forte quebra.', 2.5); }
+};
+const pausaTempo = () => {
+  if (!S.poderes.includes('pausa')) return; if (pausaT > 0) return;
+  if (moedasDisp() < 1) { aviso('Sem <b>Moedas do Tempo</b> para gastar.', 2.5); return; }
+  S.c4.gastas++; pausaT = 8; wrap.classList.add('pausa'); som('trans'); titulo('PAUSA DO TEMPO', '8 segundos', 1.6); salvar(true);
+};
+const usaFerramenta = () => {
+  const iv = INV(); if (iv.ferrAtiva !== 'scanner') { if (iv.ferr.length) abreInv('ferr'); else aviso('Você ainda não tem ferramenta para usar (Q).', 2); return; }
+  if (scanCd > 0) { aviso(`Scanner recarregando… ${Math.ceil(scanCd)}s`, 1.2); return; }
+  const E = ctrlEnt(); const alvos = [];
+  extras.forEach(x => { if (!x.semScan && x.cond() && !x.feito()) alvos.push([x.nomeScan, x.pos()]); });
+  moedasM.forEach(m => { if (m.g.visible) alvos.push(['Moeda do Tempo', [m.x, m.z]]); });
+  cereais.forEach(c => { if (!c.pego) alvos.push(['Flocos Estelares', [c.x, c.z]]); });
+  if (!alvos.length) { aviso('📡 Scanner: nenhum segredo por perto. Você achou tudo!', 3); scanCd = 3; return; }
+  alvos.sort((a, b) => Math.hypot(a[1][0] - E.x, a[1][1] - E.z) - Math.hypot(b[1][0] - E.x, b[1][1] - E.z)); const [n, p] = alvos[0];
+  scanT = 7; scanCd = 12; som('ping'); objs.scanF.visible = true; objs.scanF.position.set(p[0], chaoEm(p[0], p[1], 99), p[1]);
+  aviso(`📡 Scanner: <b>${n}</b> a ${Math.round(Math.hypot(p[0] - E.x, p[1] - E.z))} m (siga o feixe dourado).`, 5);
+};
+// ---------- cabanas com interior ----------
+const CABS = [{ id: 'A', x: -16, z: -4, rot: .5, s: 1 }, { id: 'B', x: 15, z: -12, rot: -.4, s: 1 }, { id: 'C', x: -2, z: -24, rot: .05, s: 1.1 }];
+const loc2mundo = (cb, lx, lz) => [cb.x + cb.s * (lx * Math.cos(cb.rot) + lz * Math.sin(cb.rot)), cb.z + cb.s * (-lx * Math.sin(cb.rot) + lz * Math.cos(cb.rot))];
+const mundo2loc = (cb, x, z) => { const dx = (x - cb.x) / cb.s, dz = (z - cb.z) / cb.s; return [dx * Math.cos(cb.rot) - dz * Math.sin(cb.rot), dx * Math.sin(cb.rot) + dz * Math.cos(cb.rot)]; };
+const bauMalha = () => { const b = new T3.Group(), mm = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .8 }); malha(new T3.BoxGeometry(.9, .48, .58), mm, 0, .24, 0, b); const tampa = new T3.Group(); tampa.position.set(0, .48, -.29); b.add(tampa); malha(new T3.BoxGeometry(.92, .12, .6), mm, 0, .06, .3, tampa); [-.36, .36].forEach(x => malha(new T3.BoxGeometry(.05, .5, .6), mat(0xb08d3c, { metalness: .6 }), x, .25, 0, b)); malha(new T3.BoxGeometry(.14, .14, .04), mat(0xd9b84a, { metalness: .7 }), 0, .42, .3, b); const l = new T3.PointLight(0xffd58a, .6, 3); l.position.set(0, .8, .3); b.add(l); b.userData = { tampa, l }; return b; };
+const texLousa = (linhas) => canv(512, 320, (g, w, h) => { g.fillStyle = '#1f3a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7a5a34'; g.lineWidth = 18; g.strokeRect(0, 0, w, h); g.fillStyle = '#eef5e8'; g.font = '700 54px "Exo 2",sans-serif'; g.textAlign = 'center'; linhas.forEach((l, i) => g.fillText(l, w / 2, 110 + i * 90)); });
+const cabana = (x, z, rot, s = 1) => {
+  const cb = CABS.find(c => c.x === x && c.z === z) || { id: '?', x, z, rot, s }; const base = hgt(x, z); cb.base = base;
+  const g = new T3.Group(); const madeira = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .85, transparent: true });
+  madeira.map.wrapS = madeira.map.wrapT = T3.RepeatWrapping; madeira.map.repeat.set(2, 1);
+  const paredes = new T3.Group(); g.add(paredes);
+  const P = [[0, -2.44, 5.9, .12], [-2.94, 0, .12, 5], [2.94, 0, .12, 5], [-1.85, 2.44, 2.2, .12], [1.85, 2.44, 2.2, .12]];
+  P.forEach(([lx, lz, w, d]) => { malha(new T3.BoxGeometry(w, 3, d), madeira, lx, 1.5, lz, paredes); const [wx, wz] = loc2mundo(cb, lx, lz); caixas.push({ x: wx, z: wz, w: w * s, d: d * s, rot: -rot, base, s, parede: true }); });
+  malha(new T3.BoxGeometry(1.5, .75, .12), madeira, 0, 2.62, 2.44, paredes); // verga da porta
+  malha(new T3.BoxGeometry(5.8, .08, 4.8), mat(0x7a5634, { roughness: .9 }), 0, .04, 0, g); // piso
+  const telhado = new T3.CylinderGeometry(.01, 4.6, 2.4, 4, 1); telhado.rotateY(Math.PI / 4); telhado.scale(1, 1, .82);
+  const teto = malha(telhado, mat(0x5b2f22, { roughness: .7, transparent: true }), 0, 4.15, 0, g);
+  const porta = malha(new T3.BoxGeometry(1.1, 2, .08), mat(0x3b2416), -.95, 1, 2.0, g); porta.rotation.y = -1.3; // porta aberta
+  const jan = brilho(0xffd58a, .9); const janelas = [malha(new T3.BoxGeometry(1, .8, .1), jan, -1.9, 1.8, 2.52, paredes), malha(new T3.BoxGeometry(1, .8, .1), jan, 1.9, 1.8, 2.52, paredes)];
+  const chamine = malha(new T3.BoxGeometry(.5, 1.6, .5), mat(0x6c6c6c), 1.8, 4.4, -.8, g);
+  malha(new T3.BoxGeometry(7, .2, 2), madeira, 0, .1, 3.4, g);
+  const lampada = new T3.PointLight(0xffd9a0, 1.1, 8); lampada.position.set(0, 2.6, 0); g.add(lampada);
+  g.position.set(x, base, z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
+  caixas.push({ x, z, w: 6.4 * s, d: 5.4 * s, rot: -rot, base, s, teto: true });
+  cb.g = g; cb.janelas = janelas; cb.teto = teto; cb.chamine = chamine; cb.mats = [madeira, teto.material]; cb.dentro = false;
+  // móveis e desafios
+  const mov = (obj, lx, lz, r = .6, ry = 0) => { obj.position.set(lx, .08, lz); obj.rotation.y = ry; g.add(obj); const [wx, wz] = loc2mundo(cb, lx, lz); colisores.push({ x: wx, z: wz, r: r * s }); };
+  const mesa = () => { const m = new T3.Group(), mm = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .85 }); malha(new T3.BoxGeometry(1.4, .07, .8), mm, 0, .75, 0, m); [[-.6, -.32], [.6, -.32], [-.6, .32], [.6, .32]].forEach(([a, b]) => malha(new T3.BoxGeometry(.07, .75, .07), mm, a, .37, b, m)); return m; };
+  const bau = bauMalha(); mov(bau, -1.9, -1.8, .55); cb.bau = bau; if (cb.id === 'A') {
+    const cama = new T3.Group(); malha(new T3.BoxGeometry(1, .4, 2), mat(0x6b4a2e), 0, .2, 0, cama); malha(new T3.BoxGeometry(.95, .15, 1.9), mat(0x3d5a8a), 0, .47, 0, cama); malha(new T3.BoxGeometry(.6, .12, .35), mat(0xeeeeee), 0, .6, -.7, cama); mov(cama, 2.2, -1.2, .8);
+    const m = mesa(); const bil = malha(new T3.PlaneGeometry(.3, .4), new T3.MeshBasicMaterial({ color: 0xf3e6c4 }), .2, .79, 0, m); bil.rotation.x = -Math.PI / 2; bil.rotation.z = .3; mov(m, .4, -1.6, .7);
+    malha(new T3.PlaneGeometry(1.3, .8), new T3.MeshBasicMaterial({ map: texLousa(['☀ ☾ ★ ⌛', 'qual a ordem?']) }), 1.2, 1.8, -2.37, g);
+  } else if (cb.id === 'B') {
+    const ban = mesa(); ban.scale.set(1.6, 1, 1); mov(ban, 1.4, -1.8, .8);
+    const painel = new T3.Group(); malha(new T3.BoxGeometry(1.2, 1, .12), mat(0x3c4148, { metalness: .5 }), 0, 0, 0, painel); for (let i = 0; i < 9; i++) malha(new T3.SphereGeometry(.07, 10, 8), brilho(i % 2 ? 0x62d8ff : 0x334455, 1.2), -.3 + (i % 3) * .3, -.3 + Math.floor(i / 3) * .3, .08, painel); [-.5, .5].forEach(a => [-.4, .4].forEach(b => malha(new T3.CylinderGeometry(.04, .04, .05, 8), mat(0xaaaaaa, { metalness: .8 }), a, b, .08, painel).rotation.x = Math.PI / 2)); painel.position.set(0, 1.6, -2.36); g.add(painel);
+    const est = new T3.Group(); malha(new T3.BoxGeometry(.3, 2, 1.4), mat(0x6b4a2e), 0, 1, 0, est); mov(est, 2.7, .6, .5);
+  } else if (cb.id === 'C') {
+    const m = mesa(); mov(m, 1.5, -1.6, .7); malha(new T3.PlaneGeometry(1.6, 1), new T3.MeshBasicMaterial({ map: texLousa(['2 · 4 · 8 · 16 · ?']) }), .9, 1.8, -2.37, g);
+    const kp = new T3.Group(); malha(new T3.BoxGeometry(.3, .4, .06), mat(0x2b2f3a, { metalness: .5 }), 0, 0, 0, kp); malha(new T3.PlaneGeometry(.22, .1), brilho(0x9cff6a, 1.4), 0, .1, .035, kp); kp.position.set(0, .62, .3); bau.add(kp);
+  }
+  linearizar(g); cabinas.push(cb); return g;
+};
+// ---------- desafios (cartões interativos) ----------
+const premioBau = (cb, fn) => { const iv = INV(); iv.baus[cb.id] = 1; cb.bau.userData.tampa.rotation.x = -1.7; cb.bau.userData.l.intensity = 2.5; explosao(cb.bau.getWorldPosition(new T3.Vector3()).setY(cb.base + 1), 0xffd84a, 40); fechaCartao(); fn(); };
+const puzzleSimbolos = cb => {
+  const S3 = ['☀', '☾', '★', '⌛'], v = [0, 0, 0];
+  const desenha = (msg = '') => { cartao(`<div class="cap">DESAFIO · COFRE DE SÍMBOLOS</div><h2>🔒 Baú trancado</h2><p style="color:#bbb">Toque nos símbolos para trocar. Ache a ordem certa.${INV().bilhete ? ' <br><i>Bilhete: “Primeiro a Lua acorda, depois a Estrela brilha, e por fim o Tempo escorre.”</i>' : ' <br><i>Dica: tem um bilhete na mesa e um quadro na parede.</i>'}</p>
+    <div class="t-dz">${v.map((k, i) => `<button class="t-sim" data-i="${i}">${S3[k]}</button>`).join('')}</div><p class="t-msgp">${msg}</p><button class="t-btn" id="tpOk">Abrir o baú</button><button class="t-btn g" id="tpX">Sair</button>`);
+    ui.tCardC.querySelectorAll('.t-sim').forEach(b => b.onclick = () => { v[+b.dataset.i] = (v[+b.dataset.i] + 1) % 4; som('fala'); desenha(); });
+    $('tpX').onclick = fechaCartao; $('tpOk').onclick = () => { if (v.join('') === '123') premioBau(cb, () => { ganha('ferr', 'chave'); }); else { som('bum'); desenha('❌ Não abriu. Tente outra ordem.'); } }; };
+  desenha();
+};
+const puzzleLuzes = cb => {
+  if (!INV().ferr.includes('chave')) { aviso('O painel está <b>parafusado</b>. Você precisa da <b>🔧 Chave Multiuso</b> (procure no baú da cabana do oeste).', 4); return; }
+  let L = Array(9).fill(1); const vira = i => { [i, i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].forEach(k => { if (k >= 0 && k < 9) L[k] ^= 1; }); };
+  [0, 4, 8, 2].forEach(i => vira(i)); if (L.every(Boolean)) vira(1);
+  const desenha = () => { cartao(`<div class="cap">DESAFIO · PAINEL DE ENERGIA</div><h2>⚡ Acenda todas as luzes</h2><p style="color:#bbb">Cada botão troca ele mesmo e os vizinhos (cima, baixo, lados). Deixe os 9 acesos.</p>
+    <div class="t-luzes">${L.map((k, i) => `<button class="t-luz${k ? ' on' : ''}" data-i="${i}"></button>`).join('')}</div><button class="t-btn g" id="tpR">Recomeçar</button><button class="t-btn g" id="tpX">Sair</button>`);
+    ui.tCardC.querySelectorAll('.t-luz').forEach(b => b.onclick = () => { vira(+b.dataset.i); som('fala'); if (L.every(Boolean)) premioBau(cb, () => ganha('arma', 'onda', ' Equipe no inventário (aba Armas).')); else desenha(); });
+    $('tpX').onclick = fechaCartao; $('tpR').onclick = () => puzzleLuzes(cb); };
+  desenha();
+};
+const puzzleNumero = cb => {
+  let d = '';
+  const desenha = (msg = '') => { cartao(`<div class="cap">DESAFIO · SEQUÊNCIA</div><h2>🔢 Qual é o próximo número?</h2><p style="font-size:24px;text-align:center;letter-spacing:.1em"><b>2 · 4 · 8 · 16 · ?</b></p>
+    <div class="t-visor">${d || '_'}</div><div class="t-tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'OK'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div><p class="t-msgp">${msg}</p><button class="t-btn g" id="tpX">Sair</button>`);
+    ui.tCardC.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; som('fala');
+      if (k === '⌫') d = d.slice(0, -1); else if (k === 'OK') { if (d === '32') return premioBau(cb, () => { ganha('ferr', 'soldador'); setTimeout(() => ganha('ferr', 'scanner', ' Ele já está na sua mão.'), 3600); }); som('bum'); d = ''; return desenha('❌ Errado. Cada número é o dobro do anterior…'); } else if (d.length < 3) d += k; desenha(); });
+    $('tpX').onclick = fechaCartao; };
+  desenha();
+};
+const puzzleMemoria = () => {
+  const cores = ['#ff5a5a', '#62d8ff', '#ffd23f', '#7be36a'], seq = []; for (let i = 0; i < 5; i++) seq.push(Math.floor(Math.random() * 4)); let pos = 0, mostrando = true; window.__eternumSeq = seq;
+  const desenha = (msg, aceso = -1) => { cartao(`<div class="cap">DESAFIO · COFRE TEMPORAL</div><h2>⏳ Repita a sequência</h2><p style="color:#bbb">${msg}</p>
+    <div class="t-simon">${cores.map((c, i) => `<button data-c="${i}" style="background:${c};opacity:${i === aceso ? 1 : .45};transform:scale(${i === aceso ? 1.08 : 1})"></button>`).join('')}</div><button class="t-btn g" id="tpX">Sair</button>`);
+    $('tpX').onclick = () => { mostrando = false; fechaCartao(); };
+    ui.tCardC.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (mostrando) return; const c = +b.dataset.c; som('ping');
+      if (c !== seq[pos]) { som('bum'); pos = 0; mostra('❌ Errou! Olhe de novo…'); return; } pos++;
+      if (pos >= seq.length) { INV().baus.D = 1; fechaCartao(); explosao(new T3.Vector3(CAV.x - 2.4, objs.c3.base + 1.2, CAV.z - 3.2), 0xffc83c, 50); ganha('poder', 'pausa', ' Use com <b>T</b>. Precisa de Moedas do Tempo.'); return; }
+      desenha(`Certo! ${pos}/${seq.length}`, c); }); };
+  const mostra = (txt) => { mostrando = true; pos = 0; let i = 0; desenha(txt || 'Memorize as cores…'); const passo = () => { if (!mostrando || ui.tCard.style.display !== 'grid') return; if (i >= seq.length) { mostrando = false; desenha('Sua vez! Toque as cores na mesma ordem.'); return; } desenha('Memorize as cores…', seq[i]); som('ping'); setTimeout(() => { desenha('Memorize as cores…'); i++; setTimeout(passo, 260); }, 520); }; setTimeout(passo, 700); };
+  mostra();
+};
+// pontos de interação extras (baús, bilhete, cofre temporal, conserto da nave)
+const montarExtras = () => {
+  extras = [];
+  CABS.forEach(cb => {
+    const lx = -1.6, lz = -1.0; extras.push({ nomeScan: `Baú da cabana ${cb.id === 'A' ? 'do oeste' : cb.id === 'B' ? 'do leste' : 'grande'}`, pos: () => loc2mundo(cb, lx, lz), raio: 1.5, cond: () => true, feito: () => !!INV().baus[cb.id],
+      rotulo: () => cb.id === 'B' ? 'Abrir o painel de energia' : 'Abrir o baú', acao: () => (cb.id === 'A' ? puzzleSimbolos : cb.id === 'B' ? puzzleLuzes : puzzleNumero)(cb) });
+    if (cb.id === 'B') extras[extras.length - 1].pos = () => loc2mundo(cb, 0, -1.5);
+  });
+  const A = CABS[0]; extras.push({ nomeScan: 'Bilhete', pos: () => loc2mundo(A, .4, -.9), raio: 1.3, cond: () => true, feito: () => INV().bilhete, rotulo: () => 'Ler o bilhete', acao: () => { INV().bilhete = true; salvar(true); dialogo([['Bilhete', '“Para o meu baú: primeiro a Lua acorda, depois a Estrela brilha, e por fim o Tempo escorre.”'], ['JohnJohn', 'Lua, Estrela, Tempo… parecem os símbolos do cofre!']]); } });
+  extras.push({ nomeScan: 'Cofre temporal (laboratório)', pos: () => [CAV.x - 2.4, CAV.z - 2.6], raio: 1.6, cond: () => !!(S.c3 && S.c3.porta), feito: () => !!INV().baus.D, rotulo: () => 'Abrir o cofre temporal', acao: puzzleMemoria });
+  extras.push({ nomeScan: 'Dano no casco da nave', pos: () => [NAVE.x - 2.6, NAVE.z + 1.6], raio: 2.2, cond: () => !!(S.c4 && S.c4.voou), feito: () => INV().reparo, rotulo: () => 'Consertar o casco da nave', acao: () => {
+    if (!INV().ferr.includes('soldador')) { aviso('O casco rachou na volta do espaço. Você precisa do <b>🔥 Soldador de Plasma</b> (baú da cabana grande).', 4); return; }
+    acao(J, 'pegar', 1.2); som('trans'); for (let i = 0; i < 6; i++) setTimeout(() => explosao(new T3.Vector3(NAVE.x - 2, nave.base + 1.6, NAVE.z + 1.2), 0x9ff0ff, 14), i * 160);
+    dialogo([['JohnJohn', 'Solda aqui… solda ali… pronto! O casco está mais forte do que antes.'], ['Pip', 'Uau! Com esse reforço a nave aguenta tempestades de meteoros. E olha: caiu uma Moeda do Tempo da rachadura!']], () => { INV().reparo = true; S.c4.moedas.push(100); aviso('Casco reforçado! <b>+1 Moeda do Tempo</b>.', 3.5); salvar(true); }); } });
+  extras.push({ nomeScan: 'Painel de navegação', semScan: true, pos: () => [NAVE.x + 3, NAVE.z - 1.5], raio: 2, cond: () => !!(S.c4 && S.c4.feito) && !voo, feito: () => false, rotulo: () => 'Painel de navegação (viajar)', acao: painelNav });
+  // marcador do scanner (feixe dourado)
+  objs.scanF = farol(0xffd23f);
+};
+const procuraExtras = E => { for (const x of extras) { if (!x.cond() || x.feito()) continue; const p = x.pos(); if (Math.hypot(E.x - p[0], E.z - p[1]) < x.raio) return { rotulo: x.rotulo(), acao: x.acao, pos: p }; } return null; };
+// atualização: cabanas (vê por dentro), pausa do tempo, scanner, faíscas do casco
+const atualizaExtras = dt => {
+  const E = ctrlEnt(); dentroCab = null;
+  cabinas.forEach(cb => { const [lx, lz] = mundo2loc(cb, E.x, E.z); const d = Math.abs(lx) < 2.95 && Math.abs(lz) < 2.5 && E.y < cb.base + 2.6 * cb.s; if (d) dentroCab = cb;
+    if (d !== cb.dentro) { cb.dentro = d; cb.teto.visible = !d; cb.chamine.visible = !d; cb.janelas.forEach(j => j.visible = !d); cb.mats.forEach(m => { m.opacity = d ? .22 : 1; m.depthWrite = !d; }); } });
+  if (pausaT > 0) { pausaT -= dt; if (Math.floor(pausaT * 2) !== Math.floor((pausaT + dt) * 2)) som('passo'); if (pausaT <= 0) { wrap.classList.remove('pausa'); aviso('O tempo voltou ao normal.', 1.5); } }
+  if (scanCd > 0) scanCd -= dt; if (scanT > 0) { scanT -= dt; objs.scanF.userData.anel.scale.setScalar(1 + Math.sin(tempo * 5) * .2); if (scanT <= 0) objs.scanF.visible = false; }
+  if (S.c4 && S.c4.voou && !INV().reparo && nave && rnd() < .25) faisca(NAVE.x - 2.2 + rnd() * .4, nave.base + 1.6 + rnd() * .3, NAVE.z + 1.2, 0x9ff0ff, .5);
+  cabinas.forEach(cb => { if (!INV().baus[cb.id]) cb.bau.userData.l.intensity = .5 + Math.sin(tempo * 3) * .3; });
+  const bar = ui.tBar && ui.tBar.firstElementChild; if (bar) { const a = INV().arma === 'onda' ? '💥 Onda de Choque' : '⚡ Pulso'; const t = `Energia de JohnJohn · ${a}`; if (bar.textContent !== t) bar.textContent = t; }
+  if (!INV().dica && !J.bloq && msgT <= 0 && tempo > 8) { INV().dica = true; aviso('Novidade: aperte <b>I</b> ou toque em <b>🎒</b> para abrir o <b>inventário</b>. As cabanas agora têm porta: entre e procure os baús!', 7); }
+};
+
+// ================= CAPÍTULO 5 — PRIMEIRO CONTATO (planeta Oryn) =================
+// Primeiro planeta fora da Terra: ecossistema próprio, cogumelos gigantes, cristais, criaturas (Lumis e Craxos),
+// o mesmo monólito da ampulheta, a civilização Tholi, o vale da névoa ácida com gêiseres e o painel de destinos da nave.
+const POUSO = { x: 0, z: 62 }, ALDEIA = { x: -46, z: 20 }, MONO = { x: 14, z: -16 }, FAZ = { x: -20, z: -4 }, NEV = { x: 48, z: -46, r: 17 };
+const THESSA = { x: ALDEIA.x + 15, z: ALDEIA.z + 2 };
+const ORY_TRILHAS = [[[POUSO.x, POUSO.z], [-2, 40], [-20, 26], [ALDEIA.x + 12, ALDEIA.z]], [[-2, 40], [8, 12], [MONO.x, MONO.z]], [[-20, 26], [FAZ.x, FAZ.z]], [[MONO.x, MONO.z], [28, -28], [NEV.x - 20, NEV.z + 14]]];
+const trilhaO = (x, z) => { let m = 1e9; for (const L of ORY_TRILHAS) for (let i = 0; i < L.length - 1; i++) m = Math.min(m, segD(x, z, L[i], L[i + 1])); return m; };
+const hOryn0 = (x, z) => 3.2 * Math.sin(x * .028) * Math.cos(z * .024) + 1.8 * Math.sin((x - z) * .045) + .8 * Math.sin(x * .11 + 2) * Math.sin(z * .09);
+const PLANOS = [[POUSO, 12], [ALDEIA, 22], [MONO, 10], [FAZ, 10]].map(([c, r]) => [c.x, c.z, r, hOryn0(c.x, c.z) * .5]);
+const hOryn = (x, z) => {
+  let h = hOryn0(x, z);
+  for (const [cx, cz, r, a] of PLANOS) { const d = Math.hypot(x - cx, z - cz); if (d < r + 9) h = lerp(a, h, ease(clamp((d - r) / 9, 0, 1))); }
+  const dn = Math.hypot(x - NEV.x, z - NEV.z); if (dn < NEV.r + 16) h = lerp(h, -3.4, ease(clamp(1 - (dn - NEV.r + 2) / 16, 0, 1)));
+  const dt = trilhaO(x, z); if (dt < 4) h = lerp(h, h * .75, 1 - dt / 4);
+  const db = Math.hypot(x, z); if (db > 150) h += (db - 150) * .35;
+  return h;
+};
+const C5 = () => S.c5 || (S.c5 = novoC5());
+const novoC5 = () => ({ pousou: false, mono: false, thessa: false, craxos: [0, 0, 0, 0, 0], cristal: false, purificou: false, anciao: false, feito: false });
+const MISSOES5 = [
+  { id: 'monolito', nome: 'Não estamos sozinhos', passos: [{ txt: 'O relógio apita para o <b>monólito</b> ao norte do pouso. Vá ver', alvo: [MONO.x, MONO.z + 2.2], raio: 3, usar: true, rotulo: 'Tocar o monólito' }] },
+  { id: 'thessa', nome: 'Primeiro contato', passos: [{ txt: 'Alguém observa vocês da colina oeste. Vá até a <b>aldeia</b> com calma', alvo: [THESSA.x, THESSA.z], raio: 3, usar: true, rotulo: 'Falar com a estranha' }] },
+  { id: 'craxos', nome: 'A fazenda de cristais', passos: [{ txt: 'Proteja a fazenda de cristais dos <b>Craxos</b>: Pulso, Onda de Choque ou bananas do K7', alvo: null }] },
+  { id: 'nevoa', nome: 'O vale da névoa ácida', passos: [
+    { txt: 'Atravesse o vale da <b>névoa ácida</b> (pise nos <b>gêiseres</b>!) e pegue o cristal de purificação', alvo: [NEV.x, NEV.z], raio: 2.4, usar: true, rotulo: 'Pegar o cristal de purificação' },
+    { txt: 'Leve o cristal para a <b>fazenda de cristais</b>', alvo: [FAZ.x, FAZ.z], raio: 3, usar: true, rotulo: 'Purificar a fazenda' }] },
+  { id: 'anciao', nome: 'O conselho dos Tholi', passos: [{ txt: 'O <b>Ancião</b> quer falar com vocês no centro da aldeia', alvo: [ALDEIA.x + 2.4, ALDEIA.z], raio: 2.8, usar: true, rotulo: 'Falar com o Ancião' }] },
+];
+let craxos = [], lumis = [], geiseres = [], nevoaS = [], npcs = [], escudoT = 0, escudoCd = 0, escudoM = null, viagem = null, pousoCena = null, naveO = null, cristalM = null, fazCristais = [], impulso = new Map();
+const texNevoa = () => canv(128, 128, (g, w, h) => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(190,255,120,.75)'); gr.addColorStop(1, 'rgba(190,255,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const tholi = (pele, manto, alt = 1, idoso = false) => {
+  const g = new T3.Group(), pm = mat(pele, { roughness: .55 }), mm = mat(manto, { roughness: .8 });
+  const rob = malha(new T3.CylinderGeometry(.22, .5, 1.3, 14), mm, 0, .65, 0, g);
+  malha(new T3.CylinderGeometry(.2, .24, .55, 12), mm, 0, 1.55, 0, g);
+  malha(new T3.CylinderGeometry(.06, .08, .35, 8), pm, 0, 1.95, 0, g);
+  const cab = new T3.Group(); cab.position.y = 2.2; g.add(cab);
+  const cr = malha(new T3.SphereGeometry(.24, 16, 12), pm, 0, .08, 0, cab); cr.scale.set(1, 1.35, 1.05);
+  [-1, 1].forEach(s => { const o = malha(new T3.SphereGeometry(.075, 10, 8), mat(0x0a0a12, { roughness: .1, metalness: .3 }), s * .1, .1, .19, cab); o.scale.set(1, 1.4, .6); malha(new T3.SphereGeometry(.02, 6, 4), new T3.MeshBasicMaterial({ color: 0xffffff }), s * .085, .15, .235, cab);
+    const an = malha(new T3.ConeGeometry(.04, .38, 8), pm, s * .15, .38, -.04, cab); an.rotation.z = -s * .45; malha(new T3.SphereGeometry(.035, 8, 6), brilho(0x7ff0ff, 2), s * .3, .55, -.04, cab); });
+  const bracos = [-1, 1].map(s => { const b = new T3.Group(); b.position.set(s * .27, 1.75, 0); g.add(b); malha(new T3.CylinderGeometry(.05, .045, .75, 8), mm, 0, -.37, 0, b); malha(new T3.SphereGeometry(.06, 8, 6), pm, 0, -.78, 0, b); b.rotation.z = s * .12; return b; });
+  if (idoso) { const cj = malha(new T3.CylinderGeometry(.03, .035, 2.2, 6), mat(0x6b4a2e), .45, 1.1, .1, g); malha(new T3.OctahedronGeometry(.12, 0), brilho(0x7ff0ff, 2.2), .45, 2.28, .1, g); bracos[1].rotation.z = .35; }
+  malha(new T3.TorusGeometry(.23, .03, 6, 20), brilho(0xffc83c, 1.1), 0, 1.3, 0, g).rotation.x = Math.PI / 2;
+  g.scale.setScalar(alt); g.userData = { cab, bracos }; return g;
+};
+const craxoMalha = () => {
+  const g = new T3.Group(), cor = mat(0x2a1430, { roughness: .35, metalness: .2 });
+  const corpo = malha(new T3.SphereGeometry(.5, 16, 12), cor, 0, .42, 0, g); corpo.scale.set(1, .5, 1.35);
+  for (let i = 0; i < 5; i++) { const e = malha(new T3.ConeGeometry(.07, .35, 6), mat(0x8a2be2, { emissive: 0x5a1aa0, emissiveIntensity: .8 }), 0, .62, -.45 + i * .22, g); e.rotation.x = -.3; }
+  [-1, 1].forEach(s => malha(new T3.SphereGeometry(.06, 8, 6), brilho(0xff3b3b, 2.6), s * .14, .5, .62, g));
+  const pernas = []; for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, k = i % 3; const p = new T3.Group(); p.position.set(s * .38, .38, -.35 + k * .35); g.add(p); const l = malha(new T3.CylinderGeometry(.03, .02, .6, 5), cor, s * .22, -.18, 0, p); l.rotation.z = s * 1.0; pernas.push(p); }
+  g.userData = { pernas }; return g;
+};
+const montarOryn = () => {
+  // terreno (violeta e azul-petróleo, trilhas de areia rosada, vale da névoa amarelado)
+  const N = 200, TAM = 340, geo = new T3.PlaneGeometry(TAM, TAM, N, N); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cor = new Float32Array(pos.count * 3), c = new T3.Color();
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), h = hOryn(x, z); pos.setY(i, h);
+    const n = .5 + .5 * Math.sin(x * .21 + z * .13) * Math.sin(z * .19 - x * .07), m = .5 + .5 * Math.sin(x * .05 - 1) * Math.cos(z * .06);
+    c.setRGB(.10 + n * .06, .20 + n * .07, .26 + n * .06); c.lerp(new T3.Color(.30, .13, .38), clamp(m - .3, 0, .75));
+    const dt = trilhaO(x, z); if (dt < 2.6) c.lerp(new T3.Color(.66, .5, .44), clamp(1 - (dt - 1.2) / 1.4, 0, 1));
+    const dn = Math.hypot(x - NEV.x, z - NEV.z); if (dn < NEV.r + 8) c.lerp(new T3.Color(.5, .52, .2), clamp(1 - (dn - NEV.r) / 8, 0, .85));
+    cor[i * 3] = c.r; cor[i * 3 + 1] = c.g; cor[i * 3 + 2] = c.b; }
+  geo.setAttribute('color', new T3.BufferAttribute(cor, 3)); geo.computeVertexNormals();
+  const chao = new T3.Mesh(geo, new T3.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); chao.receiveShadow = true; scene.add(chao);
+  // céu: planeta com anéis e duas luas
+  const pl = new T3.Group(); const gp = new T3.Mesh(new T3.SphereGeometry(70, 40, 24), new T3.MeshBasicMaterial({ color: 0xd98a5a, fog: false })); pl.add(gp);
+  const an = new T3.Mesh(new T3.RingGeometry(92, 130, 64), new T3.MeshBasicMaterial({ color: 0xf2c9a0, transparent: true, opacity: .55, side: T3.DoubleSide, fog: false })); an.rotation.x = 1.25; pl.add(an);
+  pl.position.set(-260, 230, -480); scene.add(pl);
+  [[220, 260, -420, 18, 0xe9e2ff], [330, 160, -380, 9, 0x9fd4ff]].forEach(([x, y, z, r, k]) => { const l = new T3.Mesh(new T3.SphereGeometry(r, 24, 16), new T3.MeshBasicMaterial({ color: k, fog: false })); l.position.set(x, y, z); scene.add(l); });
+  // fora das áreas especiais
+  const livre = (x, z, m = 0) => trilhaO(x, z) > 4.5 + m && Math.hypot(x - POUSO.x, z - POUSO.z) > 15 && Math.hypot(x - ALDEIA.x, z - ALDEIA.z) > 25 && Math.hypot(x - MONO.x, z - MONO.z) > 12 && Math.hypot(x - FAZ.x, z - FAZ.z) > 12 && Math.hypot(x - NEV.x, z - NEV.z) > NEV.r + 7;
+  // cogumelos gigantes (tronco claro, chapéu colorido e lamelas que brilham)
+  const pts = []; R = 51; for (let i = 0; i < 2400 && pts.length < 300; i++) { const x = (rnd() - .5) * 310, z = (rnd() - .5) * 310; if (!livre(x, z) || pts.some(p => Math.abs(p.x - x) < 4 && Math.abs(p.z - z) < 4)) continue; pts.push({ x, z, s: .7 + rnd() * .9, r: rnd() * 6 }); }
+  const tg = new T3.CylinderGeometry(.22, .38, 4, 8); tg.translate(0, 2, 0); const capG = new T3.SphereGeometry(2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); const lamG = new T3.CircleGeometry(1.95, 20); lamG.rotateX(Math.PI / 2);
+  const tron = new T3.InstancedMesh(tg, mat(0xd9cbb5, { roughness: .7 }), pts.length), caps = new T3.InstancedMesh(capG, mat(0xffffff, { roughness: .55 }), pts.length), lam = new T3.InstancedMesh(lamG, new T3.MeshBasicMaterial({ color: 0xffffff }), pts.length);
+  const m4 = new T3.Matrix4(), q = new T3.Quaternion(), v = new T3.Vector3(), e = new T3.Euler(), sc = new T3.Vector3(), cc = new T3.Color(), PAL = [0x3fd0c9, 0xb04fd8, 0xff7a59, 0x5a8cff, 0xf2d24b];
+  pts.forEach((p, i) => { const y = hOryn(p.x, p.z) - .1, hh = 4 * p.s * 1.1; e.set(0, p.r, 0); q.setFromEuler(e); m4.compose(v.set(p.x, y, p.z), q, sc.set(p.s, p.s * 1.1, p.s)); tron.setMatrixAt(i, m4);
+    m4.compose(v.set(p.x, y + hh - .2, p.z), q, sc.set(p.s, p.s * .55, p.s)); caps.setMatrixAt(i, m4); m4.compose(v.set(p.x, y + hh - .22, p.z), q, sc.set(p.s, 1, p.s)); lam.setMatrixAt(i, m4);
+    const k = PAL[i % PAL.length]; cc.set(k); caps.setColorAt(i, cc); cc.set(k).lerp(new T3.Color(0xffffff), .45); lam.setColorAt(i, cc); colisores.push({ x: p.x, z: p.z, r: .35 * p.s }); });
+  [tron, caps, lam].forEach(m => { m.castShadow = m !== lam; m.receiveShadow = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); });
+  // cristais violetas
+  const cp = []; for (let i = 0; i < 900 && cp.length < 110; i++) { const x = (rnd() - .5) * 300, z = (rnd() - .5) * 300; if (livre(x, z, 1)) cp.push({ x, z, s: .5 + rnd() * 1.2 }); }
+  const crG = new T3.OctahedronGeometry(.5, 0); const cris = new T3.InstancedMesh(crG, mat(0x9b6cff, { roughness: .12, metalness: .1, emissive: 0x4a1aa0, emissiveIntensity: .7 }), cp.length * 3);
+  let ci = 0; cp.forEach(p => { for (let k = 0; k < 3; k++) { e.set((rnd() - .5) * .6, rnd() * 3, (rnd() - .5) * .6); q.setFromEuler(e); m4.compose(v.set(p.x + (rnd() - .5) * 1.2, hOryn(p.x, p.z) + .6 * p.s, p.z + (rnd() - .5) * 1.2), q, sc.set(p.s * .7, p.s * 2.6, p.s * .7)); cris.setMatrixAt(ci++, m4); } colisores.push({ x: p.x, z: p.z, r: .6 * p.s }); });
+  cris.castShadow = true; scene.add(cris);
+  // vegetação baixa alienígena
+  const NT = LEVE ? 1800 : 4200, tG = new T3.ConeGeometry(.07, .5, 4); tG.translate(0, .25, 0); const tuf = new T3.InstancedMesh(tG, mat(0xffffff, { roughness: .8 }), NT);
+  for (let i = 0; i < NT; i++) { let x, z; do { x = (rnd() - .5) * 200; z = (rnd() - .5) * 200 + 10; } while (trilhaO(x, z) < 1.8 || Math.hypot(x - NEV.x, z - NEV.z) < NEV.r || Math.hypot(x - POUSO.x, z - POUSO.z) < 6); e.set((rnd() - .5) * .5, rnd() * 6, (rnd() - .5) * .5); q.setFromEuler(e); const s = .5 + rnd() * .7; m4.compose(v.set(x, hOryn(x, z), z), q, sc.set(s, s * (.8 + rnd() * .6), s)); tuf.setMatrixAt(i, m4); cc.setHSL(rnd() < .5 ? .5 + rnd() * .05 : .78 + rnd() * .06, .55, .38 + rnd() * .12); tuf.setColorAt(i, cc); }
+  tuf.instanceColor.needsUpdate = true; tuf.receiveShadow = true; scene.add(tuf);
+  // monólito com a mesma ampulheta da Terra + arcos de metal
+  const mo = new T3.Group(); mo.position.set(MONO.x, hOryn(MONO.x, MONO.z), MONO.z); scene.add(mo);
+  const mm = new T3.MeshStandardMaterial({ map: texRuna(), roughness: .6, metalness: .3, emissive: 0x62d8ff, emissiveIntensity: 0 });
+  const mon = malha(new T3.BoxGeometry(1.5, 6, .7), mm, 0, 3, 0, mo); colisores.push({ x: MONO.x, z: MONO.z, r: 1.1 });
+  const met = mat(0x8a9098, { metalness: .35, roughness: .4 }); [-1, 1].forEach(s => { const a = malha(new T3.TorusGeometry(3.4, .3, 8, 30, Math.PI * .9), met, s * 4.2, -.4, -1.5, mo); a.rotation.set(0, s * .6, s * .3); malha(new T3.TorusGeometry(3.4, .05, 6, 30, Math.PI * .9), brilho(0x62d8ff, 1.3), s * 4.2, -.4, -1.1, mo).rotation.set(0, s * .6, s * .3); });
+  const ml = new T3.PointLight(0x62d8ff, 0, 14); ml.position.y = 4; mo.add(ml); objs.mono = { m: mon, l: ml };
+  // aldeia Tholi: domos, totem de cristal e moradores
+  const aldY = hOryn(ALDEIA.x, ALDEIA.z), domo = mat(0xd9a37a, { roughness: .85 });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3, r = 13, x = ALDEIA.x + Math.cos(a) * r, z = ALDEIA.z + Math.sin(a) * r; const d = new T3.Group(); d.position.set(x, hOryn(x, z), z); d.rotation.y = -a - Math.PI / 2; scene.add(d);
+    malha(new T3.SphereGeometry(2.6, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), domo, 0, 0, 0, d); malha(new T3.BoxGeometry(1.1, 1.7, .3), mat(0x2a1a14), 0, .85, 2.45, d); malha(new T3.TorusGeometry(2.62, .08, 6, 40), brilho(0x7ff0ff, 1.2), 0, .9, 0, d).rotation.x = Math.PI / 2; malha(new T3.ConeGeometry(.15, 1.2, 6), mat(0xd9a37a), 0, 3, 0, d);
+    colisores.push({ x, z, r: 2.7 }); }
+  const tot = new T3.Group(); tot.position.set(ALDEIA.x, aldY, ALDEIA.z); scene.add(tot); malha(new T3.CylinderGeometry(1.2, 1.5, .5, 10), mat(0x6e5a6a, { flatShading: true }), 0, .25, 0, tot);
+  const tc = malha(new T3.OctahedronGeometry(.9, 0), brilho(0x7ff0ff, 1.8), 0, 2.2, 0, tot); tc.scale.y = 1.6; const tl = new T3.PointLight(0x7ff0ff, 2, 18); tl.position.y = 2.4; tot.add(tl); colisores.push({ x: ALDEIA.x, z: ALDEIA.z, r: 1.6 }); objs.totem = tc;
+  npcs = [];
+  const npc = (g, x, z, face, nome) => { g.position.set(x, hOryn(x, z), z); g.rotation.y = face; scene.add(g); colisores.push({ x, z, r: .5 }); const o = { g, x, z, nome, fase: rnd() * 6 }; npcs.push(o); return o; };
+  objs.thessa = npc(tholi(0x6fa8dc, 0x2f7f8f, 1.0), THESSA.x, THESSA.z, Math.PI / 2, 'Thessa');
+  objs.anciao = npc(tholi(0x8fb3d9, 0x6b3fa0, 1.08, true), ALDEIA.x + 2.6, ALDEIA.z - 1.6, Math.PI / 2, 'Ancião');
+  [[-6, 7], [5, -8], [-9, -5]].forEach(([dx, dz], i) => npc(tholi([0x7fb0e0, 0x6a9ad0, 0x88c0e8][i], [0xa05a3a, 0x3a6a3a, 0x5a4a8a][i], .92 + i * .05), ALDEIA.x + dx, ALDEIA.z + dz, rnd() * 6, 'Tholi'));
+  // fazenda de cristais (doentes até a purificação)
+  fazCristais = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, r = 3 + (i % 3) * 1.6, x = FAZ.x + Math.cos(a) * r, z = FAZ.z + Math.sin(a) * r; const k = malha(new T3.OctahedronGeometry(.45, 0), mat(0x6a5a6e, { roughness: .4, emissive: 0x2a2030, emissiveIntensity: .3 }), x, hOryn(x, z) + .7, z); k.scale.set(.8, 2.2, .8); k.rotation.y = a; scene.add(k); fazCristais.push(k); }
+  placaO(FAZ.x + 7, FAZ.z + 7, 'Fazenda de Cristais', 'Tholi');
+  // vale da névoa ácida: névoa, gêiseres e o cristal de purificação
+  const tn = texNevoa(); nevoaS = []; for (let i = 0; i < (LEVE ? 26 : 46); i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * (NEV.r + 3), x = NEV.x + Math.cos(a) * r, z = NEV.z + Math.sin(a) * r; const sp = new T3.Sprite(new T3.SpriteMaterial({ map: tn, transparent: true, opacity: .32, depthWrite: false })); const s = 7 + rnd() * 6; sp.scale.set(s, s * .55, 1); sp.position.set(x, hOryn(x, z) + .8 + rnd() * 2, z); scene.add(sp); nevoaS.push({ sp, x, z, f: rnd() * 6, y0: sp.position.y }); }
+  const dir = new T3.Vector2(NEV.x - MONO.x, NEV.z - MONO.z).normalize();
+  geiseres = [24, 15, 7].map((d, i) => { const x = NEV.x - dir.x * d, z = NEV.z - dir.y * d, y = hOryn(x, z); const gg = new T3.Group(); gg.position.set(x, y, z); scene.add(gg);
+    malha(new T3.CylinderGeometry(.75, .95, .3, 16), mat(0x5a4a3a, { flatShading: true }), 0, .1, 0, gg); malha(new T3.TorusGeometry(.7, .08, 8, 24), brilho(0x9cff6a, 1.4), 0, .26, 0, gg).rotation.x = Math.PI / 2;
+    const jato = new T3.Mesh(new T3.CylinderGeometry(.3, .55, 4, 14, 1, true), new T3.MeshBasicMaterial({ color: 0xd8ffc8, transparent: true, opacity: .35, blending: T3.AdditiveBlending, depthWrite: false })); jato.position.y = 2.2; gg.add(jato);
+    return { x, z, y, jato, f: i * 1.3, alvo: [NEV.x - dir.x * Math.max(0, d - 9), NEV.z - dir.y * Math.max(0, d - 9)] }; });
+  const ped = new T3.Group(); ped.position.set(NEV.x, hOryn(NEV.x, NEV.z), NEV.z); scene.add(ped); malha(new T3.CylinderGeometry(.6, .8, 1, 8), mat(0x6e6a62, { flatShading: true }), 0, .5, 0, ped);
+  const cri = malha(new T3.OctahedronGeometry(.4, 0), brilho(0xe8fbff, 2.4), 0, 1.6, 0, ped); cri.scale.y = 1.5; const crl = new T3.PointLight(0xe8fbff, 2, 9); crl.position.y = 1.6; ped.add(crl); cristalM = { g: cri, l: crl }; colisores.push({ x: NEV.x, z: NEV.z, r: .8 });
+  placaO(NEV.x - dir.x * 30, NEV.z - dir.y * 30, 'Perigo: névoa ácida', 'Use os gêiseres');
+  // Lumis (águas-vivas flutuantes)
+  lumis = []; for (let i = 0; i < 16; i++) { const g = new T3.Group(); const b = malha(new T3.SphereGeometry(.4, 16, 10, 0, Math.PI * 2, 0, Math.PI * .6), new T3.MeshStandardMaterial({ color: 0x7ff0ff, transparent: true, opacity: .55, emissive: 0x2fb0c0, emissiveIntensity: 1.1, roughness: .2, side: T3.DoubleSide }), 0, 0, 0, g);
+    for (let k = 0; k < 5; k++) { const t = malha(new T3.CylinderGeometry(.015, .005, .9, 4), brilho(0xb0ffff, 1.2), Math.cos(k * 1.26) * .2, -.45, Math.sin(k * 1.26) * .2, g); }
+    let x, z; do { x = (rnd() - .5) * 180; z = (rnd() - .5) * 180 + 10; } while (Math.hypot(x - NEV.x, z - NEV.z) < NEV.r + 4); g.position.set(x, hOryn(x, z) + 3, z); scene.add(g); lumis.push({ g, cx: x, cz: z, f: rnd() * 6, r: 3 + rnd() * 5 }); }
+  // plataforma de pouso e a nave
+  const pad = new T3.Group(); pad.position.set(POUSO.x, hOryn(POUSO.x, POUSO.z), POUSO.z); scene.add(pad); malha(new T3.CylinderGeometry(5.2, 5.4, .2, 40), mat(0x4a4f57, { metalness: .3 }), 0, -.06, 0, pad); malha(new T3.TorusGeometry(4.6, .05, 6, 48), brilho(0x62d8ff, .9), 0, .05, 0, pad).rotation.x = Math.PI / 2;
+  const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.position.set(POUSO.x, hOryn(POUSO.x, POUSO.z), POUSO.z); nv.rotation.y = -.6; scene.add(nv); naveO = { g: nv, base: nv.position.y }; colisores.push({ x: POUSO.x, z: POUSO.z, r: 2.2 });
+  montarComuns();
+  extras = [{ nomeScan: 'Painel de navegação', semScan: true, pos: () => [POUSO.x + 3.2, POUSO.z - 1], raio: 2, cond: () => !pousoCena, feito: () => false, rotulo: () => 'Painel de navegação (viajar)', acao: painelNav }];
+};
+const placaO = (x, z, t1, t2) => { const g = new T3.Group(), m = new T3.MeshStandardMaterial({ map: texPlaca(t1, t2), roughness: .8 }); malha(new T3.CylinderGeometry(.06, .07, 1.6, 6), mat(0x6a5a7a), 0, .8, 0, g); malha(new T3.BoxGeometry(1.3, .65, .06), [mat(0x4a3a5a), mat(0x4a3a5a), mat(0x4a3a5a), mat(0x4a3a5a), m, mat(0x4a3a5a)], 0, 1.45, 0, g); g.position.set(x, hgt(x, z), z); g.lookAt(POUSO.x, g.position.y, POUSO.z); scene.add(g); };
+const montarComuns = () => {
+  objs.farol = farol();
+  const mk = new T3.Group(); mk.add(new T3.Mesh(new T3.OctahedronGeometry(.26, 0), new T3.MeshBasicMaterial({ color: 0xffd23f }))); const an = new T3.Mesh(new T3.TorusGeometry(.42, .035, 8, 32), new T3.MeshBasicMaterial({ color: 0x62d8ff, transparent: true, opacity: .85 })); an.rotation.x = Math.PI / 2; mk.add(an); mk.visible = false; scene.add(mk); objs.marcador = mk;
+  objs.scanF = farol(0xffd23f);
+};
+// escolha diplomática
+const escolha = (titulo2, pergunta, ops, ok) => {
+  const ordem = ops.map((o, i) => i).sort(() => Math.random() - .5);
+  cartao(`<div class="cap">DIPLOMACIA · ESCOLHA COM CUIDADO</div><h2>${titulo2}</h2><p style="color:#ddd">${pergunta}</p>${ordem.map(i => `<button class="t-btn g" data-o="${i}" style="text-align:left">💬 ${ops[i].t}</button>`).join('')}`);
+  ui.tCardC.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = ops[+b.dataset.o]; fechaCartao(); som(o.ok ? 'ok' : 'bum'); if (o.ok) dialogo(o.r, ok); else dialogo(o.r, () => escolha(titulo2, pergunta, ops, ok)); });
+};
+const criaOryn = () => {
+  const c5 = C5(); if (c5.mono) { objs.mono.m.material.emissiveIntensity = .5; objs.mono.l.intensity = 2; }
+  if (c5.cristal) { cristalM.g.visible = false; cristalM.l.intensity = 0; }
+  if (c5.purificou) fazCristais.forEach(k => { k.material.color.set(0x7ff0ff).convertSRGBToLinear(); k.material.emissive.set(0x2fb0c0).convertSRGBToLinear(); k.material.emissiveIntensity = 1.4; });
+};
+const criaCraxos = () => { craxos.forEach(c => scene.remove(c.g)); craxos = [];
+  for (let i = 0; i < 5; i++) { if (C5().craxos[i]) continue; const a = i / 5 * Math.PI * 2, x = FAZ.x + Math.cos(a) * 9, z = FAZ.z + Math.sin(a) * 9; const g = craxoMalha(); g.position.set(x, hOryn(x, z), z); scene.add(g); linearizar(g); craxos.push({ g, i, x, z, face: 0, cd: 0, caindo: false, f: rnd() * 6 }); } };
+const derrubaCraxo = c => { if (c.caindo) return; c.caindo = true; explosao(c.g.position.clone().setY(c.g.position.y + .4), 0xb04fd8, 34); onda(c.g.position.clone().setY(c.g.position.y + .4), 0xb04fd8); som('bum'); scene.remove(c.g); C5().craxos[c.i] = 1; aviso('Craxo derrotado!', 1.3);
+  atualizaObjetivo(); salvar(true); if (C5().craxos.every(Boolean)) setTimeout(() => dialogo([['Thessa', 'Vocês conseguiram! A fazenda está salva… por enquanto.'], ['Thessa', 'Mas olhe os cristais: estão cinzentos. A névoa do vale está envenenando tudo desde que o Sem-Rosto furou o chão de lá.'], ['Thessa', 'No fundo do vale existe um cristal de purificação. Tome isto: é o <b>Escudo de Cristal</b> do meu povo. Vai precisar.'], ['JohnJohn', 'Valeu, Thessa. A gente traz o cristal.']], () => { ganha('poder', 'escudo', ' Use com <b>G</b>.'); avanca(); }), 900); };
+const usarPasso5 = M => {
+  const c5 = C5();
+  if (M.id === 'monolito') { c5.mono = true; objs.mono.m.material.emissiveIntensity = .5; objs.mono.l.intensity = 3; som('trans'); explosao(new T3.Vector3(MONO.x, hOryn(MONO.x, MONO.z) + 3, MONO.z), 0x62d8ff, 50);
+    return dialogo([['JohnJohn', 'É a mesma ampulheta da pedra antiga! Aqui, num planeta a anos-luz da Terra…'], ['K7', 'Uuh? (o K7 encosta a luva no monólito e ela brilha junto)'], ['JohnJohn', 'Então a tecnologia da nave não é só da Terra. Alguém espalhou essas peças por vários mundos.'], ['JohnJohn', 'E olha ali na colina… tem alguém nos olhando.']], avanca); }
+  if (M.id === 'thessa') return escolha('Primeiro contato', '<b>Thessa:</b> “Parem! Vocês desceram do céu numa nave… igual à do Sem-Rosto. Quem são vocês?”', [
+    { t: 'Viemos em paz. Somos da Terra e estamos seguindo um sinal.', ok: true, r: [['Thessa', 'Da Terra? O planeta da ampulheta adormecida… Os anciãos falam dele.'], ['Thessa', 'Eu sou Thessa. Desculpem a desconfiança: o Sem-Rosto também chegou numa nave, e trouxe os Craxos.'], ['Thessa', 'Eles estão atacando a nossa fazenda de cristais agora mesmo! Vocês podem ajudar?'], ['JohnJohn', 'Claro! Bora, K7!']] },
+    { t: 'Somos os mais fortes daqui. Abram caminho!', ok: false, r: [['Thessa', '…Foi exatamente o que o Sem-Rosto disse antes de destruir o nosso vale.'], ['JohnJohn', '(Hmm. Talvez seja melhor tentar de outro jeito.)']] },
+    { t: '(Deixar o K7 falar)', ok: false, r: [['K7', 'UUH-UUH-AAH!'], ['Thessa', 'Seu… companheiro peludo é engraçado. Mas eu ainda não sei quem vocês são.']] },
+  ], () => { c5.thessa = true; avanca(); });
+  if (M.id === 'nevoa' && S.passo === 0) { c5.cristal = true; cristalM.g.visible = false; cristalM.l.intensity = 0; acao(ctrlEnt(), 'pegar', .9); som('pega'); explosao(new T3.Vector3(NEV.x, hOryn(NEV.x, NEV.z) + 1.6, NEV.z), 0xe8fbff, 40);
+    return dialogo([['JohnJohn', 'Peguei o cristal! Ele está frio… e a névoa se afasta dele.'], ['JohnJohn', 'Agora, para a fazenda — e rápido, antes que a névoa nos pegue!']], avanca); }
+  if (M.id === 'nevoa' && S.passo === 1) { c5.purificou = true; criaOryn(); som('trans'); fazCristais.forEach((k, i) => setTimeout(() => explosao(k.position, 0x7ff0ff, 14), i * 120));
+    return dialogo([['Thessa', 'Olhem! Os cristais voltaram a cantar!'], ['Thessa', 'O Ancião viu tudo. Ele quer falar com vocês no centro da aldeia.']], avanca); }
+  if (M.id === 'anciao') return escolha('O conselho dos Tholi', '<b>Ancião:</b> “Estrangeiros… por que o povo Tholi deveria confiar em vocês?”', [
+    { t: 'Porque devolvemos o que era de vocês e queremos proteger os mundos, não dominá-los.', ok: true, r: [['Ancião', 'Palavras e atos iguais. Isso é raro.'], ['Ancião', 'Há muito tempo, os <b>Construtores</b> espalharam pedaços da sua sabedoria por vários mundos: a Terra, Oryn… e outros.'], ['Ancião', 'O Sem-Rosto, que vocês chamam de “O”, caça esses pedaços. Com todos, ele poderia dobrar o próprio tempo.'], ['Ancião', 'Levem estas duas Moedas do Tempo e as coordenadas do <b>Planeta dos Engenheiros</b>. Lá vocês vão aprender a melhorar a nave.'], ['Thessa', 'E quando precisarem de mim… é só pousar em Oryn. Agora somos aliados!'], ['JohnJohn', 'Obrigado, Ancião. Obrigado, Thessa. A gente não vai deixar o “O” chegar primeiro.']] },
+    { t: 'Porque temos armas melhores que as do Sem-Rosto.', ok: false, r: [['Ancião', 'Armas não constroem confiança, jovem. Só medo.']] },
+    { t: 'Porque o Pip disse que vocês eram legais.', ok: false, r: [['Ancião', 'Não conheço esse Pip… mas gosto do nome. Ainda assim, quero ouvir VOCÊ.']] },
+  ], () => { c5.anciao = true; if (S.c4) S.c4.moedas.push(101, 102); concluiCap5(); });
+};
+const concluiCap5 = () => { const c5 = C5(); c5.feito = true; salvar(true); som('ok');
+  cartao(`<div class="cap">CAPÍTULO 5 CONCLUÍDO · CHECKPOINT SALVO</div><h2>Primeiro Contato</h2><ul>
+    <li><i>🪐</i><b>Descoberto:</b> a tecnologia da ampulheta não é só da Terra. Os Construtores espalharam pedaços por vários mundos.</li>
+    <li><i>🤝</i><b>Aliados:</b> Thessa e o povo Tholi de Oryn.</li>
+    <li><i>🛡️</i><b>Novo poder:</b> Escudo de Cristal (G). <b>+2 Moedas do Tempo.</b></li>
+    <li><i>❓</i><b>Mistério:</b> o Sem-Rosto (“O”) quer reunir os pedaços para dobrar o tempo.</li>
+    <li><i>➡</i><b>Próximo:</b> Capítulo 6 — O Planeta dos Engenheiros (em produção).</li></ul>
+    <button class="t-btn" id="tcC">Continuar explorando Oryn</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
+  $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); }; $('tcM').onclick = () => sair(); };
+// viagem entre mundos pelo painel da nave
+const painelNav = () => {
+  const naTerra = MUNDO === 'terra', oryOk = S.cap >= 5 || (S.c4 && S.c4.feito);
+  cartao(`<div class="cap">NAVE · PAINEL DE NAVEGAÇÃO</div><h2>🧭 Escolha o destino</h2><div class="t-lista">
+    <div class="t-it"><b class="ic">🌍</b><div><b>Terra</b><small>${naTerra ? 'Você está aqui.' : 'Casa. Cabanas, ruínas e o estaleiro.'}</small>${naTerra ? '<em class="eq">✔ AQUI</em>' : '<button class="t-eq" data-d="terra">Viajar</button>'}</div></div>
+    <div class="t-it"><b class="ic">🪐</b><div><b>Oryn</b><small>${oryOk ? (naTerra ? 'Planeta próximo com sinais de vida.' : 'Você está aqui.') : 'Coordenadas incompletas.'}</small>${!naTerra ? '<em class="eq">✔ AQUI</em>' : oryOk ? '<button class="t-eq" data-d="oryn">Viajar</button>' : '<em class="eq" style="color:#ff8a8a">🔒 bloqueado</em>'}</div></div>
+    <div class="t-it"><b class="ic">⚙️</b><div><b>Planeta dos Engenheiros</b><small>${S.c5 && S.c5.feito ? 'Coordenadas recebidas do Ancião. Rota em preparação (Capítulo 6).' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
+  </div><button class="t-btn g" id="tpX">Fechar</button>`);
+  $('tpX').onclick = fechaCartao; ui.tCardC.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { fechaCartao(); partir(b.dataset.d); });
+};
+const partir = dest => {
+  const novoCap = dest === 'oryn' && S.cap === 4; J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
+  espaco.on = true; viagem = { t: 0, dest, novoCap }; titulo('SALTO ESPACIAL', dest === 'oryn' ? 'Destino: Oryn' : 'Destino: Terra', 3);
+};
+const atualizaViagem = dt => {
+  if (!viagem) return; viagem.t += dt; espaco.terra.rotation.y += dt * .03; espaco.nave.position.z = 112 - viagem.t * viagem.t * 6;
+  if (viagem.t > 3 && viagem.t - dt <= 3) { ui.tFlash.style.transition = 'opacity .8s'; ui.tFlash.style.opacity = 1; }
+  if (viagem.t > 4) { const { dest, novoCap } = viagem; viagem = null;
+    S.local = dest; if (novoCap) { S.cap = 5; S.m = 0; S.passo = 0; S.c5 = novoC5(); }
+    if (dest === 'oryn') S.posO = { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }; else S.pos = { x: NAVE.x + 4.5, z: NAVE.z + 4.5, face: Math.PI * .75 };
+    if (S.c2) S.c2.K = null; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
+    setTimeout(() => { sair(true); setTimeout(() => { window.ETERNUM_TERRA.iniciar(); }, 80); }, 0); }
+};
+const camViagem = () => { if (!viagem) return false; espaco.cam.position.set(14 - viagem.t * 2, 1 + viagem.t, 132 - viagem.t * 3); espaco.cam.lookAt(espaco.nave.position); return true; };
+const iniciaCap5 = () => { fechaCartao(); partir('oryn'); };
+// pouso em Oryn (primeira chegada)
+const comecaPouso = () => { const c5 = C5(); pousoCena = { t: 0 }; J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; naveO.g.position.y = naveO.base + 40; };
+const passoPouso = dt => {
+  if (!pousoCena) return; const p = pousoCena; p.t += dt; const k = ease(clamp(p.t / 5, 0, 1)); naveO.g.position.y = naveO.base + 40 * (1 - k); naveO.g.rotation.x = -.25 * (1 - k);
+  const u = naveO.g.userData; u.chamas.forEach(c => { c.visible = k < 1; c.scale.set(1, .8 + Math.random() * .4, 1); }); u.luz.intensity = k < 1 ? 4 : 0; if (k > .85 && rnd() < .9) faisca(POUSO.x + (rnd() - .5) * 5, naveO.base + .3, POUSO.z + (rnd() - .5) * 5, 0xd9b8c8, 1);
+  if (p.t > 5.4 && !p.fim) { p.fim = true; naveO.g.rotation.x = 0; jj.visible = true; if (C2().k7real && !C2().falha) { k7Lugar('real'); K.x = J.x + 1.4; K.z = J.z + 1; K.y = hgt(K.x, K.z); } cinema(false); pousoCena = null; C5().pousou = true; salvar(true);
+    titulo('CAPÍTULO 5', 'Primeiro Contato', 3.6);
+    setTimeout(() => dialogo([['JohnJohn', 'Pousamos… em outro planeta. K7, olha esse céu: tem um planeta com anéis!'], ['K7', '(o K7 cheira um cogumelo gigante e espirra)'], ['JohnJohn', 'Cogumelos do tamanho de árvores, cristais roxos… e o relógio está apitando de novo.']], () => { atualizaObjetivo(); iniciaMissao(); }), 1200); }
+};
+const camPouso = dt => { if (!pousoCena) return false; camPos.set(POUSO.x + 14, naveO.base + 6, POUSO.z + 12); cam.position.lerp(camPos, clamp(dt * 3, 0, 1)); cam.lookAt(POUSO.x, naveO.g.position.y + 1.5, POUSO.z); return true; };
+// escudo de cristal
+const usaEscudo = () => { if (!S.poderes.includes('escudo')) return; if (escudoCd > 0) { aviso(`Escudo recarregando… ${Math.ceil(escudoCd)}s`, 1.2); return; } escudoT = 6; escudoCd = 16; som('trans');
+  if (!escudoM) { escudoM = new T3.Mesh(new T3.SphereGeometry(1.15, 24, 16), new T3.MeshBasicMaterial({ color: 0x7ff0ff, transparent: true, opacity: .25, blending: T3.AdditiveBlending, depthWrite: false })); scene.add(escudoM); } escudoM.visible = true; };
+// atualização do capítulo 5 / planeta Oryn (todo quadro)
+const atualizaOryn = dt => {
+  if (escudoCd > 0) escudoCd -= dt; if (escudoT > 0) { escudoT -= dt; const E0 = ctrlEnt(); escudoM.position.set(J.x, J.y + 1, J.z); escudoM.material.opacity = .18 + Math.sin(tempo * 8) * .07; escudoM.rotation.y += dt; if (escudoT <= 0) escudoM.visible = false; }
+  if (MUNDO !== 'oryn') return; const E = ctrlEnt(), M = S.cap === 5 ? LISTA()[S.m] : null;
+  passoPouso(dt);
+  objs.totem.rotation.y += dt * .5; objs.mono.m.material.emissiveIntensity = C5().mono ? .45 + Math.sin(tempo * 2) * .15 : 0;
+  lumis.forEach(l => { l.f += dt * .3; l.g.position.set(l.cx + Math.cos(l.f) * l.r, hOryn(l.cx, l.cz) + 3 + Math.sin(l.f * 2.3) * .6, l.cz + Math.sin(l.f) * l.r); l.g.rotation.y += dt * .4; l.g.children[0].scale.y = 1 + Math.sin(tempo * 3 + l.f) * .12; });
+  npcs.forEach(n => { n.fase += dt; n.g.userData.cab.rotation.y = Math.sin(n.fase * .5) * .3; n.g.userData.bracos[0].rotation.x = Math.sin(n.fase) * .1; if (Math.hypot(J.x - n.x, J.z - n.z) < 7) n.g.rotation.y = lerp(n.g.rotation.y, Math.atan2(J.x - n.x, J.z - n.z), dt * 3); });
+  nevoaS.forEach(n => { n.f += dt * .3; n.sp.position.x = n.x + Math.sin(n.f) * 1.5; n.sp.position.y = n.y0 + Math.sin(n.f * 1.7) * .3; });
+  if (cristalM.g.visible) { cristalM.g.rotation.y += dt * 1.5; }
+  // gêiseres lançam quem pisa
+  geiseres.forEach(g => { g.f += dt; g.jato.scale.set(1, .6 + Math.abs(Math.sin(g.f * 2)) * .8, 1); g.jato.material.opacity = .25 + Math.abs(Math.sin(g.f * 2)) * .2; if (rnd() < .3) faisca(g.x + (rnd() - .5) * .6, g.y + .5 + rnd() * 3, g.z + (rnd() - .5) * .6, 0xd8ffc8, .5);
+    [J, K].forEach(e => { if ((e === J || k7Mundo.g.visible) && e.chao && Math.hypot(e.x - g.x, e.z - g.z) < 1.1) { e.vy = 14; e.chao = false; const dx = g.alvo[0] - e.x, dz = g.alvo[1] - e.z, d = Math.hypot(dx, dz) || 1; impulso.set(e, { vx: dx / d * 9 / 1.15, vz: dz / d * 9 / 1.15 }); e.face = Math.atan2(dx, dz); som('pulo'); explosao(new T3.Vector3(g.x, g.y + .5, g.z), 0xd8ffc8, 18); } }); });
+  impulso.forEach((v, e) => { if (e.chao) { impulso.delete(e); return; } e.x += v.vx * dt; e.z += v.vz * dt; });
+  // névoa ácida
+  const dn = Math.hypot(E.x - NEV.x, E.z - NEV.z), naNevoa = dn < NEV.r && E.y < hOryn(E.x, E.z) + 2.4; wrap.classList.toggle('nevoa', naNevoa);
+  if (naNevoa) { if (E === J) { J.energia -= 22 * dt; } else { K.vida -= 12 * dt; } if (msgT <= 0) aviso('☠️ Névoa ácida! Saia rápido ou use os gêiseres.', 1.5);
+    if ((E === J && J.energia <= 0) || (E === K && K.vida <= 0)) { const dx = E.x - NEV.x, dz = E.z - NEV.z, d = Math.hypot(dx, dz) || 1; E.x = NEV.x + dx / d * (NEV.r + 3); E.z = NEV.z + dz / d * (NEV.r + 3); E.y = hgt(E.x, E.z); J.energia = Math.max(J.energia, 30); K.vida = Math.max(K.vida, 40); aviso('Cof, cof… a névoa empurrou vocês para fora. Tente pelos gêiseres!', 3); } }
+  // Craxos
+  craxos.forEach(c => { if (c.caindo) return; const dtc = dtE; c.cd = Math.max(0, c.cd - dtc); c.f += dtc * 10;
+    const alvos = [J].concat(k7Mundo.g.visible ? [K] : []); let alvo = null, md = 26; alvos.forEach(a => { const d = Math.hypot(a.x - c.g.position.x, a.z - c.g.position.z); if (d < md) { md = d; alvo = a; } });
+    let tx, tz; if (alvo) { tx = alvo.x; tz = alvo.z; } else { tx = c.x + Math.cos(c.f * .05) * 4; tz = c.z + Math.sin(c.f * .05) * 4; }
+    const dx = tx - c.g.position.x, dz = tz - c.g.position.z, d = Math.hypot(dx, dz) || 1; if (d > .9) { const vel = alvo ? 3.4 : 1.2; const [nx, nz] = colide(c.g.position.x + dx / d * vel * dtc, c.g.position.z + dz / d * vel * dtc, 0); c.g.position.x = nx; c.g.position.z = nz; }
+    c.g.position.y = hOryn(c.g.position.x, c.g.position.z); c.g.rotation.y = Math.atan2(dx, dz); c.g.userData.pernas.forEach((p, i) => p.rotation.x = Math.sin(c.f + i * 1.7) * .45);
+    if (alvo && md < 1.2 && c.cd <= 0) { c.cd = 1.3; som('bum'); if (alvo === J) { if (escudoT > 0) { aviso('🛡️ O escudo bloqueou!', 1); explosao(new T3.Vector3(J.x, J.y + 1, J.z), 0x7ff0ff, 14); } else { J.energia = Math.max(0, J.energia - 18); aviso('Um Craxo mordeu o JohnJohn!', 1.2); J.x -= dx / d * 1.6; J.z -= dz / d * 1.6; } } else { K.vida -= 15; aviso('Um Craxo atacou o K7!', 1.2); K.x -= dx / d * 1.6; K.z -= dz / d * 1.6; if (K.vida <= 0) K.vida = 60; } } });
+  craxos = craxos.filter(c => !c.caindo);
 };
 
 // ================= CONTROLES =================
@@ -1391,16 +2121,24 @@ const tecla = (e, down) => {
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   e.stopImmediatePropagation();
   if (!down || e.repeat) return;
+  if (k === 'escape' && ui.tCard.style.display === 'grid' && ui.tCardC.querySelector('#tiF,#tpX')) { fechaCartao(); return; }
+  if (k === 'i') { if (ui.tCard.style.display === 'grid' && ui.tCardC.querySelector('#tiF')) fechaCartao(); else if (ui.tCard.style.display !== 'grid' && ui.tDlg.style.display !== 'block') abreInv(); return; }
+  if (ui.tCard.style.display === 'grid') return;
   if (k === 'escape') { if (ui.tCard.style.display === 'grid' && !S.feito) return; abreMenu(); return; }
   if (ui.tDlg.style.display === 'block') { if (k === 'e' || k === ' ' || k === 'enter') proxFala(); return; }
   if (introOn) { pulaIntro(); return; }
-  if (k === 'e' && perto && !J.bloq) { acao(ctrlEnt(), 'pegar', .8); perto.acao(); }
+  if (k === 'e') usarInteracao();
   if (k === ' ') pula();
   if (k === 'f') { if (ctrlEnt() === K) lancaBanana(); else pulso(); }
   if (k === 'c') trocar();
   if (k === 'r' && S.cap >= 2) comeCereal();
   if (k === 'x') alternaOculos();
   if (k === 'h') wrap.classList.toggle('limpo');
+  if (k === 'q') usaFerramenta();
+  if (k === 't') pausaTempo();
+  if (k === 'g') usaEscudo();
+  if (k === '1' && S.poderes.includes('pulso')) { INV().arma = 'pulso'; aviso('Arma: ⚡ Pulso de Energia', 1.4); }
+  if (k === '2' && INV().armas.includes('onda')) { INV().arma = 'onda'; aviso('Arma: 💥 Onda de Choque', 1.4); }
 };
 const pula = () => { const E = ctrlEnt(); if (!E.chao || J.bloq || E.bloq) return;
   if (E === K) { const forte = K.energia >= 12; E.vy = forte ? (K.forca > 0 ? 18 : 16) : 9; if (forte) { K.energia -= 12; explosao(new T3.Vector3(K.x, K.y + .2, K.z), 0xffc83c, 14); } } else E.vy = 8.4;
@@ -1429,7 +2167,7 @@ const montarToque = () => {
   renderer.domElement.addEventListener('touchend', () => { olhar = null; });
   const bt = (id, f) => $(id).addEventListener('touchstart', e => { e.preventDefault(); f(); }, { passive: false });
   bt('tbPulo', pula); bt('tbTroca', trocar); bt('tbCereal', comeCereal);
-  bt('tbE', () => { if (ui.tDlg.style.display === 'block') proxFala(); else if (perto && !J.bloq) { acao(ctrlEnt(), 'pegar', .8); perto.acao(); } });
+  bt('tbE', usarInteracao); bt('tbFerr', usaFerramenta); bt('tbTempo', pausaTempo); bt('tbEscudo', usaEscudo);
   bt('tbCorre', () => { toque.corre = !toque.corre; $('tbCorre').style.background = toque.corre ? 'rgba(98,216,255,.5)' : ''; });
   bt('tbPoder', () => { if (ctrlEnt() === K) lancaBanana(); else pulso(); }); bt('tbTrans', alternaOculos);
 };
@@ -1440,13 +2178,13 @@ const abreMenu = () => {
     <p style="color:#bbb">O jogo salva sozinho em cada missão. Você também pode salvar agora.</p>
     <button class="t-btn" id="tmC">Continuar</button>
     <button class="t-btn g" id="tmS">Salvar checkpoint</button>
-    ${S.feito && S.cap === 1 ? '<button class="t-btn" id="tm2">Começar o Capítulo 2</button>' : ''}${S.cap === 2 && C2().feito ? '<button class="t-btn" id="tm3">Começar o Capítulo 3</button>' : ''}
+    ${S.feito && S.cap === 1 ? '<button class="t-btn" id="tm2">Começar o Capítulo 2</button>' : ''}${S.cap === 2 && C2().feito ? '<button class="t-btn" id="tm3">Começar o Capítulo 3</button>' : ''}${S.cap === 3 && C3().feito ? '<button class="t-btn" id="tm4">Começar o Capítulo 4</button>' : ''}${S.cap === 4 && C4().feito ? '<button class="t-btn" id="tm5">Começar o Capítulo 5</button>' : ''}
     <button class="t-btn g" id="tmR">Recomeçar o capítulo</button>
     <button class="t-btn g" id="tmM">Voltar ao menu principal</button>
     <p style="color:#9d97c7;font-size:13px;margin-top:12px">W A S D andar · Shift correr · Espaço pular · E usar · arrastar o mouse gira a câmera · roda do mouse aproxima${S.poderes.includes('pulso') ? ' · clique ou F: Pulso de Energia' : ''}${S.feito ? ' · X óculos' : ''}${S.cap >= 2 ? ' · C troca JohnJohn/K7 · R Flocos Estelares (K7)' : ''}${S.cap === 3 ? ' · K7 escala andando contra parede de cipós' : ''} · H tela limpa</p>`);
-  $('tmC').onclick = fechaCartao; if ($('tm2')) $('tm2').onclick = iniciaCap2; if ($('tm3')) $('tm3').onclick = iniciaCap3;
+  $('tmC').onclick = fechaCartao; if ($('tm2')) $('tm2').onclick = iniciaCap2; if ($('tm3')) $('tm3').onclick = iniciaCap3; if ($('tm4')) $('tm4').onclick = iniciaCap4; if ($('tm5')) $('tm5').onclick = iniciaCap5;
   $('tmS').onclick = () => { salvar(false); fechaCartao(); };
-  let arm = false; $('tmR').onclick = () => { if (!arm) { arm = true; $('tmR').textContent = 'Tem certeza? Clique de novo'; return; } if (S.cap === 3) { S.c3 = novoC3(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 2) { S.c2 = novoC2(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } localStorage.removeItem(SAVE); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); };
+  let arm = false; $('tmR').onclick = () => { if (!arm) { arm = true; $('tmR').textContent = 'Tem certeza? Clique de novo'; return; } if (S.cap === 5) { S.c5 = novoC5(); S.m = 0; S.passo = 0; S.local = 'oryn'; S.posO = { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 4) { S.c4 = novoC4(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 3) { S.c3 = novoC3(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 2) { S.c2 = novoC2(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } localStorage.removeItem(SAVE); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); };
   $('tmM').onclick = () => { salvar(true); sair(); };
 };
 
@@ -1467,19 +2205,19 @@ const pulaIntro = () => {
 // ================= SIMULAÇÃO =================
 const colide = (nx, nz, ey = J.y) => {
   for (const c of colisores) { const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
-  for (const b of caixas) { if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - .3) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
+  for (const b of caixas) { if (b.teto) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - .3) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
     if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; const c2 = Math.cos(b.rot), s2 = Math.sin(b.rot); nx = b.x + lx * c2 - lz * s2; nz = b.z + lx * s2 + lz * c2; } }
   // tronco: só passa pulando
   const t = objs.tronco; if (t) { const cs = Math.cos(-t.rot), sn = Math.sin(-t.rot); const lx = (nx - t.x) * cs - (nz - t.z) * sn, lz = (nx - t.x) * sn + (nz - t.z) * cs;
     if (Math.abs(lx) < t.comp / 2 && Math.abs(lz) < .7 && ey < hgt(nx, nz) + t.alt) { const lzN = Math.sign(lz || 1) * .7; const c2 = Math.cos(t.rot), s2 = Math.sin(t.rot); nx = t.x + lx * c2 - lzN * s2; nz = t.z + lx * s2 + lzN * c2; } }
   // lago fundo e borda do mundo
-  const dl = Math.hypot(nx - LAGO.x, nz - LAGO.z); if (dl < LAGO.r - 2) { nx = LAGO.x + (nx - LAGO.x) / dl * (LAGO.r - 2); nz = LAGO.z + (nz - LAGO.z) / dl * (LAGO.r - 2); }
+  const dl = MUNDO === 'terra' ? Math.hypot(nx - LAGO.x, nz - LAGO.z) : 1e9; if (dl < LAGO.r - 2) { nx = LAGO.x + (nx - LAGO.x) / dl * (LAGO.r - 2); nz = LAGO.z + (nz - LAGO.z) / dl * (LAGO.r - 2); }
   const db = Math.hypot(nx, nz); if (db > 148) { nx *= 148 / db; nz *= 148 / db; }
   return [nx, nz];
 };
 let passoSom = 0, pingT = 0, k7T = 6;
 const atualiza = dt => {
-  tempo += dt;
+  tempo += dt; dtE = dt * (pausaT > 0 ? .12 : 1);
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) ui.tMsg.style.opacity = 0; }
   passoTrans(dt);
   // movimento (personagem controlado) — ↑/W frente, ↓/S trás, →/D direita, ←/A esquerda (relativo à câmera)
@@ -1517,6 +2255,7 @@ const atualiza = dt => {
     if (MISSOES[S.m].id === 'cesta') { dialogo([['JohnJohn', 'As pegadas param aqui… mas meu relógio de pulso começou a apitar. Que estranho.']], avanca); }
     else { som('pega'); avanca(); }
   }
+  if (MUNDO === 'terra') {
   // pegadas aparecem aos poucos
   objs.pegadas.forEach((pg, i) => { const alvoO = pg.vista ? .85 : 0; pg.g.children.forEach(c => { c.material.opacity = lerp(c.material.opacity, alvoO * (.6 + .4 * Math.sin(tempo * 3 + i)), dt * 2); }); });
   // fragmentos + ping do relógio
@@ -1536,25 +2275,30 @@ const atualiza = dt => {
   const dp = Math.hypot(J.x - PEDRA.x, J.z - PEDRA.z);
   if (!S.poderes.includes('oculos')) objs.pedra.m.material.emissiveIntensity = dp < 25 ? (.08 + Math.sin(tempo * 2) * .05) : 0;
   objs.pedra.anel.rotation.z += dt * .6;
+  }
   // faíscas
   faiscas.forEach(f => { f.fase += dt; f.g.position.x = f.base.x + Math.sin(f.fase * .9) * 2.5; f.g.position.z = f.base.z + Math.cos(f.fase * .7) * 2.5; f.g.position.y = hgt(f.g.position.x, f.g.position.z) + 1.8 + Math.sin(f.fase * 2.3) * .5; f.h.scale.setScalar(1 + Math.sin(f.fase * 9) * .2); if (rnd() < .3) faisca(f.g.position.x, f.g.position.y, f.g.position.z, 0xffb347, .5); });
   // tiros
   tiros = tiros.filter(t => { t.vida -= dt;
-    if (t.alvo && (faiscas.includes(t.alvo) || (sentinelas.includes(t.alvo) && !t.alvo.caindo))) { const a = t.alvo.g.position, dx = a.x - t.g.position.x, dy = a.y - t.g.position.y, dz = a.z - t.g.position.z, d = Math.hypot(dx, dy, dz); t.vx = lerp(t.vx, dx / d * 24, dt * 6); t.vy = lerp(t.vy, dy / d * 24, dt * 6); t.vz = lerp(t.vz, dz / d * 24, dt * 6); }
+    if (t.alvo && (faiscas.includes(t.alvo) || (sentinelas.includes(t.alvo) && !t.alvo.caindo) || (condutores.includes(t.alvo) && !t.alvo.aceso) || (craxos.includes(t.alvo) && !t.alvo.caindo))) { const a = t.alvo.g.position, dx = a.x - t.g.position.x, dy = a.y - t.g.position.y, dz = a.z - t.g.position.z, d = Math.hypot(dx, dy, dz); t.vx = lerp(t.vx, dx / d * 24, dt * 6); t.vy = lerp(t.vy, dy / d * 24, dt * 6); t.vz = lerp(t.vz, dz / d * 24, dt * 6); }
     t.g.position.x += t.vx * dt; t.g.position.y += t.vy * dt; t.g.position.z += t.vz * dt;
     if (rnd() < .8) faisca(t.g.position.x, t.g.position.y, t.g.position.z, 0x62d8ff, .3);
     const hit = faiscas.find(f => f.g.position.distanceTo(t.g.position) < .8);
     if (hit) { explosao(hit.g.position, 0xfff1a8, 34); som('bum'); scene.remove(hit.g); faiscas = faiscas.filter(f => f !== hit); S.faiscas++; atualizaObjetivo(); salvar(true); if (S.faiscas >= 3) concluiCapitulo(); }
-    const hs = !hit && sentinelas.find(s => !s.caindo && s.g.position.distanceTo(t.g.position) < 1.1); if (hs) { explosao(t.g.position, 0x62d8ff, 20); som('bum'); derrubaSentinela(hs); }
-    if (hit || hs || t.vida <= 0) { scene.remove(t.g); return false; } return true; });
+    const hc = !hit && condutores.find(c => !c.aceso && S.cap === 4 && LISTA()[S.m] && LISTA()[S.m].id === 'motores' && c.bola.position.distanceTo(t.g.position) < 1); if (hc) { acendeCondutor(hc, true); atualizaObjetivo(); salvar(true); }
+    const hx = !hit && !hc && craxos.find(c => !c.caindo && c.g.position.clone().setY(c.g.position.y + .4).distanceTo(t.g.position) < 1.1); if (hx) derrubaCraxo(hx);
+    const hs = !hit && !hc && !hx && sentinelas.find(s => !s.caindo && s.g.position.distanceTo(t.g.position) < 1.1); if (hs) { explosao(t.g.position, 0x62d8ff, 20); som('bum'); derrubaSentinela(hs); }
+    if (hit || hs || hc || hx || t.vida <= 0) { scene.remove(t.g); return false; } return true; });
   particulas = particulas.filter(p => { p.vida -= dt; if (p.cresce) p.m.scale.multiplyScalar(1 + p.cresce * dt); p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.vy -= dt * 1.5; p.m.material.opacity = p.vida / p.max; if (p.vida <= 0) { scene.remove(p.m); p.m.geometry.dispose(); p.m.material.dispose(); return false; } return true; });
   // farol
   if (objs.farol.visible) { objs.farol.userData.anel.scale.setScalar(1 + Math.sin(tempo * 3) * .12); objs.farol.userData.f.material.opacity = .14 + Math.sin(tempo * 2) * .06; }
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap >= 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
-  atualizaCap2(dt); atualizaCap3(dt);
-  const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito)) && !J.bloq && !trans; $('tCap2').style.display = proxCap ? 'block' : 'none';
-  if (proxCap) { const tx = S.cap === 1 ? '▶ Começar o Capítulo 2' : '▶ Começar o Capítulo 3'; if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
+  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaViagem(dt);
+  const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra')) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
+  if (proxCap) { const tx = '▶ Começar o Capítulo ' + (S.cap + 1); if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
+  atualizaExtras(dt);
+  $('tbFerr').hidden = INV().ferrAtiva !== 'scanner'; $('tbTempo').hidden = !S.poderes.includes('pausa'); $('tbEscudo').hidden = !S.poderes.includes('escudo');
   anim.forEach(f => f(tempo));
   procuraInteracao();
 };
@@ -1581,6 +2325,9 @@ const concluiCapitulo = () => {
 // ================= CÂMERA (híbrida) =================
 const camAlvo = new T3.Vector3(), camPos = new T3.Vector3();
 const atualizaCamera = dt => {
+  if (camViagem()) return;
+  if (camVoo(dt)) return;
+  if (camPouso(dt)) return;
   if (introOn) { // abertura: voo do céu até o JohnJohn
     introT += dt; const k = ease(clamp(introT / 6, 0, 1));
     camPos.set(lerp(-40, J.x + 5, k), lerp(46, J.y + 2.6, k), lerp(-30, J.z + 6, k)); cam.position.copy(camPos);
@@ -1592,14 +2339,15 @@ const atualizaCamera = dt => {
     cam.position.lerp(camPos, clamp(dt * 4, 0, 1)); cam.lookAt(J.x, J.y + 1.05, J.z); return;
   }
   const E = ctrlEnt();
-  if ((faiscas.length && J.forma === 'B' && E === J) || (E === K && (drones.length || mae)) || sentinelas.length) { lado = .55; dist = Math.min(dist, 5.2); } // combate: ombro
+  if ((faiscas.length && J.forma === 'B' && E === J) || (E === K && (drones.length || mae)) || sentinelas.length || craxos.length) { lado = .55; dist = Math.min(dist, 5.2); } // combate: ombro
   if (E === K) alt = 1.0;
-  const cy = Math.cos(camS.pitch), sy = Math.sin(camS.pitch);
+  const pt = dentroCab ? Math.max(camS.pitch, .85) : camS.pitch; if (dentroCab) dist = Math.min(dist, 4.4);
+  const cy = Math.cos(pt), sy = Math.sin(pt);
   camAlvo.set(E.x + Math.cos(camS.yaw) * lado, E.y + alt, E.z - Math.sin(camS.yaw) * lado);
   camPos.set(camAlvo.x + Math.sin(camS.yaw) * cy * dist, camAlvo.y + sy * dist, camAlvo.z + Math.cos(camS.yaw) * cy * dist);
   { const dx = camPos.x - PEDRA.x, dz = camPos.z - PEDRA.z, d = Math.hypot(dx, dz); if (d < 2.2) { camPos.x = PEDRA.x + dx / d * 2.2; camPos.z = PEDRA.z + dz / d * 2.2; } }
   const ch = chaoEm(camPos.x, camPos.z, camPos.y) + .5; if (camPos.y < ch) camPos.y = ch;
-  if (Math.hypot(E.x - CAV.x, E.z - CAV.z) < CAV.r - .3) { const dx = camPos.x - CAV.x, dz = camPos.z - CAV.z, d = Math.hypot(dx, dz), m = CAV.r - 1; if (d > m) { camPos.x = CAV.x + dx / d * m; camPos.z = CAV.z + dz / d * m; } const teto = objs.c3.base + Math.sqrt(Math.max(0, CAV.r * CAV.r - m * m)) + .3; if (camPos.y > teto) camPos.y = Math.max(teto, E.y + .8); }
+  if (MUNDO === 'terra' && Math.hypot(E.x - CAV.x, E.z - CAV.z) < CAV.r - .3) { const dx = camPos.x - CAV.x, dz = camPos.z - CAV.z, d = Math.hypot(dx, dz), m = CAV.r - 1; if (d > m) { camPos.x = CAV.x + dx / d * m; camPos.z = CAV.z + dz / d * m; } const teto = objs.c3.base + Math.sqrt(Math.max(0, CAV.r * CAV.r - m * m)) + .3; if (camPos.y > teto) camPos.y = Math.max(teto, E.y + .8); }
   cam.position.lerp(camPos, clamp(dt * 8, 0, 1)); cam.lookAt(camAlvo);
 };
 
@@ -1610,36 +2358,42 @@ const laco = agora => {
   const dt = Math.min(.05, (agora - ultimo) / 1000 || 0); ultimo = agora;
   try { if (ui.tCard.style.display !== 'grid') atualiza(dt); atualizaCamera(dt);
     sol.position.set(J.x + 55, J.y + 38, J.z - 74); sol.target.position.set(J.x, J.y, J.z);
-    renderer.render(scene, cam);
+    if (espaco && espaco.on) renderer.render(espaco.scene, espaco.cam); else renderer.render(scene, cam);
   } catch (e) { console.error(e); aviso('Erro no jogo (mande um print): ' + e.message, 8); }
 };
-const tamanho = () => { if (!renderer) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+const tamanho = () => { if (!renderer) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (espaco) { espaco.cam.aspect = w / h; espaco.cam.updateProjectionMatrix(); } };
 
 const iniciar = () => {
   if (ativo) return;
   window.ETERNUM_PAUSA = true; ativo = true;
-  colisores = []; caixas = []; tiros = []; faiscas = []; particulas = []; anim.length = 0; keys = {};
+  colisores = []; caixas = []; cabinas = []; tiros = []; faiscas = []; particulas = []; anim.length = 0; keys = {};
+  const sv = lerSave();
+  S = sv || novoS(); MUNDO = S.local === 'oryn' && S.cap >= 5 ? 'oryn' : 'terra';
+  for (const k in objs) delete objs[k]; extras = []; porta3 = null; craxos = []; viagem = null; pousoCena = null; escudoM = null; escudoT = 0; escudoCd = 0; impulso.clear(); naveO = null;
   montarUI(); montarCena();
   jj = construirJohnJohn(); scene.add(jj); montarK7Mundo(); linearizar(scene);
-  const sv = lerSave();
-  S = sv || novoS();
-  J.x = S.pos.x; J.z = S.pos.z; J.face = S.pos.face; J.y = hgt(J.x, J.z); J.forma = S.forma || 'A'; J.energia = 100; J.bloq = false; J.vel = 0;
+  const P0 = MUNDO === 'oryn' ? (S.posO || { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }) : S.pos;
+  J.x = P0.x; J.z = P0.z; J.face = P0.face; J.y = hgt(J.x, J.z); J.forma = S.forma || 'A'; J.energia = 100; J.bloq = false; J.vel = 0;
   jj.userData.A.visible = J.forma === 'A'; jj.userData.B.visible = J.forma === 'B'; jj.userData.oculos.visible = J.forma === 'A';
   camS.yaw = J.face + Math.PI;
   if (S.poderes.includes('pulso')) ui.tBar.style.display = 'block';
-  if (S.m === MISSOES.findIndex(x => x.id === 'pulso')) ui.tPing.style.display = 'block';
-  if (S.m >= MISSOES.findIndex(x => x.id === 'cesta')) objs.pegadas.forEach(p => p.vista = true);
+  if (MUNDO === 'terra') {
+  if (S.cap === 1 && S.m === MISSOES.findIndex(x => x.id === 'pulso')) ui.tPing.style.display = 'block';
+  if (S.cap > 1 || S.m >= MISSOES.findIndex(x => x.id === 'cesta')) objs.pegadas.forEach(p => p.vista = true);
   if (S.poderes.includes('oculos')) { objs.pedra.anel.visible = true; objs.pedra.luz.intensity = 3; objs.pedra.m.material.emissiveIntensity = .5; }
+  }
   if (S.cap === 1 && !S.feito && MISSOES[S.m] && MISSOES[S.m].id === 'poder') criaFaiscas();
-  drones = []; mae = null; bananas = []; orbes = []; coletaveis = []; cereais = []; armadilhas = []; sentinelas = []; escala = false; cena = null; controle = 'J';
+  drones = []; mae = null; bananas = []; orbes = []; coletaveis = []; cereais = []; armadilhas = []; sentinelas = []; escala = false; nave = null; moedasM = []; condutores = []; voo = null; espaco = null; moduloM = null; pausaT = 0; scanT = 0; scanCd = 0; dentroCab = null; cena = null; controle = 'J';
   K.vida = 100; K.energia = 100; K.forca = 0; K.vel = 0; K.vy = 0;
-  if (S.cap >= 2) { const c2 = C2(); criaCap2(); const kp = c2.K || { x: J.x + 1.5, z: J.z + 1.5, face: J.face }; K.x = kp.x; K.z = kp.z; K.face = kp.face; K.y = hgt(K.x, K.z);
+  if (S.cap >= 2 && MUNDO === 'oryn') { const c2 = C2(); K.x = J.x + 1.5; K.z = J.z + 1.5; K.face = J.face; K.y = hgt(K.x, K.z); if (c2.k7real && !c2.falha) controle = c2.ctrl || 'J'; criaOryn(); if (C5().pousou && !C5().feito) iniciaMissao(); }
+  else if (S.cap >= 2) { const c2 = C2(); criaCap2(); const kp = c2.K || { x: J.x + 1.5, z: J.z + 1.5, face: J.face }; K.x = kp.x; K.z = kp.z; K.face = kp.face; K.y = hgt(K.x, K.z);
     if (c2.k7real && !c2.falha) { controle = c2.ctrl || 'J'; } if (S.cap === 2 && !c2.feito) iniciaMissao(); }
-  if (S.cap === 3) { criaCap3(); if (!C3().feito) iniciaMissao(); }
+  if (S.cap >= 3 && MUNDO === 'terra') { criaCap3(); if (S.cap === 3 && !C3().feito) iniciaMissao(); }
+  if (S.cap >= 4 && MUNDO === 'terra') { criaCap4(); if (S.cap === 4 && !C4().feito) iniciaMissao(); }
   addEventListener('keydown', onKd, true); addEventListener('keyup', onKu, true);
   addEventListener('mousedown', onMd); addEventListener('mousemove', onMm); addEventListener('mouseup', onMu); addEventListener('wheel', onWheel, { passive: true }); addEventListener('resize', tamanho);
   addEventListener('contextmenu', bloqCtx);
-  ui.tMenuB.onclick = abreMenu; ui.tDlg.onclick = proxFala; $('tCap2').onclick = () => { if (!J.bloq) (S.cap === 1 ? iniciaCap2 : iniciaCap3)(); };
+  ui.tMenuB.onclick = abreMenu; $('tInvB').onclick = () => { if (ui.tCard.style.display !== 'grid' && ui.tDlg.style.display !== 'block') abreInv(); }; ui.tInt.addEventListener('click', e => { e.stopPropagation(); usarInteracao(); }); ui.tInt.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); usarInteracao(); }, { passive: false }); ui.tDlg.onclick = proxFala; $('tCap2').onclick = () => { if (!J.bloq) (S.cap === 1 ? iniciaCap2 : S.cap === 2 ? iniciaCap3 : S.cap === 3 ? iniciaCap4 : iniciaCap5)(); };
   montarToque(); tamanho();
   for (const k in GLB) delete GLB[k];
   objetivo(''); jj.visible = false; J.bloq = true;
@@ -1648,23 +2402,27 @@ const iniciar = () => {
     if (!ativo) return;
     ui.tCard.style.display = 'none'; jj.visible = true; J.bloq = false;
     if (S.cap >= 2 && C2().k7real && !C2().falha) k7Lugar('real');
+    if (MUNDO === 'oryn' && !C5().pousou) { comecaPouso(); return; }
     if (falhas.length) aviso('Não consegui carregar: ' + falhas.join(' · ') + '. Mande um print para o suporte.', 12);
-    if (!sv) intro(); else { if (S.cap === 3) titulo('CAPÍTULO 3 · CHECKPOINT', 'Os Segredos Escondidos da Terra', 2.6); else if (S.cap === 2) titulo('CAPÍTULO 2 · CHECKPOINT', 'O Segredo de K7', 2.6); else titulo('CAPÍTULO 1 · CHECKPOINT', 'O Despertar na Terra', 2.6); atualizaObjetivo(); }
+    if (!sv) intro(); else { if (MUNDO === 'oryn') titulo('CAPÍTULO 5 · ORYN', 'Primeiro Contato', 2.6); else if (S.cap === 4) titulo('CAPÍTULO 4 · CHECKPOINT', 'A Construção da Primeira Nave', 2.6); else if (S.cap === 3) titulo('CAPÍTULO 3 · CHECKPOINT', 'Os Segredos Escondidos da Terra', 2.6); else if (S.cap === 2) titulo('CAPÍTULO 2 · CHECKPOINT', 'O Segredo de K7', 2.6); else titulo('CAPÍTULO 1 · CHECKPOINT', 'O Despertar na Terra', 2.6); atualizaObjetivo(); }
   });
 };
 const bloqCtx = e => { if (ativo) e.preventDefault(); };
-const sair = () => {
+const sair = (silencioso) => {
   ativo = false; cancelAnimationFrame(raf);
   removeEventListener('keydown', onKd, true); removeEventListener('keyup', onKu, true);
   removeEventListener('mousedown', onMd); removeEventListener('mousemove', onMm); removeEventListener('mouseup', onMu); removeEventListener('wheel', onWheel); removeEventListener('resize', tamanho); removeEventListener('contextmenu', bloqCtx);
   try { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); } catch (e) {}
   wrap.remove(); const st = $('terraCss'); if (st) st.remove(); ui = {}; introOn = false; trans = null; dlgFila = []; J.bloq = false;
+  if (silencioso === true) return;
   const st0 = $('start'); if (st0) st0.style.display = '';
   if (window.ETERNUM_MENU) window.ETERNUM_MENU();
 };
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { cap3: () => iniciaCap3(), c3: () => JSON.parse(JSON.stringify(C3())), sent: () => sentinelas.map(s => ({ x: s.g.position.x, y: s.g.position.y, z: s.g.position.z, caindo: s.caindo })), escala: () => escala, trocar, porta: () => porta3 && porta3.t, forma: b => { J.forma = b ? 'B' : 'A'; trocaVisual(); },
+  _teste: { mundo: () => MUNDO, partir, c5: () => JSON.parse(JSON.stringify(C5())), craxos: () => craxos.filter(c => !c.caindo).map(c => ({ x: c.g.position.x, y: c.g.position.y, z: c.g.position.z })), pouso: () => !!pousoCena, viagem: () => !!viagem, escudo: usaEscudo, escudoT: () => escudoT, pos: () => ({ POUSO, ALDEIA, MONO, FAZ, NEV, THESSA }), geiseres: () => geiseres.map(g => [g.x, g.z]), yaw: a => { camS.yaw = a - Math.PI; }, inv: () => JSON.parse(JSON.stringify(INV())), abreInv, scan: usaFerramenta, pausa: pausaTempo, pausaT: () => pausaT, dentro: () => dentroCab && dentroCab.id, cabPos: (id, lx, lz) => loc2mundo(CABS.find(c => c.id === id), lx, lz), ganha, onda: ondaChoque,
+  cap4: () => iniciaCap4(), c4: () => JSON.parse(JSON.stringify(C4())), voo: () => voo && { fase: voo.fase, t: voo.t }, espaco: () => !!(espaco && espaco.on), condutores: () => condutores.map(c => ({ x: c.bola.position.x, y: c.bola.position.y, z: c.bola.position.z, aceso: c.aceso })), moedas: () => moedasM.filter(m => m.g.visible).map(m => [m.x, m.z]), hide: () => [HIDE.x, HIDE.z], nave: () => [NAVE.x, NAVE.z], comer: () => comeCereal(),
+  cap3: () => iniciaCap3(), c3: () => JSON.parse(JSON.stringify(C3())), sent: () => sentinelas.map(s => ({ x: s.g.position.x, y: s.g.position.y, z: s.g.position.z, caindo: s.caindo })), escala: () => escala, trocar, porta: () => porta3 && porta3.t, forma: b => { J.forma = b ? 'B' : 'A'; trocaVisual(); },
   gesto: t => acao(ctrlEnt(), t, 3), cap2: () => iniciaCap2(), maisCereal: () => { C2().cereal += 3; }, k7: () => ({ x: K.x, y: K.y, z: K.z, vida: K.vida, forca: K.forca, ctrl: controle }), c2: () => JSON.parse(JSON.stringify(C2())), moverK: (x, z) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 99); }, drones: () => drones.map(d => ({ x: d.g.position.x, y: d.g.position.y, z: d.g.position.z, caindo: d.caindo })), mae: () => mae && { hp: mae.hp, x: mae.g.position.x, y: mae.g.position.y, z: mae.g.position.z }, faceK: a => { K.face = a; }, cam: () => ({ x: cam.position.x, z: cam.position.z }), glb: () => Object.keys(GLB).map(k => k + ':' + Object.keys(GLB[k].acoes).join('+')), visivel: () => ({ corpo: jj.userData.corpo.visible, A: GLB.jjA ? GLB.jjA.g.visible : null, B: GLB.jjB ? GLB.jjB.g.visible : null }), mover: (x, z) => { J.x = x; J.z = z; J.y = hgt(x, z); }, usar: () => perto && perto.acao(), fala: () => proxFala(), pulso, missao: () => LISTA()[S.m] && LISTA()[S.m].id, perto: () => perto && perto.rotulo, faiscas: () => faiscas.map(f => f.g.position.clone()), trans: () => !!trans, intro: () => introOn, pulaIntro, face: a => { J.face = a; } } };
 })();
