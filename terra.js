@@ -1,4 +1,4 @@
-// ETERNUM · Capítulos 1 a 6 (Terra, Oryn e Vectra) · módulo terra.js · versão 3.2.0 (mais rápido, mãos soltas, controles limpos)
+// ETERNUM · Capítulos 1 a 6 (Terra, Oryn e Vectra) · módulo terra.js · versão 3.2.1 (tênis inteiros, mais rápido, mãos soltas, controles limpos)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -664,7 +664,7 @@ const tiraPlataforma = raiz => raiz.traverse(o => {
   let rPerna = 0, rBaixo = 0, topo = -1e9;
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) - bb.min.y, r = Math.hypot(p.getX(i) - cx, p.getZ(i) - cz); if (y > .12 * h && y < .3 * h) rPerna = Math.max(rPerna, r); if (y < .08 * h) rBaixo = Math.max(rBaixo, r); }
   if (rBaixo < rPerna * 1.8 || rBaixo < .25 * h) return; // não tem plataforma (botas largas não contam)
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i) - bb.min.y, r = Math.hypot(p.getX(i) - cx, p.getZ(i) - cz); if (y < .1 * h && r > rPerna * 1.15) topo = Math.max(topo, p.getY(i)); }
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) - bb.min.y, r = Math.hypot(p.getX(i) - cx, p.getZ(i) - cz); if (y < .1 * h && r > Math.max(rPerna * 1.15, rBaixo * .62)) topo = Math.max(topo, p.getY(i)); } // só a borda larga da plataforma (o bico do tênis não conta)
   const novo = []; for (let t = 0; t < idx.length; t += 3) { const m = Math.max(p.getY(idx[t]), p.getY(idx[t + 1]), p.getY(idx[t + 2])); if (m > topo + .002 * h) novo.push(idx[t], idx[t + 1], idx[t + 2]); }
   g.setIndex(novo); g.computeBoundingBox(); g.computeBoundingSphere();
   // a caixa precisa ignorar os vértices da plataforma que sobraram sem uso
