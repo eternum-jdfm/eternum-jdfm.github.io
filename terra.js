@@ -1,11 +1,11 @@
-// ETERNUM · Capítulos 1 a 6 (Terra, Oryn e Vectra) · módulo terra.js · versão 3.3.1 (falas visíveis nas cenas)
+// ETERNUM · Capítulos 1 a 6 (Terra, Oryn e Vectra) · módulo terra.js · versão 3.4.0 (Capítulo 8 — A Guerra das Galáxias)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
 'use strict';
 const T3 = window.THREE;
 const SAVE = 'eternum_campanha_v1';
-let MUNDO = 'terra'; // 'terra', 'oryn', 'vectra' ou 'umbra'
+let MUNDO = 'terra'; // 'terra', 'oryn', 'vectra', 'umbra' ou 'aurelia'
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // luzes pontuais custam caro (o jogo inteiro recompila e desenha mais devagar): o brilho vem dos materiais
@@ -44,7 +44,7 @@ const hgt0 = (x, z) => {
 };
 
 const CABH = [[-16, -4], [15, -12], [-2, -24]].map(([x, z]) => [x, z, hgt0(x, z)]);
-const hgt = (x, z) => MUNDO === 'oryn' ? hOryn(x, z) : MUNDO === 'vectra' ? hVectra(x, z) : MUNDO === 'umbra' ? hUmbra(x, z) : hgtTerra(x, z);
+const hgt = (x, z) => MUNDO === 'oryn' ? hOryn(x, z) : MUNDO === 'vectra' ? hVectra(x, z) : MUNDO === 'umbra' ? hUmbra(x, z) : MUNDO === 'aurelia' ? hAurelia(x, z) : hgtTerra(x, z);
 const hgtTerra = (x, z) => { let h = hgt0(x, z); for (const [cx, cz, ch] of CABH) { const d = Math.hypot(x - cx, z - cz); if (d < 7.5) h = lerp(ch, h, ease(clamp((d - 4.6) / 2.9, 0, 1))); } return h; };
 const pertoCabana = (x, z, r) => CABH.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < r);
 // ================= TEXTURAS (desenhadas por código) =================
@@ -107,7 +107,7 @@ const objs = {};
 const anim = []; // funções por frame
 let tiros = [], faiscas = [], particulas = [];
 
-const salvar = quiet => { try { const P = { x: J.x, z: J.z, face: J.face }; if (MUNDO === 'oryn') S.posO = P; else if (MUNDO === 'vectra') S.posV = P; else if (MUNDO === 'umbra') S.posU = P; else { S.pos = P; if (S.c2) S.c2.K = { x: K.x, z: K.z, face: K.face }; } S.local = MUNDO; S.forma = J.forma; localStorage.setItem(SAVE, JSON.stringify(S)); if (!quiet) aviso('Checkpoint salvo.'); return true; } catch (e) { if (!quiet) aviso('Não consegui salvar neste navegador.'); return false; } };
+const salvar = quiet => { try { const P = { x: J.x, z: J.z, face: J.face }; if (MUNDO === 'oryn') S.posO = P; else if (MUNDO === 'vectra') S.posV = P; else if (MUNDO === 'umbra') S.posU = P; else if (MUNDO === 'aurelia') S.posA = P; else { S.pos = P; if (S.c2) S.c2.K = { x: K.x, z: K.z, face: K.face }; } S.local = MUNDO; S.forma = J.forma; localStorage.setItem(SAVE, JSON.stringify(S)); if (!quiet) aviso('Checkpoint salvo.'); return true; } catch (e) { if (!quiet) aviso('Não consegui salvar neste navegador.'); return false; } };
 const lerSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); return d && d.v === 1 ? d : null; } catch (e) { return null; } };
 
 // ================= ÁUDIO (gerado por código) =================
@@ -248,7 +248,7 @@ const montarUI = () => {
   <button class="t-inv" id="tInvB" type="button">🎒 <span>Inventário (I)</span></button>
   <button class="t-cap2" id="tCap2" type="button">▶ Começar o Capítulo 2</button>
   <div class="t-touch"><div class="t-stick" id="tStick"><i id="tStickI"></i></div>
-    <div class="t-mais" id="tMais"><div class="t-extra"><button id="tbTrans" hidden><span>🕶️</span>ÓCULOS</button><button id="tbFerr" hidden><span>📡</span>SCAN</button><button id="tbTempo" hidden><span>⏳</span>PAUSA</button><button id="tbEscudo" hidden><span>🛡️</span>ESCUDO</button><button id="tbCereal" hidden><span>🥣</span>FLOCOS</button></div><button id="tbMais" hidden>＋</button></div><div class="t-bts"><button id="tbTroca" hidden><span>🔄</span>TROCA</button><button id="tbPoder" hidden><span>⚡</span>PODER</button><button id="tbE" hidden><span>✋</span>USAR</button><button id="tbPulo"><span>⬆️</span>PULAR</button><button id="tbCorre" hidden><span>🏃</span>CORRER</button></div></div>
+    <div class="t-mais" id="tMais"><div class="t-extra"><button id="tbTrans" hidden><span>🕶️</span>ÓCULOS</button><button id="tbFerr" hidden><span>📡</span>SCAN</button><button id="tbTempo" hidden><span>⏳</span>PAUSA</button><button id="tbEscudo" hidden><span>🛡️</span>ESCUDO</button><button id="tbCereal" hidden><span>🥣</span>FLOCOS</button><button id="tbCura" hidden><span>🌿</span>CURA</button></div><button id="tbMais" hidden>＋</button></div><div class="t-bts"><button id="tbTroca" hidden><span>🔄</span>TROCA</button><button id="tbPoder" hidden><span>⚡</span>PODER</button><button id="tbE" hidden><span>✋</span>USAR</button><button id="tbPulo"><span>⬆️</span>PULAR</button><button id="tbCorre" hidden><span>🏃</span>CORRER</button></div></div>
   <div class="t-card" id="tCard"><div id="tCardC"></div></div>`;
   document.body.appendChild(wrap);
   if ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || (('ontouchstart' in window) && !(window.matchMedia && matchMedia('(pointer: fine)').matches))) wrap.classList.add('toque');
@@ -290,23 +290,24 @@ const montarCena = () => {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
   wrap.insertBefore(renderer.domElement, wrap.firstChild);
   scene = new T3.Scene();
-  const OR = MUNDO === 'oryn', VE = MUNDO === 'vectra', UM = MUNDO === 'umbra';
-  scene.fog = new T3.FogExp2(new T3.Color(OR ? 0xd9a690 : VE ? 0x8f9cc8 : UM ? 0x140f22 : 0xb9cfe2).convertSRGBToLinear(), OR ? .0075 : VE ? .006 : UM ? .014 : .0068);
+  const OR = MUNDO === 'oryn', VE = MUNDO === 'vectra', UM = MUNDO === 'umbra', AU = MUNDO === 'aurelia';
+  scene.fog = new T3.FogExp2(new T3.Color(OR ? 0xd9a690 : VE ? 0x8f9cc8 : UM ? 0x140f22 : AU ? 0xe0b890 : 0xb9cfe2).convertSRGBToLinear(), OR ? .0075 : VE ? .006 : UM ? .014 : AU ? .0055 : .0068);
   cam = new T3.PerspectiveCamera(58, 1, .1, 900);
   // céu em degradê com brilho do sol
   const ceuMat = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, fog: false,
     uniforms: { sol: { value: new T3.Vector3(.55, .38, -.74).normalize() } },
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform vec3 sol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(' + (OR ? 'vec3(.96,.68,.55),vec3(.40,.24,.52)' : VE ? 'vec3(.62,.68,.92),vec3(.06,.08,.24)' : UM ? 'vec3(.10,.07,.16),vec3(.02,.01,.05)' : 'vec3(.80,.86,.92),vec3(.30,.52,.86)') + ',pow(h,.55));float s=max(dot(vP,sol),0.);c+=vec3(1.,.82,.55)*pow(s,40.)*.9+vec3(1.,.7,.45)*pow(s,6.)*.25;c=mix(c,' + (OR ? 'vec3(.92,.64,.52)' : VE ? 'vec3(.55,.62,.85)' : UM ? 'vec3(.08,.06,.13)' : 'vec3(.74,.82,.9)') + ',pow(1.-h,8.)*.6);gl_FragColor=vec4(c,1.);}' });
+    fragmentShader: 'uniform vec3 sol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(' + (OR ? 'vec3(.96,.68,.55),vec3(.40,.24,.52)' : VE ? 'vec3(.62,.68,.92),vec3(.06,.08,.24)' : UM ? 'vec3(.10,.07,.16),vec3(.02,.01,.05)' : AU ? 'vec3(.98,.78,.55),vec3(.22,.20,.48)' : 'vec3(.80,.86,.92),vec3(.30,.52,.86)') + ',pow(h,.55));float s=max(dot(vP,sol),0.);c+=vec3(1.,.82,.55)*pow(s,40.)*.9+vec3(1.,.7,.45)*pow(s,6.)*.25;c=mix(c,' + (OR ? 'vec3(.92,.64,.52)' : VE ? 'vec3(.55,.62,.85)' : UM ? 'vec3(.08,.06,.13)' : AU ? 'vec3(.95,.72,.52)' : 'vec3(.74,.82,.9)') + ',pow(1.-h,8.)*.6);gl_FragColor=vec4(c,1.);}' });
   scene.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), ceuMat));
-  hemi = new T3.HemisphereLight(OR ? 0xffd2c0 : VE ? 0xcfd8ff : UM ? 0x6a6aa8 : 0xcfe6ff, OR ? 0x3a2050 : VE ? 0x202838 : UM ? 0x0a0812 : 0x3a4a22, UM ? .55 : .9); scene.add(hemi);
-  sol = new T3.DirectionalLight(OR ? 0xffc9a0 : VE ? 0xe0e8ff : UM ? 0x9fb0ff : 0xfff0d8, UM ? .7 : 2.1); sol.position.set(55, 38, -74); sol.castShadow = true;
+  hemi = new T3.HemisphereLight(OR ? 0xffd2c0 : VE ? 0xcfd8ff : UM ? 0x6a6aa8 : AU ? 0xffe0c0 : 0xcfe6ff, OR ? 0x3a2050 : VE ? 0x202838 : UM ? 0x0a0812 : 0x3a4a22, UM ? .55 : .9); scene.add(hemi);
+  sol = new T3.DirectionalLight(OR ? 0xffc9a0 : VE ? 0xe0e8ff : UM ? 0x9fb0ff : AU ? 0xffd0a0 : 0xfff0d8, UM ? .7 : 2.1); sol.position.set(55, 38, -74); sol.castShadow = true;
   sol.shadow.mapSize.set(LEVE ? 512 : 1024, LEVE ? 512 : 1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -38; sc.right = sc.top = 38; sc.near = 1; sc.far = 220; sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
   scene.add(sol); scene.add(sol.target);
 
   if (OR) { montarOryn(); return; }
   if (VE) { montarVectra(); return; }
   if (UM) { montarUmbra(); return; }
+  if (AU) { montarAurelia(); return; }
   // terreno com cores (grama, terra da trilha, areia do lago)
   const N = 200, TAM = 340, geo = new T3.PlaneGeometry(TAM, TAM, N, N); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, cor = new Float32Array(pos.count * 3), c = new T3.Color();
@@ -844,6 +845,9 @@ const atualizaObjetivo = () => {
     if (S.cap === 3 && C3().feito) { objetivo('Capítulo 3 concluído · clique em <b>Começar o Capítulo 4</b> (no alto da tela) · <b>C</b> troca de personagem'); objs.farol.visible = false; return; }
     if (S.cap === 4 && C4().feito) { objetivo('Capítulo 4 concluído · clique em <b>Começar o Capítulo 5</b> (no alto da tela) ou use o painel da nave'); objs.farol.visible = false; return; }
     if (S.cap === 5 && C5().feito) { objetivo(MUNDO === 'oryn' ? 'Capítulo 5 concluído · explore Oryn · o painel da nave leva de volta à Terra' : 'Capítulo 5 concluído · você está na Terra · o painel da nave leva a Oryn'); objs.farol.visible = false; return; }
+    if (S.cap === 8 && C8().feito) { objetivo(MUNDO === 'aurelia' ? 'Capítulo 8 concluído · explore Aurélia · o painel da nave leva a outros mundos' : 'Capítulo 8 concluído · use o painel da nave para viajar'); objs.farol.visible = false; return; }
+    if (S.cap === 8 && MUNDO !== 'aurelia') { objetivo('Capítulo 8: use o <b>painel de navegação</b> da nave para ir a <b>Aurélia</b>'); const NP = MUNDO === 'oryn' ? POUSO : MUNDO === 'vectra' ? PV : MUNDO === 'umbra' ? PU : NAVE; objs.farol.visible = true; objs.farol.position.set(NP.x, hgt(NP.x, NP.z), NP.z); return; }
+    if (S.cap === 7 && C7().feito && MUNDO === 'umbra') { objetivo('Capítulo 7 concluído · clique em <b>Começar o Capítulo 8</b> (no alto da tela) ou use o painel da nave'); objs.farol.visible = false; return; }
     if (S.cap === 7 && C7().feito) { objetivo(MUNDO === 'umbra' ? 'Capítulo 7 concluído · explore as sombras · o painel da nave leva a outros mundos' : 'Capítulo 7 concluído · use o painel da nave para viajar'); objs.farol.visible = false; return; }
     if (S.cap === 7 && MUNDO !== 'umbra') { objetivo('Capítulo 7: use o <b>painel de navegação</b> da nave para ir ao <b>Planeta das Sombras</b>'); const NP = MUNDO === 'oryn' ? POUSO : MUNDO === 'vectra' ? PV : NAVE; objs.farol.visible = true; objs.farol.position.set(NP.x, hgt(NP.x, NP.z), NP.z); return; }
     if (S.cap === 6 && C6().feito && MUNDO === 'vectra') { objetivo('Capítulo 6 concluído · clique em <b>Começar o Capítulo 7</b> (no alto da tela) ou use o painel da nave'); objs.farol.visible = false; return; }
@@ -854,6 +858,7 @@ const atualizaObjetivo = () => {
   } else if (S.feito) { objetivo('Capítulo 1 concluído · clique em <b>Começar o Capítulo 2</b> (no alto da tela) ou explore' + (S.poderes.includes('oculos') ? ' · <b>X</b> tira/põe os óculos' : '')); objs.farol.visible = false; return; }
   const p = passoAtual(); if (!p) return;
   let t = p.txt; const id = LISTA()[S.m].id;
+  if (S.cap === 8 && id === 'tarefa') t = textoTarefa() + ` (${C8().tarefa.length}/${totalTarefa()})`;
   if (id === 'pulso') t += ` (${S.frag.length}/3)`;
   if (id === 'poder') t += ` (${S.faiscas}/3)`;
   if (id === 'drones') t += ` (${C2().cestas}/2)`;
@@ -871,6 +876,7 @@ const atualizaObjetivo = () => {
   if (id === 'craxos') { const d = craxos.find(x => !x.caindo); alvo = d ? [d.g.position.x, d.g.position.z] : null; }
   if (id === 'sabotagem') { const d = dronesO.find(x => !x.caindo); alvo = d ? [d.g.position.x, d.g.position.z] : null; }
   if (id === 'vortex') alvo = [COVIL.x, COVIL.z];
+  if (S.cap === 8 && id === 'tarefa') { const d = inimU.find(x => !x.caindo && (x.tipoIni === 'dronT' || x.tipoIni === 'casulo')); alvo = d ? [d.g.position.x, d.g.position.z] : null; }
   if (alvo) { objs.farol.visible = true; objs.farol.position.set(alvo[0], chaoEm(alvo[0], alvo[1], 99), alvo[1]); } else objs.farol.visible = false;
 };
 const avanca = () => {
@@ -880,6 +886,7 @@ const avanca = () => {
 };
 const iniciaMissao = () => {
   const M = LISTA()[S.m]; if (!M) return;
+  if (S.cap === 8) { if (MUNDO === 'aurelia') { if (M.id === 'tarefa') criaTarefa(); if (M.id === 'titan' && !C8().titan) criaTitan(); } return; }
   if (S.cap === 7) { if (MUNDO === 'umbra') iniciaMissao7(M); return; }
   if (S.cap === 6) { if (M.id === 'sabotagem' && MUNDO === 'vectra') criaDronesO(); return; }
   if (S.cap === 5) { if (M.id === 'craxos' && MUNDO === 'oryn') criaCraxos(); return; }
@@ -955,7 +962,7 @@ const pulso = () => {
   if (J.bloq || J.forma !== 'B' || !S.poderes.includes('pulso')) return;
   if (INV().arma === 'onda') return ondaChoque();
   if (J.energia < 18) { aviso('Energia baixa. Espere um pouco para recarregar.', 1.5); return; }
-  J.energia -= 18; som('tiro'); acao(J, 'tiro', .5);
+  J.energia -= S.poderes.includes('pulsoSolar') ? 10 : 18; som('tiro'); acao(J, 'tiro', .5);
   // mira automática: faísca mais próxima à frente
   let alvo = null, melhor = 1e9; const fx = Math.sin(J.face), fz = Math.cos(J.face);
   faiscas.concat(sentinelas.filter(s => !s.caindo), condutores.filter(c => !c.aceso && S.cap === 4 && LISTA()[S.m] && LISTA()[S.m].id === 'motores'), alvosVivos()).forEach(f => { const dx = f.g.position.x - J.x, dz = f.g.position.z - J.z, d = Math.hypot(dx, dz); if (d < 26 && (dx * fx + dz * fz) / d > .2 && d < melhor) { melhor = d; alvo = f; } });
@@ -977,7 +984,7 @@ const explosao = (p, cor, n = 26) => { n = Math.min(n, LEVE ? 14 : 24); for (let
 let perto = null;
 const procuraInteracao = () => {
   perto = null; const E = ctrlEnt();
-  const p = passoAtual(); const fimCap = S.cap === 1 ? S.feito : S.cap === 2 ? C2().feito : S.cap === 3 ? C3().feito : S.cap === 4 ? C4().feito : S.cap === 5 ? (C5().feito || MUNDO !== 'oryn') : S.cap === 6 ? (C6().feito || MUNDO !== 'vectra') : (C7().feito || MUNDO !== 'umbra');
+  const p = passoAtual(); const fimCap = S.cap === 1 ? S.feito : S.cap === 2 ? C2().feito : S.cap === 3 ? C3().feito : S.cap === 4 ? C4().feito : S.cap === 5 ? (C5().feito || MUNDO !== 'oryn') : S.cap === 6 ? (C6().feito || MUNDO !== 'vectra') : S.cap === 7 ? (C7().feito || MUNDO !== 'umbra') : (C8().feito || MUNDO !== 'aurelia');
   if (S.cap >= 2 && C2().falha) { if (Math.hypot(J.x - PEDRA.x, J.z - PEDRA.z) < 4.2) perto = { rotulo: 'Recarregar as luvas do K7', acao: recarregaLuvas, pos: [PEDRA.x, PEDRA.z] }; }
   else if (!fimCap && p && p.usar && p.alvo && Math.hypot(E.x - p.alvo[0], E.z - p.alvo[1]) < p.raio) perto = { rotulo: p.rotulo, acao: usarPasso, pos: p.alvo };
   if (!perto && S.cap === 1 && S.m > MISSOES.findIndex(x => x.id === 'pip') && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.4) perto = { rotulo: 'Falar com o Pip', acao: () => dialogo([['Pip', ['Crunch! Ainda tem um pouco de Flocos Estelares. Quer?', 'Na minha terra, ninguém sabe fazer flocos assim. Vocês são gênios!', 'A pedra do morro cantou de novo à noite. Você ouviu?'][Math.floor(rnd() * 3)]]]), pos: [objs.pip.x, objs.pip.z] };
@@ -997,6 +1004,7 @@ const procuraInteracao = () => {
 const usarInteracao = () => { if (ui.tDlg.style.display === 'block') { proxFala(); return; } if (perto && !J.bloq) { acao(ctrlEnt(), 'pegar', .8); perto.acao(); } };
 const usarPasso = () => {
   const M = LISTA()[S.m];
+  if (S.cap === 8) return usarPasso8(M);
   if (S.cap === 7) return usarPasso7(M);
   if (S.cap === 6) return usarPasso6(M);
   if (S.cap === 5) return usarPasso5(M);
@@ -1053,7 +1061,7 @@ let k7Mundo = null; // grupo do K7 fora da mochila
 const novoC2 = () => ({ k7real: false, telhado: false, cestas: 0, drones: [0, 0], cereal: 0, mae: 3, maeFeito: false, falha: false, ctrl: 'J', armadilhas: [0, 0, 0], K: null, feito: false, missaoAntes: -1 });
 const C2 = () => S.c2 || (S.c2 = novoC2());
 const ctrlEnt = () => (S && S.cap >= 2 && C2().k7real && !C2().falha && controle === 'K') ? K : J;
-const LISTA = () => (S.cap === 7 ? MISSOES7 : S.cap === 6 ? MISSOES6 : S.cap === 5 ? MISSOES5 : S.cap === 4 ? MISSOES4 : S.cap === 3 ? MISSOES3 : S.cap === 2 ? MISSOES2 : MISSOES);
+const LISTA = () => (S.cap === 8 ? MISSOES8 : S.cap === 7 ? MISSOES7 : S.cap === 6 ? MISSOES6 : S.cap === 5 ? MISSOES5 : S.cap === 4 ? MISSOES4 : S.cap === 3 ? MISSOES3 : S.cap === 2 ? MISSOES2 : MISSOES);
 const CAB2 = { x: -2, z: -24 }, BAU = { x: 1.6, z: -19.4 }, TELHADO = { x: 15, z: -12 }, MAE = { x: 34, z: 52 };
 const ARMADILHAS = [[-14, 23], [25, 58], [30, 46]];
 
@@ -1721,6 +1729,8 @@ const ITENS = {
 const PODERES_INFO = {
   pulso: ['⚡', 'Pulso de Energia', 'Clique ou F (JohnJohn guerreiro).'], oculos: ['🕶️', 'Forma guerreiro', 'X tira e põe os óculos.'], troca: ['🔄', 'Troca de herói', 'C alterna JohnJohn e K7.'],
   salto: ['⬆️', 'Super salto (K7)', 'Espaço com o K7.'], banana: ['🍌', 'Bananas (K7)', 'Clique ou F com o K7.'], escalada: ['🧗', 'Escalada (K7)', 'Ande contra paredes de cipós.'],
+  pulsoSolar: ['☀️', 'Pulso Solar', 'O Pulso de Energia gasta quase metade da energia (presente do Império Solariano).'],
+  cura: ['🌿', 'Cura Verde', 'V: recupera toda a energia e a vida (recarrega em 30 s). Presente da Confederação Verdan.'],
   escudo: ['🛡️', 'Escudo de Cristal', 'G: bolha de cristal que bloqueia mordidas e tiros por 6 segundos.'],
   gancho: ['🧲', 'Gancho magnético (K7)', 'Perto de uma âncora azul, aperte E com o K7.'],
   jato: ['🚀', 'Propulsor a Jato', 'Espaço no ar: segundo impulso do JohnJohn.'],
@@ -2116,33 +2126,36 @@ const painelNav = () => {
     ${linha('oryn', '🪐', 'Oryn', 'Planeta dos Tholi, cogumelos gigantes e a Thessa.', 'Coordenadas incompletas.', oryOk)}
     ${linha('vectra', '⚙️', 'Vectra — Planeta dos Engenheiros', 'Cidade de metal e luz dos Vectri.', 'Coordenadas com o Ancião de Oryn.', vecOk)}
     ${linha('umbra', '🌑', 'Planeta das Sombras', 'Mundo escuro de ruínas e tempestades de energia.', 'Coordenadas escondidas pelo “O”.', somOk || S.cap >= 7)}
-    <div class="t-it"><b class="ic">🌌</b><div><b>Outras galáxias</b><small>${S.c7 && S.c7.feito ? 'O portal mostrou galáxias em guerra (Capítulo 8).' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
+    ${linha('aurelia', '🌌', 'Aurélia — outra galáxia', 'Império Solariano e Confederação Verdan em guerra pelo Poço de Eternum.', 'Fora do alcance (o portal das Sombras mostra o caminho).', !!(S.c7 && S.c7.feito) || S.cap >= 8)}
+    <div class="t-it"><b class="ic">✨</b><div><b>A Origem da Energia Eternum</b><small>${S.c8 && S.c8.feito ? 'O Poço revelou outras veias do tempo (Capítulo 9).' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
   </div><button class="t-btn g" id="tpX">Fechar</button>`);
   $('tpX').onclick = fechaCartao; ui.tCardC.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { fechaCartao(); partir(b.dataset.d); });
 };
-const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras' };
+const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia' };
 const partir = dest => {
-  const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
+  const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6) || (dest === 'aurelia' && S.cap === 7); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
   espaco.on = true; viagem = { t: 0, dest, novoCap, v: S.nave && S.nave.motor ? .55 : 1 }; titulo(viagem.v < 1 ? 'SALTO DE DOBRA' : 'SALTO ESPACIAL', 'Destino: ' + NOMES_D[dest], 3);
 };
 const atualizaViagem = dt => {
   if (!viagem) return; viagem.t += dt; espaco.terra.rotation.y += dt * .03; espaco.nave.position.z = 112 - Math.pow(viagem.t / viagem.v, 2) * 6;
   if (viagem.t > 3 * viagem.v && viagem.t - dt <= 3 * viagem.v) { ui.tFlash.style.transition = 'opacity .8s'; ui.tFlash.style.opacity = 1; }
   if (viagem.t > 4 * viagem.v) { const { dest, novoCap } = viagem; viagem = null;
-    S.local = dest; if (novoCap) { if (dest === 'oryn') { S.cap = 5; S.c5 = novoC5(); } else if (dest === 'vectra') { S.cap = 6; S.c6 = novoC6(); } else { S.cap = 7; S.c7 = novoC7(); } S.m = 0; S.passo = 0; }
-    const L = { x: 4.5, z: 4.5, face: Math.PI * .75 }; if (dest === 'oryn') S.posO = { ...L, x: POUSO.x + 4.5, z: POUSO.z + 4.5 }; else if (dest === 'vectra') S.posV = { ...L, x: PV.x + 4.5, z: PV.z + 4.5 }; else if (dest === 'umbra') S.posU = { ...L, x: PU.x + 4.5, z: PU.z + 4.5 }; else S.pos = { ...L, x: NAVE.x + 4.5, z: NAVE.z + 4.5 };
+    S.local = dest; if (novoCap) { if (dest === 'oryn') { S.cap = 5; S.c5 = novoC5(); } else if (dest === 'vectra') { S.cap = 6; S.c6 = novoC6(); } else if (dest === 'umbra') { S.cap = 7; S.c7 = novoC7(); } else { S.cap = 8; S.c8 = novoC8(); } S.m = 0; S.passo = 0; }
+    const L = { x: 4.5, z: 4.5, face: Math.PI * .75 }; if (dest === 'oryn') S.posO = { ...L, x: POUSO.x + 4.5, z: POUSO.z + 4.5 }; else if (dest === 'vectra') S.posV = { ...L, x: PV.x + 4.5, z: PV.z + 4.5 }; else if (dest === 'umbra') S.posU = { ...L, x: PU.x + 4.5, z: PU.z + 4.5 }; else if (dest === 'aurelia') S.posA = { ...L, x: PA.x + 4.5, z: PA.z + 4.5 }; else S.pos = { ...L, x: NAVE.x + 4.5, z: NAVE.z + 4.5 };
     if (S.c2) S.c2.K = null; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
     setTimeout(() => { sair(true); setTimeout(() => { window.ETERNUM_TERRA.iniciar(); }, 80); }, 0); }
 };
 const camViagem = () => { if (!viagem) return false; const t = viagem.t / viagem.v; espaco.cam.position.set(14 - t * 2, 1 + t, 132 - t * 3); espaco.cam.lookAt(espaco.nave.position); return true; };
 const iniciaCap5 = () => { fechaCartao(); partir('oryn'); };
 // pouso em Oryn (primeira chegada)
-const comecaPouso = () => { const VE = MUNDO === 'vectra'; pousoCena = { t: 0, P: MUNDO === 'umbra' ? PU : VE ? PV : POUSO }; J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; naveO.g.position.y = naveO.base + 40; };
+const comecaPouso = () => { const VE = MUNDO === 'vectra'; pousoCena = { t: 0, P: MUNDO === 'aurelia' ? PA : MUNDO === 'umbra' ? PU : VE ? PV : POUSO }; J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; naveO.g.position.y = naveO.base + 40; };
 const passoPouso = dt => {
   if (!pousoCena) return; const p = pousoCena, P = p.P; p.t += dt; const k = ease(clamp(p.t / 5, 0, 1)); naveO.g.position.y = naveO.base + 40 * (1 - k); naveO.g.rotation.x = -.25 * (1 - k);
   const u = naveO.g.userData; u.chamas.forEach(c => { c.visible = k < 1; c.scale.set(1, .8 + Math.random() * .4, 1); }); u.luz.intensity = k < 1 ? 4 : 0; if (k > .85 && rnd() < .9) faisca(P.x + (rnd() - .5) * 5, naveO.base + .3, P.z + (rnd() - .5) * 5, 0xd9b8c8, 1);
   if (p.t > 5.4 && !p.fim) { p.fim = true; naveO.g.rotation.x = 0; jj.visible = true; if (C2().k7real && !C2().falha) { k7Lugar('real'); K.x = J.x + 1.4; K.z = J.z + 1; K.y = hgt(K.x, K.z); } cinema(false); pousoCena = null;
-    if (MUNDO === 'umbra') { C7().pousou = true; salvar(true); titulo('CAPÍTULO 7', 'O Planeta das Sombras', 3.6);
+    if (MUNDO === 'aurelia') { C8().pousou = true; salvar(true); titulo('CAPÍTULO 8', 'A Guerra das Galáxias', 3.6);
+      setTimeout(() => dialogo([['JohnJohn', 'O Hiperpropulsor funcionou! Estamos em outra galáxia, K7.'], ['K7', '(o K7 aponta para o céu: dezenas de naves em formação)'], ['JohnJohn', 'Uma frota inteira… e duas bandeiras diferentes. Parece que chegamos no meio de uma guerra.']], () => { atualizaObjetivo(); iniciaMissao(); }), 1200); }
+    else if (MUNDO === 'umbra') { C7().pousou = true; salvar(true); titulo('CAPÍTULO 7', 'O Planeta das Sombras', 3.6);
       setTimeout(() => dialogo([['JohnJohn', 'Que escuro… só a lanterna do meu traje ilumina alguma coisa.'], ['K7', '(o K7 se encolhe perto do JohnJohn e as luvas brilham fraquinho)'], ['JohnJohn', 'Ruínas dos Construtores, raios no horizonte… e uma luz azul no chão, como uma trilha. Vamos seguir.']], () => { atualizaObjetivo(); iniciaMissao(); }), 1200); }
     else if (MUNDO === 'vectra') { C6().pousou = true; salvar(true); titulo('CAPÍTULO 6', 'O Planeta dos Engenheiros', 3.6);
       setTimeout(() => dialogo([['JohnJohn', 'Uau… uma cidade inteira de metal e luz! Torres, anéis girando…'], ['K7', '(o K7 aponta para um robô gigante perto do portão)'], ['JohnJohn', 'O Planeta dos Engenheiros. Vamos com calma: a gente precisa da confiança deles.']], () => { atualizaObjetivo(); iniciaMissao(); }), 1200); }
@@ -2477,11 +2490,13 @@ const criaDarkon = () => { const y = hUmbra(ANF.x, ANF.z); const g = darkonMalha
   [0, 1, 2].forEach(i => { const a = i / 3 * Math.PI * 2 + .5, x = ANF.x + Math.cos(a) * 10, z = ANF.z + Math.sin(a) * 10; const pg = new T3.Group(); pg.position.set(x, hUmbra(x, z), z); scene.add(pg); malha(new T3.CylinderGeometry(.5, .7, 2.6, 8), mDark(0x1a1a22), 0, 1.3, 0, pg); const nuc = malha(new T3.OctahedronGeometry(.45, 0), brilho(0xff2020, 2.6), 0, 3, 0, pg); colisores.push({ x, z, r: .7 }); inimU.push({ g: pg, nuc, tipoIni: 'pilone', caindo: false, hp: 1, hy: 3, hr: 1.2, cd: 0 }); });
   [0, 1, 2].forEach(i => { const g2 = droneMalha(.8, 0x1b1b22); const s2 = new T3.Mesh(new T3.SphereGeometry(1.1, 16, 12), new T3.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: .22, blending: T3.AdditiveBlending, depthWrite: false })); g2.add(s2); g2.position.set(ANF.x, y + 5, ANF.z); scene.add(g2); linearizar(g2); inimU.push({ g: g2, esc: s2, tipoIni: 'dronD', caindo: false, hp: 1, fase: i * 2.1, tiroT: 2 + i, hy: 0, hr: 1.3, cd: 0 }); }); };
 const vivosDe = t => inimU.filter(c => c.tipoIni === t && !c.caindo);
-const alvosU = () => inimU.filter(c => { if (c.caindo) return false; if (c.tipoIni === 'phantom') return c.vis > 0; if (c.tipoIni === 'vortex') return c.estado === 'tonto'; if (c.tipoIni === 'dronD') return !vivosDe('pilone').length; if (c.tipoIni === 'darkon') return !vivosDe('pilone').length && !vivosDe('dronD').length; return true; });
+const alvosU = () => inimU.filter(c => { if (c.caindo) return false; if (c.tipoIni === 'phantom') return c.vis > 0; if (c.tipoIni === 'vortex') return c.estado === 'tonto'; if (c.tipoIni === 'dronD') return !vivosDe('pilone').length; if (c.tipoIni === 'darkon') return !vivosDe('pilone').length && !vivosDe('dronD').length; if (c.tipoIni === 'titan') return c.estado === 'cansado'; return true; });
 const golpe = c => {
   if (c.caindo || c.cd > 0) return; c.cd = .35; c.hp--; som('bum'); explosao(c.g.position.clone().setY(c.g.position.y + (c.hy || 1)), c.tipoIni === 'vortex' ? 0xff7a1a : c.tipoIni === 'phantom' ? 0x7ff0ff : 0xff3030, 26);
+  if (c.hp > 0 && c.tipoIni === 'titan') { aviso(`Titan atingido! (${5 - c.hp}/5)`, 1.5); return; }
   if (c.hp > 0) { aviso(c.tipoIni === 'phantom' ? `Phantom atingido! (${3 - c.hp}/3)` : c.tipoIni === 'vortex' ? `Vortex atingido! (${4 - c.hp}/4)` : `Darkon atingido! (${3 - c.hp}/3)`, 1.5); if (c.tipoIni === 'phantom') { c.vis = 0; c.estado = 'some'; c.t = 0; } return; }
   c.caindo = true;
+  if (['titan', 'dronT', 'casulo'].includes(c.tipoIni)) return golpe8(c);
   if (c.tipoIni === 'pilone') { scene.remove(c.g); aviso(`Gerador de escudo destruído! (${3 - vivosDe('pilone').length}/3)`, 1.8); if (!vivosDe('pilone').length) { inimU.filter(d => d.tipoIni === 'dronD').forEach(d => d.esc.visible = false); aviso('Os drones perderam o escudo! Derrube-os.', 3); } atualizaObjetivo(); return; }
   if (c.tipoIni === 'dronD') { scene.remove(c.g); explosao(c.g.position, 0xff7a3c, 30); if (!vivosDe('dronD').length) { dark.esc.visible = false; dialogo([['Darkon', 'Vocês destruíram a minha guarda. Interessante.'], ['Darkon', 'Venham, então. Mostrem ao general do Sem-Rosto o que os Construtores viram em vocês.']]); } atualizaObjetivo(); return; }
   if (c.tipoIni === 'phantom') { C7().phantom = true; c.g.userData.m.opacity = .9; dialogo([
@@ -2510,9 +2525,10 @@ const concluiCap7 = () => { C7().feito = true; salvar(true); som('ok');
     <li><i>🌀</i><b>Vortex:</b> não era um monstro. As luvas do K7 libertaram a criatura.</li>
     <li><i>🛡️</i><b>Darkon:</b> o general do Sem-Rosto fugiu, mas os três selos são de vocês.</li>
     <li><i>❓</i><b>Revelação:</b> acima do “O” existe uma ameaça maior: o <b>Overlord</b>.</li>
-    <li><i>➡</i><b>Próximo:</b> Capítulo 8 — A Guerra das Galáxias (em produção).</li></ul>
-    <button class="t-btn" id="tcC">Continuar explorando</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
-  $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); }; $('tcM').onclick = () => sair(); };
+    <li><i>➡</i><b>Próximo:</b> Capítulo 8 — A Guerra das Galáxias.</li></ul>
+    <button class="t-btn" id="tc8">🌌 Viajar para outra galáxia (Capítulo 8)</button>
+    <button class="t-btn g" id="tcC">Continuar explorando</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
+  $('tc8').onclick = iniciaCap8; $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); }; $('tcM').onclick = () => sair(); };
 const iniciaCap7 = () => { fechaCartao(); partir('umbra'); };
 // ----- atualização (todo quadro) -----
 const atualizaUmbra = dt => {
@@ -2554,6 +2570,157 @@ const atualizaUmbra = dt => {
   inimU = inimU.filter(c => !c.caindo || c === phan || c === vort || c === dark);
 };
 
+// ================= CAPÍTULO 8 — A GUERRA DAS GALÁXIAS (Aurélia) =================
+// Galáxia distante. Duas civilizações disputam o Poço de Eternum: o Império Solariano (monarquia militar, armaduras douradas)
+// e a Confederação Verdan (comunidades livres, biotecnologia). A escolha de aliança muda tarefas, recompensas e o futuro.
+// Primeira aparição do TITAN, o executor do Overlord.
+const PA = { x: 0, z: 66 }, CAMPA = { x: 6, z: 50 }, FORTE = { x: 72, z: 0 }, BOSQUE = { x: -72, z: 0 }, POCO = { x: 0, z: -40, r: 16 };
+const AUREON = { x: FORTE.x - 14, z: FORTE.z + 2 }, LYRA = { x: BOSQUE.x + 14, z: BOSQUE.z + 2 };
+const hA0 = (x, z) => 2.2 * Math.sin(x * .022) * Math.cos(z * .02) + 1.2 * Math.sin((x + z) * .05) + (x > 30 ? Math.max(0, Math.sin(x * .08) * Math.cos(z * .07)) * 3 * clamp((x - 30) / 20, 0, 1) : 0);
+const PLANOSA = [[PA, 11], [CAMPA, 9], [FORTE, 22], [BOSQUE, 20], [POCO, POCO.r + 4]].map(([c, r]) => [c.x, c.z, r, hA0(c.x, c.z) * .3]);
+const hAurelia = (x, z) => { let h = hA0(x, z); for (const [cx, cz, r, a] of PLANOSA) { const d = Math.hypot(x - cx, z - cz); if (d < r + 10) h = lerp(a, h, ease(clamp((d - r) / 10, 0, 1))); } const dp = Math.hypot(x - POCO.x, z - POCO.z); if (dp < POCO.r - 4) h -= 1.5 * (1 - dp / (POCO.r - 4)); const db = Math.hypot(x, z); if (db > 150) h += (db - 150) * .35; return h; };
+const C8 = () => S.c8 || (S.c8 = novoC8());
+const novoC8 = () => ({ pousou: false, campo: false, aureon: false, lyra: false, alianca: null, tarefa: [], titan: false, feito: false });
+const MISSOES8 = [
+  { id: 'tregua', nome: 'O acampamento da trégua', passos: [{ txt: 'Vá ao <b>acampamento da trégua</b>, perto do pouso. Duas civilizações estão em guerra aqui', alvo: [CAMPA.x, CAMPA.z], raio: 3.5, usar: true, rotulo: 'Falar com os emissários' }] },
+  { id: 'emissarios', nome: 'Dois povos, dois lados', passos: [
+    { txt: 'Visite o <b>Império Solariano</b> (leste, o forte dourado) e fale com o Comandante <b>Aureon</b>', alvo: [AUREON.x, AUREON.z], raio: 3, usar: true, rotulo: 'Falar com o Comandante Aureon' },
+    { txt: 'Visite a <b>Confederação Verdan</b> (oeste, o bosque azul) e fale com a Anciã <b>Lyra</b>', alvo: [LYRA.x, LYRA.z], raio: 3, usar: true, rotulo: 'Falar com a Anciã Lyra' }] },
+  { id: 'escolha', nome: 'A escolha', passos: [{ txt: 'Volte ao <b>acampamento da trégua</b> e decida o que fazer', alvo: [CAMPA.x, CAMPA.z], raio: 3.5, usar: true, rotulo: 'Tomar a decisão' }] },
+  { id: 'tarefa', nome: 'Cumprir a palavra', passos: [{ txt: '', alvo: null }] },
+  { id: 'titan', nome: 'Titan', passos: [{ txt: 'O <b>Titan</b> tomou o Poço de Eternum! <b>Pule</b> as ondas de choque e ataque quando ele ajoelhar cansado', alvo: [POCO.x, POCO.z] }] },
+];
+let titan = null, ondasT = [], npcsA = [];
+const titanMalha = () => { const g = new T3.Group(), pedra = mat(0x4a4038, { roughness: .9, flatShading: true }), placa = mat(0x2a2a30, { metalness: .6, roughness: .35 }), lava = brilho(0xff6a1a, 2.2);
+  malha(new T3.BoxGeometry(1.8, 1.8, 1.2), pedra, 0, 3.2, 0, g); malha(new T3.BoxGeometry(1.5, .9, 1), placa, 0, 2.2, 0, g); const nuc = malha(new T3.SphereGeometry(.38, 14, 10), lava, 0, 3.3, .58, g);
+  const cab = new T3.Group(); cab.position.y = 4.4; g.add(cab); malha(new T3.BoxGeometry(.8, .7, .8), pedra, 0, 0, 0, cab); malha(new T3.BoxGeometry(.55, .09, .05), lava, 0, .05, .41, cab);
+  const bracos = [-1, 1].map(s => { const b = new T3.Group(); b.position.set(s * 1.2, 3.9, 0); g.add(b); malha(new T3.SphereGeometry(.55, 10, 8), placa, 0, 0, 0, b); malha(new T3.BoxGeometry(.6, 1.7, .6), pedra, 0, -1, 0, b); malha(new T3.BoxGeometry(.85, .75, .85), placa, 0, -2.1, 0, b); return b; });
+  const pernas = [-1, 1].map(s => { const p = new T3.Group(); p.position.set(s * .55, 1.8, 0); g.add(p); malha(new T3.BoxGeometry(.7, 1.8, .7), pedra, 0, -.9, 0, p); return p; });
+  for (let i = 0; i < 6; i++) malha(new T3.BoxGeometry(.06, .6 + Math.random() * .6, .02), lava, (Math.random() - .5) * 1.4, 2.6 + Math.random() * 1.2, .61, g);
+  g.scale.setScalar(1.05); g.userData = { nuc, bracos, pernas, cab }; return g; };
+const montarAurelia = () => {
+  const N = 200, TAM = 340, geo = new T3.PlaneGeometry(TAM, TAM, N, N); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cor = new Float32Array(pos.count * 3), c = new T3.Color();
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), h = hAurelia(x, z); pos.setY(i, h);
+    const n = .5 + .5 * Math.sin(x * .19 + z * .13) * Math.sin(z * .17 - x * .06), t = clamp((x + 30) / 60, 0, 1);
+    c.setRGB(lerp(.12, .62, t) + n * .05, lerp(.32, .48, t) + n * .05, lerp(.34, .26, t) + n * .04);
+    const dp = Math.hypot(x - POCO.x, z - POCO.z); if (dp < POCO.r) c.lerp(new T3.Color(.35, .25, .5), clamp(1 - dp / POCO.r, 0, .8));
+    cor[i * 3] = c.r; cor[i * 3 + 1] = c.g; cor[i * 3 + 2] = c.b; }
+  geo.setAttribute('color', new T3.BufferAttribute(cor, 3)); geo.computeVertexNormals();
+  const chao = new T3.Mesh(geo, new T3.MeshStandardMaterial({ vertexColors: true, roughness: .9 })); chao.receiveShadow = true; scene.add(chao);
+  // céu: duas galáxias e uma frota distante
+  [[-300, 220, -420, 90, 0xd9a0ff], [280, 160, -460, 60, 0x9fd4ff]].forEach(([x, y, z, r, k]) => { const gx = new T3.Mesh(new T3.CircleGeometry(r, 40), new T3.MeshBasicMaterial({ map: canv(256, 256, (g, w, h) => { const gr = g.createRadialGradient(128, 128, 4, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.25, 'rgba(255,220,255,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), color: k, transparent: true, fog: false, depthWrite: false, blending: T3.AdditiveBlending })); gx.position.set(x, y, z); gx.lookAt(0, 0, 0); gx.rotation.z = .5; scene.add(gx); });
+  for (let i = 0; i < 9; i++) { const n2 = naveMalha(); Object.values(n2.userData.p).forEach(p => p.visible = true); n2.scale.setScalar(1.6); n2.position.set(-120 + i * 30, 70 + (i % 3) * 12, -220 - (i % 2) * 40); n2.rotation.y = Math.PI / 2; scene.add(n2); }
+  // vegetação: leste dourado (pedras e arbustos secos), oeste azul (árvores bioluminescentes)
+  R = 88; const pts = []; for (let i = 0; i < 2500 && pts.length < 260; i++) { const x = (rnd() - .5) * 300, z = (rnd() - .5) * 300; if ([PA, CAMPA, FORTE, BOSQUE].some(p => Math.hypot(x - p.x, z - p.z) < 18) || Math.hypot(x - POCO.x, z - POCO.z) < POCO.r + 8 || pts.some(p => Math.hypot(p.x - x, p.z - z) < 4.5)) continue; pts.push({ x, z, s: .7 + rnd() * .8 }); }
+  const oeste = pts.filter(p => p.x < 0), leste = pts.filter(p => p.x >= 0);
+  const tg = new T3.CylinderGeometry(.18, .32, 4, 7); tg.translate(0, 2, 0); const copaG = new T3.IcosahedronGeometry(1.8, 1);
+  const tr = new T3.InstancedMesh(tg, mat(0x2a3a4a), oeste.length), cp = new T3.InstancedMesh(copaG, mat(0x2f9fb0, { emissive: 0x0f5060, emissiveIntensity: .5, flatShading: true }), oeste.length);
+  const rk = new T3.InstancedMesh(new T3.DodecahedronGeometry(1.2, 0), mat(0xb08a5a, { flatShading: true }), leste.length);
+  const m4 = new T3.Matrix4(), q = new T3.Quaternion(), v = new T3.Vector3(), e = new T3.Euler(), sc = new T3.Vector3();
+  oeste.forEach((p, i) => { const y = hAurelia(p.x, p.z) - .1; m4.compose(v.set(p.x, y, p.z), q.identity(), sc.setScalar(p.s)); tr.setMatrixAt(i, m4); m4.compose(v.set(p.x, y + 4.6 * p.s, p.z), q.identity(), sc.set(p.s, p.s * 1.25, p.s)); cp.setMatrixAt(i, m4); colisores.push({ x: p.x, z: p.z, r: .4 * p.s }); });
+  leste.forEach((p, i) => { e.set(rnd(), rnd() * 6, rnd()); q.setFromEuler(e); m4.compose(v.set(p.x, hAurelia(p.x, p.z) + .5 * p.s, p.z), q, sc.set(p.s * 1.4, p.s, p.s * 1.2)); rk.setMatrixAt(i, m4); colisores.push({ x: p.x, z: p.z, r: 1.2 * p.s }); });
+  [tr, cp, rk].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+  // Forte Solariano (muralha dourada, torres e estandartes)
+  const ouro = mat(0xd9b04a, { metalness: .6, roughness: .3 }), pedraC = mat(0xcbb48a, { roughness: .8 });
+  for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - Math.PI * 1.5), Math.cos(a - Math.PI * 1.5))) < .2) continue; const x = FORTE.x + Math.sin(a) * 18, z = FORTE.z + Math.cos(a) * 18, y = hAurelia(x, z); const w = malha(new T3.BoxGeometry(4, 5, 1.4), pedraC, x, y + 2.5, z); w.rotation.y = a + Math.PI / 2; scene.add(w); colisores.push({ x, z, r: 2.1 }); }
+  [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2 + .4, x = FORTE.x + Math.sin(a) * 18, z = FORTE.z + Math.cos(a) * 18, y = hAurelia(x, z); scene.add(malha(new T3.CylinderGeometry(2, 2.3, 10, 12), pedraC, x, y + 5, z)); scene.add(malha(new T3.ConeGeometry(2.6, 3, 12), ouro, x, y + 11.5, z)); const b = malha(new T3.PlaneGeometry(1.4, 2.4), new T3.MeshStandardMaterial({ color: 0xd94a2a, side: T3.DoubleSide }), x, y + 8, z + 2.1); scene.add(b); });
+  scene.add(malha(new T3.CylinderGeometry(3, 3.2, 14, 16), ouro, FORTE.x, hAurelia(FORTE.x, FORTE.z) + 7, FORTE.z)); colisores.push({ x: FORTE.x, z: FORTE.z, r: 3.4 });
+  // Bosque Verdan (árvore-mãe gigante e casulos de luz)
+  const by = hAurelia(BOSQUE.x, BOSQUE.z); scene.add(malha(new T3.CylinderGeometry(1.6, 3, 16, 12), mat(0x2a3a4a), BOSQUE.x, by + 8, BOSQUE.z)); scene.add(malha(new T3.IcosahedronGeometry(8, 1), mat(0x3fb8c8, { emissive: 0x1a6070, emissiveIntensity: .7, flatShading: true }), BOSQUE.x, by + 18, BOSQUE.z)); colisores.push({ x: BOSQUE.x, z: BOSQUE.z, r: 3.2 });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, x = BOSQUE.x + Math.cos(a) * 11, z = BOSQUE.z + Math.sin(a) * 11; scene.add(malha(new T3.SphereGeometry(.5, 12, 8), brilho(0x9cff6a, 1.6), x, hAurelia(x, z) + 1.2 + (i % 3) * .5, z)); }
+  // Poço de Eternum (cratera com coluna de energia)
+  const py = hAurelia(POCO.x, POCO.z); const col = new T3.Mesh(new T3.CylinderGeometry(2.2, 3, 60, 24, 1, true), new T3.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: .35, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide })); col.position.set(POCO.x, py + 28, POCO.z); scene.add(col); objs.colunaA = col;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, x = POCO.x + Math.cos(a) * (POCO.r + 2), z = POCO.z + Math.sin(a) * (POCO.r + 2); const m = malha(new T3.OctahedronGeometry(.9, 0), mat(0xb48cff, { emissive: 0x5a2aa0, emissiveIntensity: .9, roughness: .15 }), x, hAurelia(x, z) + 1.5, z); m.scale.y = 2.2; scene.add(m); colisores.push({ x, z, r: .9 }); }
+  // acampamento da trégua: tendas dos dois povos
+  [[-1, 0xd94a2a], [1, 0x2f9fb0]].forEach(([s, k]) => { const x = CAMPA.x + s * 5, z = CAMPA.z - 2, y = hAurelia(x, z); scene.add(malha(new T3.ConeGeometry(2.4, 3, 6), mat(k, { roughness: .8 }), x, y + 1.5, z)); colisores.push({ x, z, r: 2.2 }); });
+  scene.add(malha(new T3.CylinderGeometry(.06, .06, 4, 6), mat(0xffffff), CAMPA.x, hAurelia(CAMPA.x, CAMPA.z) + 2, CAMPA.z - 4)); scene.add(malha(new T3.PlaneGeometry(1.2, .8), new T3.MeshBasicMaterial({ color: 0xffffff, side: T3.DoubleSide }), CAMPA.x + .6, hAurelia(CAMPA.x, CAMPA.z) + 3.6, CAMPA.z - 4));
+  // personagens
+  npcsA = [];
+  const np = (g, x, z, face) => { g.position.set(x, hAurelia(x, z) + .1, z); g.rotation.y = face; scene.add(g); colisores.push({ x, z, r: .6 }); npcsA.push({ g, x, z, f: rnd() * 6 }); return g; };
+  objs.aureon = np(vectri(0xffc83c, 1.3, true), AUREON.x, AUREON.z, -Math.PI / 2); objs.lyra = np(tholi(0x7fd4a0, 0x2f7f5f, 1.05, true), LYRA.x, LYRA.z, Math.PI / 2);
+  np(vectri(0xffc83c, 1), CAMPA.x - 3, CAMPA.z + 1, Math.PI); np(tholi(0x7fd4a0, 0x2f7f5f, .95), CAMPA.x + 3, CAMPA.z + 1, Math.PI);
+  [[-6, 6], [6, 6], [0, -8]].forEach(([dx, dz]) => np(vectri(0xffc83c, 1), FORTE.x + dx, FORTE.z + dz, rnd() * 6)); [[6, -6], [-5, 7], [4, 8]].forEach(([dx, dz]) => np(tholi(0x7fd4a0, 0x3f8f6f, .95), BOSQUE.x + dx, BOSQUE.z + dz, rnd() * 6));
+  // nave
+  const pad = new T3.Group(); pad.position.set(PA.x, hAurelia(PA.x, PA.z), PA.z); scene.add(pad); malha(new T3.CylinderGeometry(5.2, 5.4, .2, 40), mat(0x4a4f57, { metalness: .3 }), 0, -.06, 0, pad); malha(new T3.TorusGeometry(4.6, .05, 6, 48), brilho(0x62d8ff, .9), 0, .05, 0, pad).rotation.x = Math.PI / 2;
+  const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.position.set(PA.x, hAurelia(PA.x, PA.z), PA.z); nv.rotation.y = -.6; scene.add(nv); naveO = { g: nv, base: nv.position.y }; colisores.push({ x: PA.x, z: PA.z, r: 2.2 });
+  montarComuns();
+  extras = [{ nomeScan: 'Painel de navegação', semScan: true, pos: () => [PA.x + 3.2, PA.z - 1], raio: 2, cond: () => !pousoCena, feito: () => false, rotulo: () => 'Painel de navegação (viajar)', acao: painelNav }];
+};
+// ----- inimigos do capítulo 8 -----
+const criaTarefa = () => { const c8 = C8(), al = c8.alianca;
+  const nD = al === 'sol' ? 4 : al === 'tregua' ? 2 : 0, nC = al === 'verdan' ? 4 : al === 'tregua' ? 2 : 0;
+  for (let i = 0; i < nD; i++) { if (c8.tarefa.includes('d' + i)) continue; const g = droneMalha(.95, 0x3a1f24); g.position.set(FORTE.x - 20, hAurelia(FORTE.x - 20, FORTE.z) + 5, FORTE.z); scene.add(g); linearizar(g); inimU.push({ g, tipoIni: 'dronT', id: 'd' + i, caindo: false, hp: 1, fase: i * 1.57, tiroT: 2 + i, hy: 0, hr: 1.3, cd: 0 }); }
+  for (let i = 0; i < nC; i++) { if (c8.tarefa.includes('c' + i)) continue; const a = i / 4 * Math.PI * 2 + .3, x = BOSQUE.x + Math.cos(a) * 8, z = BOSQUE.z + Math.sin(a) * 8; const g = new T3.Group(); const m = malha(new T3.SphereGeometry(.9, 14, 10), mat(0x3a1040, { emissive: 0x8a1aa0, emissiveIntensity: .9, roughness: .4 }), 0, 1, 0, g); m.scale.y = 1.3;
+    for (let k = 0; k < 5; k++) { const sp = malha(new T3.ConeGeometry(.12, .8, 5), mat(0x2a0a30), Math.cos(k * 1.26) * .8, .5, Math.sin(k * 1.26) * .8, g); sp.rotation.z = Math.cos(k * 1.26) * .8; sp.rotation.x = -Math.sin(k * 1.26) * .8; }
+    g.position.set(x, hAurelia(x, z), z); scene.add(g); linearizar(g); colisores.push({ x, z, r: 1 }); inimU.push({ g, m, tipoIni: 'casulo', id: 'c' + i, caindo: false, hp: 1, hy: 1, hr: 1.4, cd: 0 }); } };
+const criaTitan = () => { const g = titanMalha(), y = hAurelia(POCO.x, POCO.z); g.position.set(POCO.x, y, POCO.z); scene.add(g); linearizar(g); titan = { g, tipoIni: 'titan', caindo: false, hp: 5, estado: 'anda', t: 0, pisadas: 0, hy: 3.3, hr: 2.2, cd: 0 }; inimU.push(titan); };
+const textoTarefa = () => { const al = C8().alianca; return al === 'sol' ? 'Defenda o <b>Forte Solariano</b> dos drones de saque do Titan' : al === 'verdan' ? 'Destrua os <b>casulos corrompidos</b> que envenenam o Bosque Verdan' : 'Pela trégua: derrube <b>2 drones</b> no forte e destrua <b>2 casulos</b> no bosque'; };
+const totalTarefa = () => { const al = C8().alianca; return al === 'tregua' ? 4 : 4; };
+const golpe8 = c => {
+  if (c.tipoIni === 'titan') { C8().titan = true; ondasT.forEach(o => scene.remove(o.m)); ondasT = []; dialogo([
+    ['Titan', '…Força… inesperada. O Overlord… vai saber… disso.'], ['JohnJohn', 'Quem é o Overlord? Por que vocês querem o Poço?'],
+    ['Titan', 'O Poço… é uma das veias do tempo. Quem tiver todas… escreve o futuro das galáxias.'], ['Titan', '(o Titan se desfaz em areia e lava, e a coluna do Poço volta a ficar azul e calma)']], () => { scene.remove(c.g); concluiCap8(); }); return; }
+  scene.remove(c.g); explosao(c.g.position.clone().setY(c.g.position.y + (c.hy || 1)), c.tipoIni === 'casulo' ? 0x9cff6a : 0xff7a3c, 30); C8().tarefa.push(c.id); salvar(true);
+  const feitos = C8().tarefa.length; aviso(`${c.tipoIni === 'casulo' ? 'Casulo destruído' : 'Drone de saque derrubado'}! (${feitos}/${totalTarefa()})`, 1.8); atualizaObjetivo();
+  if (feitos >= totalTarefa()) setTimeout(() => dialogo(fimTarefa(), avanca), 700);
+};
+const fimTarefa = () => { const al = C8().alianca;
+  if (al === 'sol') return [['Aureon', 'O forte está salvo! O Império honra quem luta ao seu lado. A partir de hoje, vocês são Cavaleiros de Sol.'], ['Aureon', 'Mas o saque veio do Poço. O Titan, o executor do Overlord, ocupou o centro do vale.']];
+  if (al === 'verdan') return [['Lyra', 'O bosque respira de novo. A Confederação não esquece quem cura a terra.'], ['Lyra', 'A corrupção veio do Poço. O Titan, o executor do Overlord, está lá agora.']];
+  return [['Aureon', 'Os Verdan… lutaram pelo meu forte.'], ['Lyra', 'E os Solarianos protegeram o nosso bosque. Talvez a trégua seja possível, afinal.'], ['JohnJohn', 'O inimigo de vocês não é um ao outro. É quem está no Poço: o Titan.']]; };
+const usarPasso8 = M => { const c8 = C8();
+  if (M.id === 'tregua') { c8.campo = true; return dialogo([
+    ['Emissário Solariano', 'Forasteiros! Esta é uma zona de trégua. Nada de armas apontadas.'], ['Emissária Verdan', 'Há gerações o Império Solariano e a Confederação Verdan brigam pelo Poço de Eternum, no centro do vale.'],
+    ['Emissário Solariano', 'O Império é governado pela Rainha-Sol e defendido por legiões. Ordem, disciplina, escudos dourados.'], ['Emissária Verdan', 'A Confederação não tem reis: cada bosque decide em conselho. Nossa tecnologia cresce, não é fabricada.'],
+    ['JohnJohn', 'E a gente veio atrás das peças da Ampulheta… que parecem estar justamente nesse Poço.'], ['Emissário Solariano', 'Então falem com o Comandante Aureon, no forte a leste. E com a Anciã Lyra, no bosque a oeste. Depois decidam de que lado estão.']], avanca); }
+  if (M.id === 'emissarios' && S.passo === 0) { c8.aureon = true; return dialogo([['Aureon', 'Humanos da Terra! A Rainha-Sol ouviu falar de vocês e do “Sem-Rosto” que vocês enfrentaram.'], ['Aureon', 'O Poço gera energia para todo o Império. Sem ele, nossas cidades apagam. Os Verdan querem fechá-lo.'], ['Aureon', 'Ajudem o Império e eu dou a vocês a tecnologia do <b>Pulso Solar</b>.']], avanca); }
+  if (M.id === 'emissarios' && S.passo === 1) { c8.lyra = true; return dialogo([['Lyra', 'Pequeno guerreiro… e um macaco com as luvas dos Construtores. As árvores me contaram que vocês viriam.'], ['Lyra', 'O Império tira energia demais do Poço. O vale está secando, e a corrupção se espalha pelo bosque.'], ['Lyra', 'Ajudem a Confederação e eu ensino a vocês a <b>Cura Verde</b>.']], avanca); }
+  if (M.id === 'escolha') { cartao(`<div class="cap">ESCOLHA · ISSO MUDA O FUTURO</div><h2>De que lado vocês estão?</h2><p style="color:#bbb">Cada escolha muda a missão, a recompensa e como os povos vão tratar vocês nos próximos capítulos.</p>
+      <button class="t-btn g" data-al="sol" style="text-align:left">⚔️ <b>Aliar-se ao Império Solariano</b><br><small>Defender o forte. Recompensa: Pulso Solar (tiro mais forte). Os Verdan ficam desconfiados.</small></button>
+      <button class="t-btn g" data-al="verdan" style="text-align:left">🌿 <b>Aliar-se à Confederação Verdan</b><br><small>Curar o bosque. Recompensa: Cura Verde (recupera energia). O Império fica desconfiado.</small></button>
+      <button class="t-btn g" data-al="tregua" style="text-align:left">🤝 <b>Propor uma trégua e ajudar os dois</b><br><small>Mais difícil: tarefas nos dois lados. Recompensa: os dois povos viram aliados, mas sem poder novo agora.</small></button>`);
+    ui.tCardC.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { c8.alianca = b.dataset.al; fechaCartao(); salvar(true); som('ok');
+      dialogo(c8.alianca === 'sol' ? [['Aureon', 'Sabia que vocês eram gente de honra! Os drones do Titan estão saqueando o forte. Derrubem-nos!']] : c8.alianca === 'verdan' ? [['Lyra', 'Obrigada. Casulos corrompidos estão envenenando o bosque. Destruam-nos, mas não as árvores.']] : [['JohnJohn', 'Nenhum lado. Os dois. Se a gente ajudar cada povo, talvez eles parem de brigar.'], ['Aureon', '…Uma criança propondo paz. Vamos ver se cumpre.'], ['Lyra', 'Que assim seja.']], () => { avanca(); }); }); return; }
+};
+const concluiCap8 = () => { const c8 = C8(); c8.feito = true; const al = c8.alianca;
+  if (al === 'sol' && !S.poderes.includes('pulsoSolar')) S.poderes.push('pulsoSolar'); if (al === 'verdan' && !S.poderes.includes('cura')) S.poderes.push('cura'); salvar(true); som('ok');
+  const txt = al === 'sol' ? 'Aliados do <b>Império Solariano</b>. Ganhou o <b>Pulso Solar</b> (Pulso mais forte). A Confederação Verdan está desconfiada.' : al === 'verdan' ? 'Aliados da <b>Confederação Verdan</b>. Ganhou a <b>Cura Verde</b> (tecla V recupera energia). O Império está desconfiado.' : 'A <b>trégua</b> funcionou: Solarianos e Verdan agora são aliados de vocês e um do outro.';
+  cartao(`<div class="cap">CAPÍTULO 8 CONCLUÍDO · CHECKPOINT SALVO</div><h2>A Guerra das Galáxias</h2><ul>
+    <li><i>🌌</i><b>Descoberto:</b> o Poço de Eternum é uma das “veias do tempo”. Quem controla todas escreve o futuro.</li>
+    <li><i>🤝</i><b>Sua escolha:</b> ${txt}</li>
+    <li><i>🪨</i><b>Titan:</b> o executor do Overlord foi derrotado… por enquanto.</li>
+    <li><i>➡</i><b>Próximo:</b> Capítulo 9 — A Origem da Energia Eternum (em produção).</li></ul>
+    <button class="t-btn" id="tcC">Continuar explorando</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
+  $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); }; $('tcM').onclick = () => sair(); };
+const iniciaCap8 = () => { fechaCartao(); partir('aurelia'); };
+let curaCd = 0;
+const curaVerde = () => { if (!S.poderes.includes('cura')) return; if (curaCd > 0) { aviso(`Cura Verde recarregando… ${Math.ceil(curaCd)}s`, 1.2); return; } curaCd = 30; J.energia = 100; K.vida = 100; explosao(new T3.Vector3(J.x, J.y + 1, J.z), 0x9cff6a, 30); som('ok'); aviso('🌿 Cura Verde: energia e vida recuperadas!', 2); };
+// ----- atualização -----
+const atualizaAurelia = dt => {
+  if (curaCd > 0) curaCd -= dt;
+  if (MUNDO !== 'aurelia') return; const E = ctrlEnt(), dE = dtE; passoPouso(dt);
+  if (objs.colunaA) { objs.colunaA.rotation.y += dt * .3; objs.colunaA.material.opacity = (C8().titan ? .25 : .35 + Math.sin(tempo * 3) * .1); objs.colunaA.material.color.set(C8().titan ? 0x7ff0ff : 0xb48cff); }
+  npcsA.forEach(n => { n.f += dt; if (Math.hypot(J.x - n.x, J.z - n.z) < 8) n.g.rotation.y = lerp(n.g.rotation.y, Math.atan2(J.x - n.x, J.z - n.z), dt * 3); });
+  const dano = (a, q, msg) => { if (a === J && escudoT > 0) { aviso('🛡️ O escudo bloqueou!', 1); return; } if (a === J) J.energia = Math.max(0, J.energia - q); else K.vida = Math.max(1, K.vida - q); aviso(msg, 1.3); som('bum'); };
+  inimU.forEach(c => { c.cd = Math.max(0, (c.cd || 0) - dt);
+    if (c.tipoIni === 'dronT' && !c.caindo) { c.fase += dE * .55; c.g.position.set(FORTE.x - 24 + Math.cos(c.fase) * 7, hAurelia(FORTE.x - 24, FORTE.z) + 5 + Math.sin(c.fase * 3) * .4, FORTE.z + Math.sin(c.fase) * 7); c.g.userData.rot.forEach(r => r.rotation.y += dE * 30);
+      if (Math.hypot(E.x - c.g.position.x, E.z - c.g.position.z) < 24 && !J.bloq) { c.tiroT -= dE; if (c.tiroT < 0) { c.tiroT = 3.2; const o = new T3.Mesh(new T3.SphereGeometry(.2, 10, 8), new T3.MeshBasicMaterial({ color: 0xff7a3c })); o.position.copy(c.g.position); scene.add(o); orbes.push({ m: o, v: new T3.Vector3(E.x, E.y + 1, E.z).sub(o.position).normalize().multiplyScalar(8), vida: 4 }); } } }
+    if (c.tipoIni === 'casulo' && !c.caindo) { c.m.scale.set(1 + Math.sin(tempo * 3) * .06, 1.3 + Math.sin(tempo * 3) * .08, 1 + Math.sin(tempo * 3) * .06); } });
+  // Titan: anda, pisa (onda de choque) e ajoelha cansado
+  if (titan && !titan.caindo) { const g = titan.g, u = g.userData, y0 = hAurelia(g.position.x, g.position.z); titan.t += dE; g.rotation.y = lerp(g.rotation.y, Math.atan2(E.x - g.position.x, E.z - g.position.z), dE * 2);
+    if (!titan.anunciou && Math.hypot(E.x - g.position.x, E.z - g.position.z) < 28) { titan.anunciou = true; titulo('TITAN', 'Executor do Overlord', 2.6); dialogo([['Titan', 'PEQUENOS… O Poço… é do Overlord.'], ['JohnJohn', 'Ele é gigante! K7, quando ele bater o pé no chão… PULA!']]); }
+    if (titan.estado === 'anda') { const dx = E.x - g.position.x, dz = E.z - g.position.z, d = Math.hypot(dx, dz) || 1; if (d > 5) { g.position.x += dx / d * 2.2 * dE; g.position.z += dz / d * 2.2 * dE; } u.pernas.forEach((p, i) => p.rotation.x = Math.sin(tempo * 4 + i * Math.PI) * .35); if (titan.t > 2.6) { titan.estado = 'pisa'; titan.t = 0; } }
+    else if (titan.estado === 'pisa') { const k = titan.t / .9; u.pernas[0].rotation.x = -Math.min(1, k) * .9; u.bracos.forEach(b => b.rotation.x = -Math.min(1, k) * 1.2);
+      if (titan.t > .9) { u.pernas[0].rotation.x = 0; u.bracos.forEach(b => b.rotation.x = 0); som('bum'); explosao(new T3.Vector3(g.position.x, y0 + .3, g.position.z), 0xff6a1a, 30); const m = new T3.Mesh(new T3.RingGeometry(.9, 1.6, 48), new T3.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: .85, side: T3.DoubleSide, depthWrite: false, blending: T3.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(g.position.x, y0 + .12, g.position.z); scene.add(m); ondasT.push({ m, r: 1.2, x: g.position.x, z: g.position.z, atingiu: new Set() });
+        titan.pisadas++; titan.t = 0; titan.estado = titan.pisadas % 3 === 0 ? 'cansado' : 'anda'; if (titan.estado === 'cansado') aviso('O Titan ajoelhou, cansado! <b>Ataque o núcleo</b>!', 2.5); } }
+    else if (titan.estado === 'cansado') { g.position.y = y0 - .6; u.nuc.emissiveIntensity = 4 + Math.sin(tempo * 10) * 1.5; if (titan.t > 3.8) { titan.estado = 'anda'; titan.t = 0; g.position.y = y0; u.nuc.emissiveIntensity = 2.2; } }
+    if (titan.estado !== 'cansado') g.position.y = y0; }
+  ondasT = ondasT.filter(o => { o.r += 9 * dE; o.m.scale.setScalar(o.r / 1.2); o.m.material.opacity = Math.max(0, .85 - o.r / 24);
+    [J, K].forEach(a => { if ((a === J || k7Mundo.g.visible) && !o.atingiu.has(a)) { const d = Math.hypot(a.x - o.x, a.z - o.z); if (Math.abs(d - o.r) < .9 && a.y - hgt(a.x, a.z) < .45) { o.atingiu.add(a); dano(a, 20, 'A onda de choque derrubou vocês! Pule na hora certa.'); } } });
+    if (o.r > 22) { scene.remove(o.m); return false; } return true; });
+};
+
 // ================= CONTROLES =================
 const toque = { x: 0, z: 0, ativo: false, id: null, corre: false };
 let arrasta = null;
@@ -2579,6 +2746,7 @@ const tecla = (e, down) => {
   if (k === 'q') usaFerramenta();
   if (k === 't') pausaTempo();
   if (k === 'g') usaEscudo();
+  if (k === 'v') curaVerde();
   if (k === '1' && S.poderes.includes('pulso')) { INV().arma = 'pulso'; aviso('Arma: ⚡ Pulso de Energia', 1.4); }
   if (k === '2' && INV().armas.includes('onda')) { INV().arma = 'onda'; aviso('Arma: 💥 Onda de Choque', 1.4); }
 };
@@ -2611,7 +2779,7 @@ const montarToque = () => {
   renderer.domElement.addEventListener('touchend', () => { olhar = null; });
   const bt = (id, f) => $(id).addEventListener('touchstart', e => { e.preventDefault(); f(); }, { passive: false });
   bt('tbPulo', pula); bt('tbTroca', trocar); bt('tbCereal', comeCereal);
-  bt('tbE', usarInteracao); bt('tbMais', () => { $('tMais').classList.toggle('aberto'); $('tbMais').textContent = $('tMais').classList.contains('aberto') ? '－' : '＋'; }); bt('tbFerr', usaFerramenta); bt('tbTempo', pausaTempo); bt('tbEscudo', usaEscudo);
+  bt('tbE', usarInteracao); bt('tbMais', () => { $('tMais').classList.toggle('aberto'); $('tbMais').textContent = $('tMais').classList.contains('aberto') ? '－' : '＋'; }); bt('tbFerr', usaFerramenta); bt('tbTempo', pausaTempo); bt('tbEscudo', usaEscudo); bt('tbCura', curaVerde);
   bt('tbCorre', () => { toque.corre = !toque.corre; $('tbCorre').style.background = toque.corre ? 'rgba(98,216,255,.5)' : ''; });
   bt('tbPoder', () => { if (ctrlEnt() === K) lancaBanana(); else pulso(); }); bt('tbTrans', alternaOculos);
 };
@@ -2622,13 +2790,13 @@ const abreMenu = () => {
     <p style="color:#bbb">O jogo salva sozinho em cada missão. Você também pode salvar agora.</p>
     <button class="t-btn" id="tmC">Continuar</button>
     <button class="t-btn g" id="tmS">Salvar checkpoint</button>
-    ${S.feito && S.cap === 1 ? '<button class="t-btn" id="tm2">Começar o Capítulo 2</button>' : ''}${S.cap === 2 && C2().feito ? '<button class="t-btn" id="tm3">Começar o Capítulo 3</button>' : ''}${S.cap === 3 && C3().feito ? '<button class="t-btn" id="tm4">Começar o Capítulo 4</button>' : ''}${S.cap === 4 && C4().feito ? '<button class="t-btn" id="tm5">Começar o Capítulo 5</button>' : ''}${S.cap === 5 && C5().feito ? '<button class="t-btn" id="tm6">Começar o Capítulo 6</button>' : ''}${S.cap === 6 && C6().feito ? '<button class="t-btn" id="tm7">Começar o Capítulo 7</button>' : ''}
+    ${S.feito && S.cap === 1 ? '<button class="t-btn" id="tm2">Começar o Capítulo 2</button>' : ''}${S.cap === 2 && C2().feito ? '<button class="t-btn" id="tm3">Começar o Capítulo 3</button>' : ''}${S.cap === 3 && C3().feito ? '<button class="t-btn" id="tm4">Começar o Capítulo 4</button>' : ''}${S.cap === 4 && C4().feito ? '<button class="t-btn" id="tm5">Começar o Capítulo 5</button>' : ''}${S.cap === 5 && C5().feito ? '<button class="t-btn" id="tm6">Começar o Capítulo 6</button>' : ''}${S.cap === 6 && C6().feito ? '<button class="t-btn" id="tm7">Começar o Capítulo 7</button>' : ''}${S.cap === 7 && C7().feito ? '<button class="t-btn" id="tm8">Começar o Capítulo 8</button>' : ''}
     <button class="t-btn g" id="tmR">Recomeçar o capítulo</button>
     <button class="t-btn g" id="tmM">Voltar ao menu principal</button>
     <p style="color:#9d97c7;font-size:13px;margin-top:12px">W A S D andar · Shift correr · Espaço pular · E usar · arrastar o mouse gira a câmera · roda do mouse aproxima${S.poderes.includes('pulso') ? ' · clique ou F: Pulso de Energia' : ''}${S.feito ? ' · X óculos' : ''}${S.cap >= 2 ? ' · C troca JohnJohn/K7 · R Flocos Estelares (K7)' : ''}${S.cap === 3 ? ' · K7 escala andando contra parede de cipós' : ''} · H tela limpa</p>`);
-  $('tmC').onclick = fechaCartao; if ($('tm2')) $('tm2').onclick = iniciaCap2; if ($('tm3')) $('tm3').onclick = iniciaCap3; if ($('tm4')) $('tm4').onclick = iniciaCap4; if ($('tm5')) $('tm5').onclick = iniciaCap5; if ($('tm6')) $('tm6').onclick = iniciaCap6; if ($('tm7')) $('tm7').onclick = iniciaCap7;
+  $('tmC').onclick = fechaCartao; if ($('tm2')) $('tm2').onclick = iniciaCap2; if ($('tm3')) $('tm3').onclick = iniciaCap3; if ($('tm4')) $('tm4').onclick = iniciaCap4; if ($('tm5')) $('tm5').onclick = iniciaCap5; if ($('tm6')) $('tm6').onclick = iniciaCap6; if ($('tm7')) $('tm7').onclick = iniciaCap7; if ($('tm8')) $('tm8').onclick = iniciaCap8;
   $('tmS').onclick = () => { salvar(false); fechaCartao(); };
-  let arm = false; $('tmR').onclick = () => { if (!arm) { arm = true; $('tmR').textContent = 'Tem certeza? Clique de novo'; return; } if (S.cap === 7) { S.c7 = novoC7(); S.m = 0; S.passo = 0; S.local = 'umbra'; S.posU = { x: PU.x + 4.5, z: PU.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 6) { S.c6 = novoC6(); S.m = 0; S.passo = 0; S.local = 'vectra'; S.posV = { x: PV.x + 4.5, z: PV.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 5) { S.c5 = novoC5(); S.m = 0; S.passo = 0; S.local = 'oryn'; S.posO = { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 4) { S.c4 = novoC4(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 3) { S.c3 = novoC3(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 2) { S.c2 = novoC2(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } localStorage.removeItem(SAVE); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); };
+  let arm = false; $('tmR').onclick = () => { if (!arm) { arm = true; $('tmR').textContent = 'Tem certeza? Clique de novo'; return; } if (S.cap === 8) { S.c8 = novoC8(); S.m = 0; S.passo = 0; S.local = 'aurelia'; S.posA = { x: PA.x + 4.5, z: PA.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 7) { S.c7 = novoC7(); S.m = 0; S.passo = 0; S.local = 'umbra'; S.posU = { x: PU.x + 4.5, z: PU.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 6) { S.c6 = novoC6(); S.m = 0; S.passo = 0; S.local = 'vectra'; S.posV = { x: PV.x + 4.5, z: PV.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 5) { S.c5 = novoC5(); S.m = 0; S.passo = 0; S.local = 'oryn'; S.posO = { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 4) { S.c4 = novoC4(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 3) { S.c3 = novoC3(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } if (S.cap === 2) { S.c2 = novoC2(); S.m = 0; S.passo = 0; salvar(true); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); return; } localStorage.removeItem(SAVE); sair(); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); };
   $('tmM').onclick = () => { salvar(true); sair(); };
 };
 
@@ -2738,12 +2906,12 @@ const atualiza = dt => {
   if (objs.farol.visible) { objs.farol.userData.anel.scale.setScalar(1 + Math.sin(tempo * 3) * .12); objs.farol.userData.f.material.opacity = .14 + Math.sin(tempo * 2) * .06; }
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap >= 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
-  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaViagem(dt);
-  const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra') || (S.cap === 5 && C5().feito && MUNDO === 'oryn') || (S.cap === 6 && C6().feito && MUNDO === 'vectra')) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
+  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaViagem(dt);
+  const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra') || (S.cap === 5 && C5().feito && MUNDO === 'oryn') || (S.cap === 6 && C6().feito && MUNDO === 'vectra') || (S.cap === 7 && C7().feito && MUNDO === 'umbra')) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
   if (proxCap) { const tx = '▶ Começar o Capítulo ' + (S.cap + 1); if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
   atualizaExtras(dt);
-  $('tbFerr').hidden = INV().ferrAtiva !== 'scanner'; $('tbTempo').hidden = !S.poderes.includes('pausa'); $('tbEscudo').hidden = !S.poderes.includes('escudo');
-  $('tbMais').hidden = ['tbTrans', 'tbFerr', 'tbTempo', 'tbEscudo', 'tbCereal'].every(k => $(k).hidden);
+  $('tbFerr').hidden = INV().ferrAtiva !== 'scanner'; $('tbTempo').hidden = !S.poderes.includes('pausa'); $('tbEscudo').hidden = !S.poderes.includes('escudo'); $('tbCura').hidden = !S.poderes.includes('cura');
+  $('tbMais').hidden = ['tbTrans', 'tbFerr', 'tbTempo', 'tbEscudo', 'tbCereal', 'tbCura'].every(k => $(k).hidden);
   anim.forEach(f => f(tempo));
   procuraInteracao();
 };
@@ -2814,11 +2982,11 @@ const iniciar = () => {
   window.ETERNUM_PAUSA = true; ativo = true;
   colisores = []; caixas = []; cabinas = []; tiros = []; faiscas = []; particulas = []; anim.length = 0; keys = {};
   const sv = lerSave();
-  S = sv || novoS(); MUNDO = S.local === 'oryn' && S.cap >= 5 ? 'oryn' : S.local === 'vectra' && S.cap >= 6 ? 'vectra' : S.local === 'umbra' && S.cap >= 7 ? 'umbra' : 'terra';
-  for (const k in objs) delete objs[k]; extras = []; porta3 = null; craxos = []; viagem = null; pousoCena = null; escudoM = null; escudoT = 0; escudoCd = 0; impulso.clear(); naveO = null; dronesO = []; zip = null; corda = null; portaoV = null; inimU = []; raiosU = []; phan = null; vort = null; dark = null; lanterna = null;
+  S = sv || novoS(); MUNDO = S.local === 'oryn' && S.cap >= 5 ? 'oryn' : S.local === 'vectra' && S.cap >= 6 ? 'vectra' : S.local === 'umbra' && S.cap >= 7 ? 'umbra' : S.local === 'aurelia' && S.cap >= 8 ? 'aurelia' : 'terra';
+  for (const k in objs) delete objs[k]; extras = []; porta3 = null; craxos = []; viagem = null; pousoCena = null; escudoM = null; escudoT = 0; escudoCd = 0; impulso.clear(); naveO = null; dronesO = []; zip = null; corda = null; portaoV = null; inimU = []; raiosU = []; phan = null; vort = null; dark = null; lanterna = null; titan = null; ondasT = [];
   montarUI(); montarCena();
   jj = construirJohnJohn(); scene.add(jj); montarK7Mundo(); linearizar(scene);
-  const P0 = MUNDO === 'oryn' ? (S.posO || { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }) : MUNDO === 'vectra' ? (S.posV || { x: PV.x + 4.5, z: PV.z + 4.5, face: Math.PI * .75 }) : MUNDO === 'umbra' ? (S.posU || { x: PU.x + 4.5, z: PU.z + 4.5, face: Math.PI * .75 }) : S.pos;
+  const P0 = MUNDO === 'oryn' ? (S.posO || { x: POUSO.x + 4.5, z: POUSO.z + 4.5, face: Math.PI * .75 }) : MUNDO === 'vectra' ? (S.posV || { x: PV.x + 4.5, z: PV.z + 4.5, face: Math.PI * .75 }) : MUNDO === 'umbra' ? (S.posU || { x: PU.x + 4.5, z: PU.z + 4.5, face: Math.PI * .75 }) : MUNDO === 'aurelia' ? (S.posA || { x: PA.x + 4.5, z: PA.z + 4.5, face: Math.PI * .75 }) : S.pos;
   J.x = P0.x; J.z = P0.z; J.face = P0.face; J.y = hgt(J.x, J.z); J.forma = S.forma || 'A'; J.energia = 100; J.bloq = false; J.vel = 0;
   jj.userData.A.visible = J.forma === 'A'; jj.userData.B.visible = J.forma === 'B'; jj.userData.oculos.visible = J.forma === 'A';
   camS.yaw = J.face + Math.PI;
@@ -2831,7 +2999,8 @@ const iniciar = () => {
   if (S.cap === 1 && !S.feito && MISSOES[S.m] && MISSOES[S.m].id === 'poder') criaFaiscas();
   drones = []; mae = null; bananas = []; orbes = []; coletaveis = []; cereais = []; armadilhas = []; sentinelas = []; escala = false; nave = null; moedasM = []; condutores = []; voo = null; espaco = null; moduloM = null; pausaT = 0; scanT = 0; scanCd = 0; dentroCab = null; cena = null; controle = 'J';
   K.vida = 100; K.energia = 100; K.forca = 0; K.vel = 0; K.vy = 0;
-  if (S.cap >= 2 && MUNDO === 'umbra') { const c2 = C2(); K.x = J.x + 1.5; K.z = J.z + 1.5; K.face = J.face; K.y = hgt(K.x, K.z); if (c2.k7real && !c2.falha) controle = c2.ctrl || 'J'; criaUmbra(); if (C7().pousou && !C7().feito) iniciaMissao(); }
+  if (S.cap >= 2 && MUNDO === 'aurelia') { const c2 = C2(); K.x = J.x + 1.5; K.z = J.z + 1.5; K.face = J.face; K.y = hgt(K.x, K.z); if (c2.k7real && !c2.falha) controle = c2.ctrl || 'J'; if (C8().pousou && !C8().feito) iniciaMissao(); }
+  else if (S.cap >= 2 && MUNDO === 'umbra') { const c2 = C2(); K.x = J.x + 1.5; K.z = J.z + 1.5; K.face = J.face; K.y = hgt(K.x, K.z); if (c2.k7real && !c2.falha) controle = c2.ctrl || 'J'; criaUmbra(); if (C7().pousou && !C7().feito) iniciaMissao(); }
   else if (S.cap >= 2 && MUNDO === 'vectra') { const c2 = C2(); K.x = J.x + 1.5; K.z = J.z + 1.5; K.face = J.face; K.y = hgt(K.x, K.z); if (c2.k7real && !c2.falha) controle = c2.ctrl || 'J'; criaVectra(); if (C6().pousou && !C6().feito) iniciaMissao(); }
   else if (S.cap >= 2 && MUNDO === 'oryn') { const c2 = C2(); K.x = J.x + 1.5; K.z = J.z + 1.5; K.face = J.face; K.y = hgt(K.x, K.z); if (c2.k7real && !c2.falha) controle = c2.ctrl || 'J'; criaOryn(); if (C5().pousou && !C5().feito) iniciaMissao(); }
   else if (S.cap >= 2) { const c2 = C2(); criaCap2(); const kp = c2.K || { x: J.x + 1.5, z: J.z + 1.5, face: J.face }; K.x = kp.x; K.z = kp.z; K.face = kp.face; K.y = hgt(K.x, K.z);
@@ -2841,7 +3010,7 @@ const iniciar = () => {
   addEventListener('keydown', onKd, true); addEventListener('keyup', onKu, true);
   addEventListener('mousedown', onMd); addEventListener('mousemove', onMm); addEventListener('mouseup', onMu); addEventListener('wheel', onWheel, { passive: true }); addEventListener('resize', tamanho);
   addEventListener('contextmenu', bloqCtx);
-  ui.tMenuB.onclick = abreMenu; if (wrap.classList.contains('toque')) ui.tMenuB.textContent = '☰'; ui.tObj.onclick = () => { ui.tObj.classList.remove('curto'); clearTimeout(objetivo.t); objetivo.t = setTimeout(() => ui.tObj && ui.tObj.classList.add('curto'), 9000); }; $('tInvB').onclick = () => { if (ui.tCard.style.display !== 'grid' && ui.tDlg.style.display !== 'block') abreInv(); }; ui.tInt.addEventListener('click', e => { e.stopPropagation(); usarInteracao(); }); ui.tInt.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); usarInteracao(); }, { passive: false }); ui.tDlg.onclick = proxFala; $('tCap2').onclick = () => { if (!J.bloq) (S.cap === 1 ? iniciaCap2 : S.cap === 2 ? iniciaCap3 : S.cap === 3 ? iniciaCap4 : S.cap === 4 ? iniciaCap5 : S.cap === 5 ? iniciaCap6 : iniciaCap7)(); };
+  ui.tMenuB.onclick = abreMenu; if (wrap.classList.contains('toque')) ui.tMenuB.textContent = '☰'; ui.tObj.onclick = () => { ui.tObj.classList.remove('curto'); clearTimeout(objetivo.t); objetivo.t = setTimeout(() => ui.tObj && ui.tObj.classList.add('curto'), 9000); }; $('tInvB').onclick = () => { if (ui.tCard.style.display !== 'grid' && ui.tDlg.style.display !== 'block') abreInv(); }; ui.tInt.addEventListener('click', e => { e.stopPropagation(); usarInteracao(); }); ui.tInt.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); usarInteracao(); }, { passive: false }); ui.tDlg.onclick = proxFala; $('tCap2').onclick = () => { if (!J.bloq) (S.cap === 1 ? iniciaCap2 : S.cap === 2 ? iniciaCap3 : S.cap === 3 ? iniciaCap4 : S.cap === 4 ? iniciaCap5 : S.cap === 5 ? iniciaCap6 : S.cap === 6 ? iniciaCap7 : iniciaCap8)(); };
   montarToque(); tamanho();
   for (const k in GLB) delete GLB[k];
   objetivo(''); jj.visible = false; J.bloq = true;
@@ -2853,8 +3022,9 @@ const iniciar = () => {
     if (MUNDO === 'oryn' && !C5().pousou) { comecaPouso(); return; }
     if (MUNDO === 'vectra' && !C6().pousou) { comecaPouso(); return; }
     if (MUNDO === 'umbra' && !C7().pousou) { comecaPouso(); return; }
+    if (MUNDO === 'aurelia' && !C8().pousou) { comecaPouso(); return; }
     if (falhas.length) aviso('Não consegui carregar: ' + falhas.join(' · ') + '. Mande um print para o suporte.', 12);
-    if (!sv) intro(); else { if (MUNDO === 'umbra') titulo('CAPÍTULO 7 · SOMBRAS', 'O Planeta das Sombras', 2.6); else if (MUNDO === 'vectra') titulo('CAPÍTULO 6 · VECTRA', 'O Planeta dos Engenheiros', 2.6); else if (MUNDO === 'oryn') titulo('CAPÍTULO 5 · ORYN', 'Primeiro Contato', 2.6); else if (S.cap === 4) titulo('CAPÍTULO 4 · CHECKPOINT', 'A Construção da Primeira Nave', 2.6); else if (S.cap === 3) titulo('CAPÍTULO 3 · CHECKPOINT', 'Os Segredos Escondidos da Terra', 2.6); else if (S.cap === 2) titulo('CAPÍTULO 2 · CHECKPOINT', 'O Segredo de K7', 2.6); else titulo('CAPÍTULO 1 · CHECKPOINT', 'O Despertar na Terra', 2.6); atualizaObjetivo(); }
+    if (!sv) intro(); else { if (MUNDO === 'aurelia') titulo('CAPÍTULO 8 · AURÉLIA', 'A Guerra das Galáxias', 2.6); else if (MUNDO === 'umbra') titulo('CAPÍTULO 7 · SOMBRAS', 'O Planeta das Sombras', 2.6); else if (MUNDO === 'vectra') titulo('CAPÍTULO 6 · VECTRA', 'O Planeta dos Engenheiros', 2.6); else if (MUNDO === 'oryn') titulo('CAPÍTULO 5 · ORYN', 'Primeiro Contato', 2.6); else if (S.cap === 4) titulo('CAPÍTULO 4 · CHECKPOINT', 'A Construção da Primeira Nave', 2.6); else if (S.cap === 3) titulo('CAPÍTULO 3 · CHECKPOINT', 'Os Segredos Escondidos da Terra', 2.6); else if (S.cap === 2) titulo('CAPÍTULO 2 · CHECKPOINT', 'O Segredo de K7', 2.6); else titulo('CAPÍTULO 1 · CHECKPOINT', 'O Despertar na Terra', 2.6); atualizaObjetivo(); }
   });
 };
 const bloqCtx = e => { if (ativo) e.preventDefault(); };
@@ -2871,7 +3041,8 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { c7: () => JSON.parse(JSON.stringify(C7())), posU: () => ({ PU, PORTAL, CAMPO, COVIL: { x: COVIL.x, z: COVIL.z }, ANF }), inim: () => inimU.filter(c => !c.caindo).map(c => ({ t: c.tipoIni, x: c.g.position.x, y: c.g.position.y, z: c.g.position.z, est: c.estado, vis: c.vis, hp: c.hp })), alvos: () => alvosVivos().map(c => c.tipoIni), golpeTipo: t => { const c = alvosVivos().find(x => x.tipoIni === t); if (c) derruba(c); return !!c; }, revela: () => { if (phan) phan.vis = 6; }, tontear: () => { if (vort) { vort.estado = 'tonto'; vort.t = -5; } },
+  _teste: { c8: () => JSON.parse(JSON.stringify(C8())), posA: () => ({ PA, CAMPA, FORTE, BOSQUE, POCO, AUREON, LYRA }), cansar: () => { if (titan) { titan.estado = 'cansado'; titan.t = -6; } }, titanEst: () => titan && { est: titan.estado, hp: titan.hp },
+  c7: () => JSON.parse(JSON.stringify(C7())), posU: () => ({ PU, PORTAL, CAMPO, COVIL: { x: COVIL.x, z: COVIL.z }, ANF }), inim: () => inimU.filter(c => !c.caindo).map(c => ({ t: c.tipoIni, x: c.g.position.x, y: c.g.position.y, z: c.g.position.z, est: c.estado, vis: c.vis, hp: c.hp })), alvos: () => alvosVivos().map(c => c.tipoIni), golpeTipo: t => { const c = alvosVivos().find(x => x.tipoIni === t); if (c) derruba(c); return !!c; }, revela: () => { if (phan) phan.vis = 6; }, tontear: () => { if (vort) { vort.estado = 'tonto'; vort.t = -5; } },
   camera: (d, yaw, pit) => { camS.dist = d; camS.yaw = J.face + yaw; camS.pitch = pit; }, rigInfo: () => { const r = GLB[J.forma === 'A' ? 'jjA' : 'jjB']; return r && r.rig && r.rig.info; },
   c6: () => JSON.parse(JSON.stringify(C6())), nave: () => JSON.parse(JSON.stringify(NAVEUP())), drones6: () => dronesO.filter(d => !d.caindo).map(d => ({ x: d.g.position.x, y: d.g.position.y, z: d.g.position.z })), cristaisV: () => cristaisM.filter(m => m.g.visible).map(m => [m.x, m.z]), posV: () => ({ PV, OMEGA, TERM, NEXA, ANCORA, OFI, PLAT, MOEDA_V }), zip: () => !!zip, pula: () => pula(),
   mundo: () => MUNDO, partir, c5: () => JSON.parse(JSON.stringify(C5())), craxos: () => craxos.filter(c => !c.caindo).map(c => ({ x: c.g.position.x, y: c.g.position.y, z: c.g.position.z })), pouso: () => !!pousoCena, viagem: () => !!viagem, escudo: usaEscudo, escudoT: () => escudoT, pos: () => ({ POUSO, ALDEIA, MONO, FAZ, NEV, THESSA }), geiseres: () => geiseres.map(g => [g.x, g.z]), yaw: a => { camS.yaw = a - Math.PI; }, inv: () => JSON.parse(JSON.stringify(INV())), abreInv, scan: usaFerramenta, pausa: pausaTempo, pausaT: () => pausaT, dentro: () => dentroCab && dentroCab.id, cabPos: (id, lx, lz) => loc2mundo(CABS.find(c => c.id === id), lx, lz), ganha, onda: ondaChoque,
