@@ -400,7 +400,7 @@ window.ETERNUM_PAUSA = true; document.body.classList.add('pausaCore');
   let carregando = false;
   const abre = () => { if (carregando) return; if (window.ETERNUM_TERRA) { $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); return; }
     carregando = true; const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.textContent = 'Carregando a Terra…';
-    const sc = document.createElement('script'); sc.src = 'terra.js?v=3.4.0';
+    const sc = document.createElement('script'); sc.src = 'terra.js?v=3.6.0';
     sc.onload = () => { carregando = false; $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); };
     sc.onerror = () => { carregando = false; mostra(); alert('Não consegui carregar a Terra. Verifique a internet e aperte F5.'); };
     document.body.appendChild(sc); };
