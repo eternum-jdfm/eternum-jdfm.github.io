@@ -1,4 +1,4 @@
-// ETERNUM · Capítulos 1 a 15 · módulo terra.js · versão 3.7.0 (Segunda Saga: capítulos 13, 14 e 15, mais difíceis)
+// ETERNUM · Capítulos 1 a 15 · módulo terra.js · versão 3.8.0 (ampulheta entre as fases e planetas reais)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -1283,6 +1283,7 @@ const concluiCap2 = () => {
   $('tcM').onclick = () => sair();
 };
 const iniciaCap2 = () => {
+  ampInicio('terra', 2, 3);
   S.cap = 2; S.m = 0; S.passo = 0; S.c2 = novoC2(); controle = 'J';
   fechaCartao(); criaCap2(); salvar(true);
   titulo('CAPÍTULO 2', 'O Segredo de K7', 3.4);
@@ -1530,6 +1531,7 @@ const concluiCap3 = () => {
   $('tcM').onclick = () => sair();
 };
 const iniciaCap3 = () => {
+  ampInicio('terra', 3, 3);
   S.cap = 3; S.m = 0; S.passo = 0; S.c3 = novoC3(); fechaCartao(); criaCap3(); salvar(true);
   titulo('CAPÍTULO 3', 'Os Segredos Escondidos da Terra', 3.6);
   setTimeout(() => dialogo([
@@ -1754,6 +1756,7 @@ const concluiCap4 = () => {
   $('tcM').onclick = () => { voltaTerra(); sair(); };
 };
 const iniciaCap4 = () => {
+  ampInicio('terra', 4, 3);
   S.cap = 4; S.m = 0; S.passo = 0; S.c4 = novoC4(); fechaCartao(); criaCap4(); salvar(true);
   titulo('CAPÍTULO 4', 'A Construção da Primeira Nave', 3.6);
   setTimeout(() => dialogo([
@@ -2190,7 +2193,7 @@ const painelNav = () => {
 };
 const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord' };
 const partir = dest => {
-  const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6) || (dest === 'aurelia' && S.cap === 7) || (dest === 'cronos' && S.cap === 8) || (dest === 'limite' && S.cap === 9) || (dest === 'quietus' && S.cap === 10) || (dest === 'colosso' && S.cap === 11) || (dest === 'nihil' && S.cap === 12) || (dest === 'forja' && S.cap === 13) || (dest === 'trono' && S.cap === 14); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
+  const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6) || (dest === 'aurelia' && S.cap === 7) || (dest === 'cronos' && S.cap === 8) || (dest === 'limite' && S.cap === 9) || (dest === 'quietus' && S.cap === 10) || (dest === 'colosso' && S.cap === 11) || (dest === 'nihil' && S.cap === 12) || (dest === 'forja' && S.cap === 13) || (dest === 'trono' && S.cap === 14); ampInicio(dest, novoCap ? CAP_MUNDO[dest] : 0, 4.5); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
   espaco.on = true; viagem = { t: 0, dest, novoCap, v: S.nave && S.nave.motor ? .55 : 1 }; titulo(viagem.v < 1 ? 'SALTO DE DOBRA' : 'SALTO ESPACIAL', 'Destino: ' + NOMES_D[dest], 3);
 };
 const atualizaViagem = dt => {
@@ -3590,6 +3593,63 @@ const iniciaCap13 = () => { fechaCartao(); partir('nihil'); };
 const iniciaCap14 = () => { fechaCartao(); partir('forja'); };
 const iniciaCap15 = () => { fechaCartao(); partir('trono'); };
 
+
+// ================= AMPULHETA ENTRE AS FASES + PLANETAS REAIS =================
+// Ao passar de fase a ampulheta vira e a areia cai até a fase nova abrir. Cada fase tem o nome de um planeta
+// real, catalogado por cientistas, e sempre uma analogia com o TEMPO (com base científica, valores aproximados).
+const PLANETAS = {
+  1: ['terra', 'Terra', 'Sistema Solar', 'A luz do Sol leva cerca de 8 minutos e 20 segundos para chegar aqui. O Sol que você vê agora é o Sol de 8 minutos atrás.'],
+  2: ['terra', 'Terra', 'Sistema Solar', 'Os relógios dos satélites de GPS adiantam cerca de 38 microssegundos por dia em relação aos da Terra. Sem corrigir isso todo dia, o GPS erraria quilômetros. Einstein estava certo: o tempo não passa igual em todo lugar.'],
+  3: ['terra', 'Terra', 'Sistema Solar', 'A Lua está a pouco mais de 1 segundo-luz daqui. A Lua que você vê é a Lua de 1,3 segundo atrás: olhar para o céu é sempre olhar para o passado.'],
+  4: ['terra', 'Terra', 'Sistema Solar', 'A Terra gira cada vez mais devagar. Há cerca de 600 milhões de anos, um dia aqui durava umas 22 horas. Até o "dia" muda com o tempo.'],
+  5: ['oryn', 'Oryn', 'Proxima Centauri b · descoberto em 2016 · a cerca de 4,2 anos-luz', 'A luz que sai daqui leva mais de 4 anos para chegar à Terra. Quem olhar da Terra para cá agora verá este lugar como ele era há 4 anos.'],
+  6: ['vectra', 'Vectra', 'TRAPPIST-1e · descoberto em 2017 · a cerca de 40 anos-luz', 'Aqui um ano inteiro dura só uns 6 dias terrestres. Um aniversário por semana!'],
+  7: ['umbra', 'Planeta das Sombras', 'Kepler-186f · descoberto em 2014 · a cerca de 580 anos-luz', 'A luz que chega hoje à Terra saiu daqui por volta do ano 1440, antes de Cabral chegar ao Brasil.'],
+  8: ['aurelia', 'Aurélia', 'Kepler-452b · descoberto em 2015 · a cerca de 1.400 anos-luz', 'Um ano aqui dura 385 dias. A estrela deste planeta é cerca de 1,5 bilhão de anos mais velha que o Sol: visitar este lugar é como espiar o futuro da Terra.'],
+  9: ['cronos', 'Santuário de Cronos', 'PSR B1257+12 b (Draugr) · confirmado em 1992 · a cerca de 2.300 anos-luz', 'Este é um dos primeiros planetas descobertos fora do Sistema Solar. A sua estrela é um pulsar: gira cerca de 160 vezes por segundo, com uma regularidade que rivaliza com relógios atômicos. O santuário do tempo tem o relógio mais preciso do céu.'],
+  10: ['limite', 'Os Limites do Universo', 'WASP-12b · descoberto em 2008 · a cerca de 1.400 anos-luz', 'A órbita deste planeta está encolhendo: em alguns milhões de anos ele vai mergulhar na própria estrela. Até os planetas têm o tempo contado.'],
+  11: ['quietus', 'Universo Quietus', 'Kepler-22b · descoberto em 2011 · a cerca de 640 anos-luz', 'Um ano aqui dura 290 dias. Num lugar tão quieto, você quase consegue ouvir o tempo passando.'],
+  12: ['colosso', 'Universo Colossal', 'Kepler-16b · descoberto em 2011 · a cerca de 245 anos-luz', 'Este planeta gira em volta de DUAS estrelas, então tem dois pores do sol. Cada sol marca o tempo de um jeito.'],
+  13: ['nihil', 'Nihil', 'TrES-2b · descoberto em 2006 · a cerca de 750 anos-luz', 'O planeta mais escuro já encontrado: reflete menos de 1% da luz que recebe. Aqui um ano dura só 2 dias e meio, e a escuridão parece não ter fim.'],
+  14: ['forja', 'A Forja de Titan', '55 Cancri e (Janssen) · descoberto em 2004 · a cerca de 41 anos-luz', 'Um mundo tão quente que pode ter oceanos de lava. Um ano aqui dura só umas 18 horas: o tempo corre depressa na forja.'],
+  15: ['trono', 'O Trono do Overlord', 'HD 189733 b · descoberto em 2005 · a cerca de 64 anos-luz', 'Aqui os ventos passam de milhares de km/h e chove vidro de lado. A luz que chega hoje à Terra saiu daqui por volta de 1962.'],
+};
+const CAP_MUNDO = { oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
+const AMP = { on: false, t: 0, min: 3, dest: 'terra', cap: 0, fase: 0, el: null, falha: 0 };
+const ampEl = () => { if (AMP.el && AMP.el.isConnected) return AMP.el; const d = document.createElement('div'); d.id = 'ampulhetaFase';
+  d.innerHTML = `<style>
+#ampulhetaFase{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:radial-gradient(circle at 50% 45%,#0d2230 0%,#03070b 70%);opacity:0;transition:opacity .7s;pointer-events:none;font-family:system-ui,sans-serif;color:#e9f6ff;text-align:center;padding:24px}
+#ampulhetaFase.on{opacity:1}#ampulhetaFase.cartao{background:rgba(3,7,11,.55)}
+#ampulhetaFase svg{width:min(150px,34vw);height:auto;filter:drop-shadow(0 0 18px rgba(127,240,255,.45))}
+#ampulhetaFase .gira{animation:ampGira 1s cubic-bezier(.6,.05,.3,1) both;transform-origin:60px 100px}
+@keyframes ampGira{from{transform:rotate(-180deg)}to{transform:rotate(0)}}
+#ampulhetaFase .aT{transform-box:fill-box;transform-origin:50% 100%;animation:ampT var(--d,5s) linear 1s both}
+#ampulhetaFase .aB{transform-box:fill-box;transform-origin:50% 100%;animation:ampB var(--d,5s) linear 1s both}
+#ampulhetaFase .fio{animation:ampF .15s linear 1s infinite alternate}
+@keyframes ampT{from{transform:scaleY(1)}to{transform:scaleY(.02)}}@keyframes ampB{from{transform:scaleY(.02)}to{transform:scaleY(1)}}@keyframes ampF{from{opacity:.55}to{opacity:1}}
+#ampulhetaFase .txt{font-size:15px;letter-spacing:.5px;color:#9fd8e8}
+#ampulhetaFase .box{max-width:640px;background:rgba(6,16,24,.88);border:1px solid rgba(127,240,255,.35);border-radius:16px;padding:22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#ampulhetaFase .fase{font:800 15px system-ui;letter-spacing:4px;color:#ffd23f}#ampulhetaFase h1{margin:6px 0 2px;font:800 clamp(28px,6vw,46px)/1.05 system-ui}
+#ampulhetaFase .pl{color:#7ff0ff;font-weight:700;font-size:15px}#ampulhetaFase .an{margin:12px 0 0;font-size:16px;line-height:1.5;color:#dbe9f2}
+@media (prefers-reduced-motion:reduce){#ampulhetaFase *{animation-duration:.01s!important}}
+</style><div id="ampConteudo"></div>`;
+  d.style.setProperty('display', 'flex', 'important'); document.body.appendChild(d); AMP.el = d; return d; };
+const ampSvg = d => `<svg viewBox="0 0 120 200" aria-hidden="true"><defs><clipPath id="ampCT"><polygon points="22,22 98,22 62,99 58,99"/></clipPath><clipPath id="ampCB"><polygon points="58,101 62,101 98,178 22,178"/></clipPath></defs>
+  <g class="gira"><rect x="10" y="8" width="100" height="12" rx="4" fill="#9fb3bd"/><rect x="10" y="180" width="100" height="12" rx="4" fill="#9fb3bd"/>
+  <g clip-path="url(#ampCT)"><rect class="aT" style="--d:${d}s" x="0" y="34" width="120" height="66" fill="#f0c674"/></g>
+  <g clip-path="url(#ampCB)"><rect class="aB" style="--d:${d}s" x="0" y="112" width="120" height="66" fill="#f0c674"/></g>
+  <rect class="fio" x="59" y="99" width="2" height="78" fill="#f0c674"/>
+  <path d="M22 22 L98 22 L62 100 L98 178 L22 178 L58 100 Z" fill="rgba(127,240,255,.06)" stroke="#9ff4ff" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+// começa a virar a ampulheta. fase = número da fase nova (0 quando é só uma viagem para um lugar já visitado)
+const ampInicio = (dest, fase, min = 3) => { try { const el = ampEl(); AMP.on = true; AMP.t = 0; AMP.min = min; AMP.dest = dest; AMP.fase = fase; AMP.cap = fase || CAP_MUNDO[dest] || 1; AMP.cartao = false;
+  el.classList.remove('cartao'); el.querySelector('#ampConteudo').innerHTML = ampSvg(Math.max(3, min + 1.5)) + `<div class="txt">${fase ? 'O tempo vira a página…' : 'Atravessando o tempo…'}</div>`; requestAnimationFrame(() => el.classList.add('on'));
+  clearTimeout(AMP.falha); AMP.falha = setTimeout(() => ampFim(true), 30000); } catch (e) { console.warn(e); } };
+const ampCartao = () => { const el = ampEl(), p = PLANETAS[AMP.cap] || PLANETAS[1]; AMP.cartao = true; el.classList.add('cartao');
+  el.querySelector('#ampConteudo').innerHTML = `<div class="box"><div class="fase">${AMP.fase ? 'FASE ' + AMP.fase : 'VOCÊ CHEGOU'}</div><h1>${p[1]}</h1><div class="pl">🪐 Planeta real: ${p[2]}</div><p class="an">⏳ ${p[3]}</p></div>`;
+  setTimeout(() => ampFim(), 6500); };
+const ampFim = (ja) => { if (!AMP.on && !ja) return; AMP.on = false; clearTimeout(AMP.falha); if (AMP.el) AMP.el.classList.remove('on'); };
+const ampTick = dt => { if (!AMP.on || AMP.cartao) return; AMP.t += dt; if (!viagem && MUNDO === AMP.dest && AMP.t > AMP.min) ampCartao(); };
+
 // ================= CONTROLES =================
 const toque = { x: 0, z: 0, ativo: false, id: null, corre: false };
 let arrasta = null;
@@ -3777,7 +3837,7 @@ const atualiza = dt => {
   if (objs.farol.visible) { objs.farol.userData.anel.scale.setScalar(1 + Math.sin(tempo * 3) * .12); objs.farol.userData.f.material.opacity = .14 + Math.sin(tempo * 2) * .06; }
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap >= 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
-  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); atualizaViagem(dt);
+  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); atualizaViagem(dt);
   const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra') || (S.cap === 5 && C5().feito && MUNDO === 'oryn') || (S.cap === 6 && C6().feito && MUNDO === 'vectra') || (S.cap === 7 && C7().feito && MUNDO === 'umbra') || (S.cap === 8 && C8().feito && MUNDO === 'aurelia') || (S.cap === 9 && C9().feito && MUNDO === 'cronos') || (S.cap === 10 && C10().feito && MUNDO === 'limite') || (S.cap === 11 && C11().feito && MUNDO === 'quietus') || (S.cap === 12 && C12().feito && MUNDO === 'colosso') || (S.cap === 13 && C13().feito && MUNDO === 'nihil') || (S.cap === 14 && C14().feito && MUNDO === 'forja')) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
   if (proxCap) { const tx = '▶ Começar o Capítulo ' + (S.cap + 1); if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
   atualizaExtras(dt);
