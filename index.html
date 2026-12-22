@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>ETERNUM</title>
-<!-- ETERNUM · versão 3.7.0 · Edição 1 · Criado por João Daniel F. Moura · © 2026 João Daniel F. Moura. Todos os direitos reservados. -->
+<!-- ETERNUM · versão 3.8.0 · Edição 1 · Criado por João Daniel F. Moura · © 2026 João Daniel F. Moura. Todos os direitos reservados. -->
 <meta name="author" content="João Daniel F. Moura">
 <meta name="copyright" content="© 2026 João Daniel F. Moura. Todos os direitos reservados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -400,7 +400,7 @@ window.ETERNUM_PAUSA = true; document.body.classList.add('pausaCore');
   let carregando = false;
   const abre = () => { if (carregando) return; if (window.ETERNUM_TERRA) { $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); return; }
     carregando = true; const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.textContent = 'Carregando a Terra…';
-    const sc = document.createElement('script'); sc.src = 'terra.js?v=3.7.0';
+    const sc = document.createElement('script'); sc.src = 'terra.js?v=3.8.0';
     sc.onload = () => { carregando = false; $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); };
     sc.onerror = () => { carregando = false; mostra(); alert('Não consegui carregar a Terra. Verifique a internet e aperte F5.'); };
     document.body.appendChild(sc); };
