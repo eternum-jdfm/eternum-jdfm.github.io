@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 35 · módulo terra.js · versão 3.12.0 (Atos III a VI: Fases 16 a 35)
+// ETERNUM · Fases 1 a 40 · módulo terra.js · versão 3.13.0 (Atos III a VII: Fases 16 a 40)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -2189,11 +2189,11 @@ const painelNav = () => {
     ${linha('forja', '🌋', 'A Forja de Titan', 'Rios de lava e o exército de ferro.', 'Liberte a prisioneira de Nihil primeiro.', !!(S.c13 && S.c13.feito) || S.cap >= 14)}
     ${linha('trono', '👑', 'O Trono do Overlord', 'O centro do universo dele, sobre o nada.', 'Só o Titan sabe onde fica.', !!(S.c14 && S.c14.feito) || S.cap >= 15)}
     ${FW.map(w => { const c = capF(w), d = FASESF[c]; return linha(w, d.ic, 'Fase ' + c + ' · ' + d.nome, d.desc, d.trava, S.cap >= c || (c === 16 ? !!(S.c15 && S.c15.feito) : !!(S['cf' + (c - 1)] && S['cf' + (c - 1)].feito))); }).join('')}
-    <div class="t-it"><b class="ic">⏳</b><div><b>Fase 36</b><small>${S.cf35 && S.cf35.feito ? 'O Relojoeiro. Em produção.' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
+    <div class="t-it"><b class="ic">⏳</b><div><b>Fase 41</b><small>${S.cf40 && S.cf40.feito ? 'O segredo. Em produção.' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
   </div><button class="t-btn g" id="tpX">Fechar</button>`);
   $('tpX').onclick = fechaCartao; ui.tCardC.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { fechaCartao(); partir(b.dataset.d); });
 };
-const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord', f16: 'A lua que talvez exista', f17: 'O mundo de vapor', f18: 'O planeta oceano', f19: 'Matusalém', f20: 'O planeta de diamante', f21: 'Sete anos depois', f22: 'Ninguém me reconhece', f23: 'O impossível', f24: 'O sinal que não deveria existir', f25: 'A decisão', f26: 'A Lídia antiga', f27: 'A fenda', f28: 'Invisível', f29: 'Cronos', f30: 'O velho do anel', f31: 'Os sete mundos', f32: 'Duas sombras', f33: 'A seta', f34: 'A luz atrasada', f35: 'O relógio sem ponteiros' };
+const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord', f16: 'A lua que talvez exista', f17: 'O mundo de vapor', f18: 'O planeta oceano', f19: 'Matusalém', f20: 'O planeta de diamante', f21: 'Sete anos depois', f22: 'Ninguém me reconhece', f23: 'O impossível', f24: 'O sinal que não deveria existir', f25: 'A decisão', f26: 'A Lídia antiga', f27: 'A fenda', f28: 'Invisível', f29: 'Cronos', f30: 'O velho do anel', f31: 'Os sete mundos', f32: 'Duas sombras', f33: 'A seta', f34: 'A luz atrasada', f35: 'O relógio sem ponteiros', f36: 'A oficina', f37: 'A gravação', f38: 'O minuto parado', f39: 'O que o velho sabia', f40: 'O Relojoeiro' };
 const partir = dest => {
   const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6) || (dest === 'aurelia' && S.cap === 7) || (dest === 'cronos' && S.cap === 8) || (dest === 'limite' && S.cap === 9) || (dest === 'quietus' && S.cap === 10) || (dest === 'colosso' && S.cap === 11) || (dest === 'nihil' && S.cap === 12) || (dest === 'forja' && S.cap === 13) || (dest === 'trono' && S.cap === 14) || (FW.includes(dest) && S.cap === capF(dest) - 1); ampInicio(dest, novoCap ? CAP_MUNDO[dest] : 0, 4.5); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
   espaco.on = true; viagem = { t: 0, dest, novoCap, v: S.nave && S.nave.motor ? .55 : 1 }; titulo(viagem.v < 1 ? 'SALTO DE DOBRA' : 'SALTO ESPACIAL', 'Destino: ' + NOMES_D[dest], 3);
@@ -3229,9 +3229,9 @@ const atualizaColosso = dt => { if (tremorCd > 0) tremorCd -= dt;
 // ================= CAPÍTULOS 13 A 15 — A SEGUNDA SAGA: O UNIVERSO DO OVERLORD =================
 // Daqui em diante o jogo fica MAIS DIFÍCIL: barra de vida própria, inimigos mais fortes e mais rápidos,
 // missões com tempo e, se a vida acabar, você volta ao começo da missão (checkpoint).
-const NOVOS = ['nihil', 'forja', 'trono', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25', 'f26', 'f27', 'f28', 'f29', 'f30', 'f31', 'f32', 'f33', 'f34', 'f35'];
+const NOVOS = ['nihil', 'forja', 'trono', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25', 'f26', 'f27', 'f28', 'f29', 'f30', 'f31', 'f32', 'f33', 'f34', 'f35', 'f36', 'f37', 'f38', 'f39', 'f40'];
 const novoMundo = () => NOVOS.includes(MUNDO);
-const CAP_DE = { nihil: 13, forja: 14, trono: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35 }, POSK = { nihil: 'posN', forja: 'posF', trono: 'posT', f16: 'posf16', f17: 'posf17', f18: 'posf18', f19: 'posf19', f20: 'posf20', f21: 'posf21', f22: 'posf22', f23: 'posf23', f24: 'posf24', f25: 'posf25', f26: 'posf26', f27: 'posf27', f28: 'posf28', f29: 'posf29', f30: 'posf30', f31: 'posf31', f32: 'posf32', f33: 'posf33', f34: 'posf34', f35: 'posf35' }, CHAVE = { nihil: 'c13', forja: 'c14', trono: 'c15', f16: 'cf16', f17: 'cf17', f18: 'cf18', f19: 'cf19', f20: 'cf20', f21: 'cf21', f22: 'cf22', f23: 'cf23', f24: 'cf24', f25: 'cf25', f26: 'cf26', f27: 'cf27', f28: 'cf28', f29: 'cf29', f30: 'cf30', f31: 'cf31', f32: 'cf32', f33: 'cf33', f34: 'cf34', f35: 'cf35' };
+const CAP_DE = { nihil: 13, forja: 14, trono: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40 }, POSK = { nihil: 'posN', forja: 'posF', trono: 'posT', f16: 'posf16', f17: 'posf17', f18: 'posf18', f19: 'posf19', f20: 'posf20', f21: 'posf21', f22: 'posf22', f23: 'posf23', f24: 'posf24', f25: 'posf25', f26: 'posf26', f27: 'posf27', f28: 'posf28', f29: 'posf29', f30: 'posf30', f31: 'posf31', f32: 'posf32', f33: 'posf33', f34: 'posf34', f35: 'posf35', f36: 'posf36', f37: 'posf37', f38: 'posf38', f39: 'posf39', f40: 'posf40' }, CHAVE = { nihil: 'c13', forja: 'c14', trono: 'c15', f16: 'cf16', f17: 'cf17', f18: 'cf18', f19: 'cf19', f20: 'cf20', f21: 'cf21', f22: 'cf22', f23: 'cf23', f24: 'cf24', f25: 'cf25', f26: 'cf26', f27: 'cf27', f28: 'cf28', f29: 'cf29', f30: 'cf30', f31: 'cf31', f32: 'cf32', f33: 'cf33', f34: 'cf34', f35: 'cf35', f36: 'cf36', f37: 'cf37', f38: 'cf38', f39: 'cf39', f40: 'cf40' };
 const DIFICIL = () => !!S && S.cap >= 13 && novoMundo();
 const PN = { x: 0, z: 92 }, PF = { x: 0, z: 95 }, PT = { x: 0, z: 96 };
 const C13 = () => S.c13 || (S.c13 = novoC13());
@@ -3628,6 +3628,11 @@ const PLANETAS = {
   27: ['f27', 'A fenda', 'Vênus · Sistema Solar · visível a olho nu', 'Em Vênus, um dia (uma volta em torno de si) dura mais que um ano inteiro: 243 dias contra 225. Lá o tempo parece andar ao contrário do que esperamos.'],
   28: ['f28', 'Invisível', 'Júpiter · Sistema Solar · visível a olho nu', 'Um dia em Júpiter dura menos de 10 horas. Em 1610, Galileu viu quatro luas em volta dele, e o céu nunca mais foi o mesmo.'],
   29: ['f29', 'Cronos', 'Saturno · Sistema Solar · visível a olho nu', 'Os gregos o chamavam de Cronos, o deus do tempo. Ele leva quase 30 anos para dar uma volta no Sol.'],
+  36: ['f36', 'A oficina', 'Kepler-452b · estrela 1,5 bilhão de anos mais velha que o Sol', 'É como olhar para uma Terra do futuro. Um ano aqui dura 385 dias.'],
+  37: ['f37', 'A gravação', '51 Pegasi b · o primeiro de todos (1995)', 'A primeira descoberta muda tudo o que vem depois. Um ano aqui dura só 4 dias.'],
+  38: ['f38', 'O minuto parado', 'Kepler-22b · o mundo-oceano (2011)', 'Uma onda parada no ar. Um minuto que nunca termina.'],
+  39: ['f39', 'O que o velho sabia', 'Kepler-186f · sob uma estrela vermelha (2014)', 'Um outono que nunca acaba. Um ano aqui dura 130 dias.'],
+  40: ['f40', 'O Relojoeiro', 'Terra · o lugar onde tudo começou', 'O único planeta onde sabemos que existe vida. E o minuto em que você nasceu.'],
   31: ['f31', 'Os sete mundos', 'TRAPPIST-1e · a 40 anos-luz', 'Aqui um ano inteiro dura só 6 dias. Um aniversário por semana.'],
   32: ['f32', 'Duas sombras', 'Kepler-16b · gira em volta de dois sóis', 'Para observadores diferentes, o mesmo instante não é "agora" para todos.'],
   33: ['f33', 'A seta', '55 Cancri e · a 41 anos-luz', 'Um ano aqui dura menos de 18 horas. E nenhum copo quebrado se monta de volta.'],
@@ -3637,7 +3642,7 @@ const PLANETAS = {
   20: ['f20', 'O planeta de diamante', 'PSR J1719−1438 b · descoberto em 2011 · a cerca de 4.000 anos-luz', 'Gira em volta de um pulsar que dá cerca de 173 voltas por segundo. Daqui, o tempo vai dar um salto.'],
   15: ['trono', 'O Trono do Overlord', 'HD 189733 b · descoberto em 2005 · a cerca de 64 anos-luz', 'Aqui os ventos passam de milhares de km/h e chove vidro de lado. A luz que chega hoje à Terra saiu daqui por volta de 1962.'],
 };
-const CAP_MUNDO = { f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
+const CAP_MUNDO = { f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40, oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
 const AMP = { on: false, t: 0, min: 3, dest: 'terra', cap: 0, fase: 0, el: null, falha: 0 };
 const ampEl = () => { if (AMP.el && AMP.el.isConnected) return AMP.el; const d = document.createElement('div'); d.id = 'ampulhetaFase';
   d.innerHTML = `<style>
@@ -3673,7 +3678,7 @@ const ampTick = dt => { if (!AMP.on || AMP.cartao) return; AMP.t += dt; if (!via
 // ================= FASES 16 A 20 — ATO III: O PRIMEIRO RELOJOEIRO =================
 // Motor de fases por dados: cada fase é um planeta real, com 3 missões (ir, coletar, derrotar, enigma ou escolha).
 // Regra da história: sempre separar ✅ comprovado · 🟡 teoricamente possível · 🟠 hipótese · 🎮 ficção do jogo.
-const ULT_F = 35;
+const ULT_F = 40;
 const FW = Array.from({ length: ULT_F - 15 }, (_, i) => 'f' + (16 + i));
 const FL = v => typeof v === 'function' ? v() : (v || []); // falas que mudam conforme as escolhas
 const ESC = k => (S.escolhas || {})[k];
@@ -3994,6 +3999,80 @@ const FASESF = {
       { id: 'resposta', tipo: 'ir', nome: 'A resposta inteira', txt: 'Vá até o <b>relógio sem ponteiros</b> com o K7', alvo: [0, -60], raio: 5, portal: [0, -72],
         ao: () => [['K7', 'Último pedaço, John. Você perguntou o que é o tempo.'], ['K7', 'O tempo que você sente muda com o que você vive. Os relógios discordam entre si. Não existe um "agora" para o universo inteiro. E a seta do tempo… talvez seja só a memória.'], ['K7', '🟠 Hipótese: alguns físicos acham que, no nível mais fundo da natureza, o tempo nem existe. Que ele "aparece" de outras coisas, como a temperatura aparece do movimento das moléculas.'], ['JohnJohn', 'Então… o tempo não existe?'], ['K7', 'Isso eu não posso provar, John. Ninguém pode. Ainda.'], ...(ESC('duvidaK7') === 'perguntou' ? [['JohnJohn', 'E você, K7? Você ainda me deve uma resposta. Por que eles nunca te atacam?']] : [['JohnJohn', '(JohnJohn olha para o K7. A dúvida que ele guardou volta, mais forte.)']]), ['Relojoeiro', '(Uma voz enche as ruínas. Calma. Antiga. Estranhamente gentil.)'], ['Relojoeiro', 'Vocês procuram a hora certa há trinta e cinco mundos.'], ['Relojoeiro', 'Ela nunca existiu.'], ['K7', '(K7 dá um passo à frente, protegendo o JohnJohn. E diz uma palavra que ninguém esperava.)'], ['K7', '…Pai?']] }],
     fim: [['JohnJohn', 'K7… o que você disse?'], ['Astra', 'John. O relógio. Os ponteiros estão aparecendo.']] },
+  36: { w: 'f36', ic: '📐', nome: 'A oficina', desc: 'Kepler-452b, a prima mais velha da Terra.', trava: 'Termine a Fase 35.', P: { x: 0, z: 90 },
+    fog: 0x6a6a58, dens: .005, ceu: ['vec3(.4,.5,.6)', 'vec3(.85,.8,.6)'], hor: 'vec3(.95,.85,.6)', hemi: 0xfff0d0, chaoH: 0x3a3a28, sol: 0xfff0c0, solI: 1.7,
+    h: (x, z) => nh(x, z, 2.2, .024), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.46 + n * .08, .48 + n * .08, .3 + n * .05); },
+    props: 'ruinas', ceuObj: 'sol',
+    intro: [['JohnJohn', 'K7. Você chamou ele de "pai". Me explica. AGORA.'], ['K7', 'Ele me construiu, John. Eu não lembrava… até ouvir a voz dele. Agora eu lembro de tudo.'], ['K7', '✅ Fato científico: Kepler-452b gira em volta de uma estrela parecida com o Sol, só que uns 1,5 bilhão de anos mais velha. É como olhar para uma Terra do futuro.'], ['Astra', 'E foi para cá que o Relojoeiro nos mandou. Para a oficina dele.']],
+    missoes: [
+      { id: 'plantas', tipo: 'coletar', nome: 'As plantas do K7', txt: 'Encontre as <b>4 folhas do projeto</b> espalhadas pela oficina em ruínas', cor: 0xcfe4ff, itens: [[-30, 30], [30, 14], [-24, -20], [26, -36]],
+        ao: [['Astra', 'São desenhos do K7. Cada parafuso. Cada circuito. E a mesma assinatura em todos.'], ['JohnJohn', '(Na última folha, uma frase escrita à mão:) "Para o meu filho, para ele nunca ficar sozinho."'], ['JohnJohn', 'É a mesma letra do bilhete da caixa do K7.'], ['K7', '…Sim, John.']] },
+      { id: 'vigias', tipo: 'derrotar', nome: 'Os vigias da oficina', txt: 'Os <b>vigias</b> defendem a oficina. Derrube todos', tempo: 120, inimigos: [['vigF', -18, -10, 4], ['vigF', 18, -16, 4], ['somF', 0, -30, 4]],
+        ao: [['Astra', 'Eles não estão nos atacando para ferir. Estão… nos empurrando para longe de alguma coisa.']] },
+      { id: 'letra', tipo: 'enigma', nome: 'De quem é a letra?', txt: 'Vá até a <b>bancada</b> no fundo da oficina', alvo: [0, -54], rotulo: 'Olhar a bancada',
+        pergunta: 'Quem escreveu "Para o meu filho" e construiu o K7 no dia em que o JohnJohn nasceu?',
+        opcoes: ['O pai do JohnJohn', 'A Astra', 'O velho de Marte'], certa: 0,
+        dica: 'O K7 chamou o Relojoeiro de "pai" porque foi ele quem o construiu.',
+        explica: [['K7', 'O seu pai, John. Ele me construiu na noite em que você nasceu.'], ['JohnJohn', 'A minha mãe disse que ele foi embora antes de eu nascer.'], ['K7', 'Ele não foi embora, John. Ele ficou preso. Num lugar que ele mesmo criou.'], ['JohnJohn', 'Então o Relojoeiro… é o meu pai.']] }],
+    fim: [['JohnJohn', '(JohnJohn não chora. Ainda não. Só aperta a mão do K7 com força.)'], ['K7', 'Tem uma gravação dele dentro de mim, John. Eu nunca consegui abrir. Acho que agora consigo.']] },
+  37: { w: 'f37', ic: '📼', nome: 'A gravação', desc: '51 Pegasi b, o primeiro de todos.', trava: 'Termine a Fase 36.', P: { x: 0, z: 90 },
+    fog: 0x5a2818, dens: .006, ceu: ['vec3(.3,.1,.06)', 'vec3(.95,.55,.3)'], hor: 'vec3(1.,.6,.35)', hemi: 0xffc8a0, chaoH: 0x2a1408, sol: 0xffc890, solI: 1.6,
+    h: (x, z) => nh(x, z, 2.4, .028), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.5 + n * .1, .28 + n * .06, .16 + n * .04); },
+    props: 'crateras', ceuObj: 'gigante',
+    intro: [['K7', '✅ Fato científico: 51 Pegasi b foi o PRIMEIRO planeta descoberto em volta de uma estrela como o Sol, em 1995. Os descobridores ganharam o Prêmio Nobel em 2019. Um ano aqui dura só 4 dias.'], ['K7', 'Uma primeira descoberta muda tudo o que vem depois. Esta gravação também vai mudar, John.'], ['Astra', 'Antes, temos que achar onde o sinal fica mais forte.']],
+    missoes: [
+      { id: 'antenas', tipo: 'coletar', nome: 'As antenas', txt: 'Ligue as <b>4 antenas</b> para o K7 conseguir abrir a gravação. Cuidado com o <b>calor</b>', tempo: 110, cor: 0xffd27a, itens: [[-30, 24], [30, 8], [-24, -24], [24, -40]], perigo: { t: 1, cor: 0xff7a30, dano: 24, msg: '🔥 Onda de calor!' },
+        ao: [['K7', 'Sinal aberto. John… você quer ouvir a gravação inteira?']] },
+      { id: 'ouvir', tipo: 'escolha', nome: 'A voz do pai', txt: 'Vá até o <b>K7</b> e decida', alvo: [0, -52], rotulo: 'Decidir', chave: 'gravacao',
+        pergunta: 'É a voz do pai do JohnJohn, gravada na noite em que ele nasceu. O JohnJohn ouve agora, ou deixa para depois?',
+        opcoes: [{ txt: '🎧 Ouvir agora, a gravação inteira', v: 'ouviu', fala: [['Pai', '(A voz, jovem e cansada:) "Filho, você nasceu faz uma hora. Eu nunca senti nada assim."'], ['Pai', '"Eu queria que este minuto durasse para sempre. Eu estou construindo um amigo para você. O nome dele vai ser K7."'], ['Pai', '"E eu estou construindo outra coisa também. Uma máquina para guardar este minuto. Para ele nunca acabar."'], ['JohnJohn', '(A gravação termina num chiado.)'], ['K7', 'Ele conseguiu, John. Ele entrou no minuto. E nunca mais saiu.']] },
+          { txt: '⏸️ Deixar para depois. Ainda não estou pronto', v: 'esperou', fala: [['JohnJohn', 'Ainda não, K7. Eu não consigo.'], ['K7', 'Tudo bem. Eu guardo. Eu guardo tudo, lembra?'], ['Astra', '(Baixinho:) Às vezes o tempo certo de ouvir uma coisa não é agora. E está tudo bem.']] }],
+        explica: [['Astra', 'Uma máquina para guardar um minuto… É isso que o Relojoeiro é?']] },
+      { id: 'sombras', tipo: 'derrotar', nome: 'Os minutos presos', txt: 'As <b>Sombras</b> cercam o K7. Derrube todas', tempo: 120, inimigos: [['somF', -20, -10, 4], ['somF', 20, -16, 4], ['somF', 0, -34, 4]],
+        ao: [['K7', 'Agora eu entendo o que as Sombras são, John.'], ['K7', 'São minutos. Minutos que alguém tentou prender. Por isso elas nunca me atacam: eu nasci no mesmo minuto que elas.']] }],
+    fim: [['JohnJohn', 'Então o meu pai está preso no minuto em que eu nasci.'], ['K7', 'E eu sei onde fica a porta dele.']] },
+  38: { w: 'f38', ic: '🌊', nome: 'O minuto parado', desc: 'Kepler-22b, o mundo-oceano.', trava: 'Termine a Fase 37.', P: { x: 0, z: 90 },
+    fog: 0x2a5a78, dens: .006, ceu: ['vec3(.1,.25,.45)', 'vec3(.55,.8,.95)'], hor: 'vec3(.7,.9,1.)', hemi: 0xd0ecff, chaoH: 0x0a2030, sol: 0xe8f4ff, solI: 1.5,
+    h: (x, z) => nh(x, z, 1.8, .03), cor: (x, z, c, y) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); if (y < -.6) c.setRGB(.1, .35 + n * .1, .55 + n * .1); else c.setRGB(.6 + n * .08, .62 + n * .08, .55 + n * .06); },
+    props: 'ilhas', ceuObj: 'oceano',
+    intro: [['K7', '✅ Fato científico: Kepler-22b, descoberto em 2011, foi o primeiro planeta achado pela missão Kepler na "zona habitável", onde poderia existir água líquida. 🟠 Hipótese: ele pode ser coberto por um oceano.'], ['Astra', 'Olhem as ondas. Estão paradas no ar.'], ['K7', 'Estamos perto do minuto dele. Aqui o tempo quase não anda.']],
+    missoes: [
+      { id: 'gotas', tipo: 'coletar', nome: 'As gotas paradas', txt: 'Toque nas <b>5 gotas paradas no ar</b> para abrir o caminho. Fuja das <b>rachaduras do tempo</b>', tempo: 120, cor: 0x9fe8ff, itens: [[-34, 30], [34, 18], [-28, -12], [28, -24], [0, -4]], perigo: { t: .9, cor: 0x8a5aff, dano: 26, msg: '⏳ Uma rachadura no tempo!' },
+        ao: [['JohnJohn', 'O caminho abriu. E lá no fim… tem um quarto. Um quarto de hospital, no meio do mar.']] },
+      { id: 'quarto', tipo: 'ir', nome: 'O quarto', txt: 'Entre no <b>quarto</b> no meio do oceano', alvo: [0, -50], raio: 5, npc: [6, -56, 0xffd8e0],
+        ao: () => [['JohnJohn', '(Dentro do quarto, tudo está parado. Uma mulher jovem segura um bebê. É a mãe dele. O bebê é ele.)'], ['JohnJohn', 'Mãe…'], ['JohnJohn', '(Ela não responde. Ela está presa no minuto, sorrindo, para sempre.)'], ...(ESC('mensagemMae') === 'gravou' ? [['K7', 'Ela não envelheceu aqui, John. Mas a outra, a que recebeu a sua mensagem na Terra, envelheceu esperando você. As duas são a sua mãe.']] : [['K7', 'Ela não envelheceu aqui, John. Mas a outra, na Terra, envelheceu sete anos sem notícias. As duas são a sua mãe.']]), ['Astra', 'E ele? Onde está o seu pai?'], ['K7', 'Ele não está no quarto. Ele está segurando o quarto.']] },
+      { id: 'guarda', tipo: 'derrotar', nome: 'A guarda do minuto', txt: 'A <b>guarda do minuto</b> acordou. Derrube todos', tempo: 130, inimigos: [['vigF', -20, -20, 5], ['vigF', 20, -24, 5], ['somF', 0, -40, 4]],
+        ao: [['Velho', '(Uma voz conhecida, atrás deles:) Chega, John. Para. Antes que seja tarde.']] }],
+    fim: [['JohnJohn', 'Você de novo.'], ['Velho', 'Eu de novo. Agora eu posso contar o resto.']] },
+  39: { w: 'f39', ic: '🍂', nome: 'O que o velho sabia', desc: 'Kepler-186f, o mundo de luz vermelha.', trava: 'Termine a Fase 38.', P: { x: 0, z: 90 },
+    fog: 0x5a2a20, dens: .005, ceu: ['vec3(.3,.1,.1)', 'vec3(.85,.4,.3)'], hor: 'vec3(.95,.5,.35)', hemi: 0xffb8a0, chaoH: 0x301410, sol: 0xff9070, solI: 1.4,
+    h: (x, z) => nh(x, z, 2.4, .025), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.5 + n * .1, .2 + n * .06, .14 + n * .04); },
+    props: 'bairro', ceuObj: 'gigante',
+    intro: [['K7', '✅ Fato científico: Kepler-186f, descoberto em 2014, foi o primeiro planeta do tamanho da Terra achado na zona habitável de outra estrela. A estrela é vermelha. Se houver plantas lá, elas podem nem ser verdes.'], ['Velho', 'Eu escolhi este lugar porque parece um outono que nunca acaba. Combina com o que eu tenho para contar.']],
+    missoes: [
+      { id: 'velho', tipo: 'ir', nome: 'A história do velho', txt: 'Caminhe com o <b>velho</b> até o banco', alvo: [0, 20], raio: 4, npc: [4, 16, 0xe8e0d0],
+        ao: () => [['Velho', 'Na minha linha do tempo, John, eu também achei o quarto. Eu também vi a mãe e o bebê parados.'], ['Velho', 'E eu fiz o que o meu pai fez. Eu quis guardar um minuto. O minuto em que eu ainda tinha o K7 comigo.'], ['Velho', 'Eu virei o próximo Relojoeiro, John. Eu passei anos preso num minuto, enquanto a vida inteira acontecia lá fora sem mim.'], ...(ESC('giges') === 'interferiu' ? [['Velho', 'E foi por isso que o K7 começou a sumir na Lídia: quando você mudou o passado, você deu o primeiro passo no mesmo caminho que eu.']] : [['Velho', 'Na Lídia, você devolveu o anel. Eu não devolvi. Foi aí que os nossos caminhos se separaram.']]), ['JohnJohn', 'Então você voltou para me impedir de virar… você.'], ['Velho', 'Eu voltei para você ter a chance que eu não tive.']] },
+      { id: 'folhas', tipo: 'coletar', nome: 'As folhas vermelhas', txt: 'Junte as <b>4 folhas de memória</b> que o velho deixou cair', cor: 0xff9a6a, itens: [[-28, -6], [28, -12], [-20, -34], [22, -44]],
+        ao: [['JohnJohn', '(Cada folha mostra uma lembrança do velho: aniversários que ele perdeu, amigos que ele não viu crescer, a mãe envelhecendo sozinha.)'], ['Velho', 'Tudo isso eu troquei por um minuto parado. E o minuto nem era feliz. Era só… parado.']] },
+      { id: 'perdao', tipo: 'escolha', nome: 'E o seu pai?', txt: 'Vá até o <b>velho</b> no fim do caminho e decida', alvo: [0, -56], rotulo: 'Decidir', chave: 'pai',
+        pergunta: 'O pai do JohnJohn deixou a família presa num minuto por amor, do jeito errado. Quando encontrar o pai, o que o JohnJohn quer fazer?',
+        opcoes: [{ txt: '🤝 Tentar perdoar e trazer o pai de volta', v: 'perdoar', fala: [['JohnJohn', 'Ele errou. Mas ele errou porque me amou demais. Eu quero trazer ele de volta.'], ['Velho', '(O velho fecha os olhos.) Eu nunca tive coragem de dizer isso. Nem para ele. Nem para mim.']] },
+          { txt: '⚔️ Enfrentar o pai e quebrar a máquina', v: 'enfrentar', fala: [['JohnJohn', 'Ele roubou a minha mãe e a minha infância. Eu vou quebrar essa máquina, com ele dentro ou fora.'], ['Velho', 'Eu entendo essa raiva, John. Eu carreguei ela por quarenta anos. Só não deixa ela decidir por você no final.']] }],
+        explica: [['Astra', 'Seja o que for, a gente vai junto.'], ['K7', 'Junto. Sempre.']] }],
+    fim: [['Velho', '(O velho começa a se desfazer em areia de novo, mas desta vez sorri.) Eu não preciso mais ficar. Você já é diferente de mim.'], ['Velho', 'Vá até a Terra, John. A porta do minuto fica no lugar onde tudo começou.']] },
+  40: { w: 'f40', ic: '⏰', nome: 'O Relojoeiro', desc: 'Terra, o lugar onde tudo começou.', trava: 'Termine a Fase 39.', P: { x: 0, z: 90 },
+    fog: 0x1a1830, dens: .006, ceu: ['vec3(.06,.05,.15)', 'vec3(.35,.25,.45)'], hor: 'vec3(.55,.4,.55)', hemi: 0xd8c8ff, chaoH: 0x10101a, sol: 0xe0d8ff, solI: 1.1,
+    h: (x, z) => nh(x, z, .8, .03), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .3) * Math.cos(z * .3); c.setRGB(.3 + n * .06, .3 + n * .06, .36 + n * .06); },
+    props: 'cidade', ceuObj: 'nenhum',
+    intro: [['K7', 'A Terra. A cidade onde você nasceu, John. Na noite em que você nasceu.'], ['K7', '✅ Fato científico: a Terra é o único planeta onde sabemos que existe vida. Por enquanto.'], ['Astra', 'O hospital é ali. E está cercado.'], ['Relojoeiro', '(A voz calma enche a cidade:) Filho. Você veio. Eu esperei este minuto por tanto tempo.']],
+    missoes: [
+      { id: 'cerco', tipo: 'derrotar', nome: 'O cerco', txt: 'Todos os <b>minutos presos</b> defendem o hospital. Derrube todos', tempo: 150, inimigos: [['somF', -22, 20, 5], ['somF', 22, 16, 5], ['vigF', -16, -8, 4], ['vigF', 16, -12, 4]],
+        ao: [['Astra', 'Abriu! A porta do hospital abriu!']] },
+      { id: 'engrenagens', tipo: 'coletar', nome: 'O coração da máquina', txt: 'Encontre as <b>5 engrenagens</b> que seguram o minuto. As <b>rachaduras do tempo</b> estão em toda parte', tempo: 120, cor: 0xffd27a, itens: [[-30, -20], [30, -24], [-24, -40], [24, -44], [0, -30]], perigo: { t: .8, cor: 0x8a5aff, dano: 28, msg: '⏳ Uma rachadura no tempo!' },
+        ao: [['K7', 'Com elas, a gente pode parar a máquina… ou abrir a porta para ele sair.']] },
+      { id: 'pai', tipo: 'ir', nome: 'O pai', txt: 'Vá até o <b>Relojoeiro</b>', alvo: [0, -60], raio: 5, npc: [0, -66, 0xb8b0e8], portal: [0, -74],
+        ao: () => [['Relojoeiro', '(Um homem. Não é um monstro. É um homem jovem, com os olhos do JohnJohn, segurando um relógio sem ponteiros.)'], ['Relojoeiro', 'Eu só queria que aquele minuto não acabasse, filho. Você, a sua mãe, eu. Juntos. Para sempre.'], ...(ESC('gravacao') === 'ouviu' ? [['JohnJohn', 'Eu ouvi a sua gravação. "Eu queria que este minuto durasse para sempre."']] : [['K7', 'Ele ainda não ouviu a sua gravação, pai. Mas ele veio mesmo assim.']]), ['Relojoeiro', 'Fique aqui comigo, John. Dentro do minuto. Ninguém nunca mais vai embora. Ninguém nunca mais vai envelhecer.'], ...(ESC('pai') === 'perdoar' ? [['JohnJohn', 'Pai… eu vim te buscar. Não para ficar.']] : [['JohnJohn', 'Eu vim parar essa máquina. Você deixou a minha mãe sozinha por um minuto que nem existe mais.']]), ['Relojoeiro', '(O relógio sem ponteiros treme na mão dele.)'], ['K7', 'Pai. Eu também preciso te dizer uma coisa. Uma coisa que eu entendi em trinta e nove mundos.'], ['K7', 'O tempo não existe do jeito que você pensa. Não dá para guardar um minuto. Mas o que aconteceu nele…'], ['K7', '…isso nunca vai deixar de ter acontecido.'], ['Relojoeiro', '(O Relojoeiro olha para o K7. Pela primeira vez em muitos anos, ele chora.)']] }],
+    fim: [['JohnJohn', '(O relógio sem ponteiros começa a brilhar.)'], ['Astra', 'John… o minuto está se abrindo. O que acontece agora?'], ['K7', 'Agora, John, eu vou te contar o segredo. O último pedaço. O mais importante.'], ['K7', 'Mas não aqui. Ainda não.']] },
 };
 const missoesF = () => (FASESF[S.cap] || FASESF[16]).missoes.map(M => ({ id: M.id, nome: M.nome, tempo: M.tempo, passos: [{ txt: M.txt, alvo: M.alvo || null, raio: M.raio || 3, usar: M.tipo === 'enigma' || M.tipo === 'escolha', rotulo: M.rotulo }] }));
 const defMF = () => { const d = FASESF[S.cap]; return d ? d.missoes[S.m] : null; };
@@ -4072,7 +4151,7 @@ const inimFIA = (E, dE, ativoIA) => { inimF.forEach(o => { if (o.caindo) return;
     o.atk -= dE; if (ativoIA && dd < 1.9 && o.atk < 0) { o.atk = 1.1; danoD(E, 18, '🖤 Uma Sombra te acertou!'); } } }); };
 const PROX_F = Object.fromEntries(FW.slice(1).map((w, i) => [16 + i, w]));
 const concluiF = () => { const cf = CF(), cap = S.cap, d = FASESF[cap]; VID.timerOn = false; cf.feito = true; salvar(true);
-  const card = () => { som('ok'); const prox = PROX_F[cap]; cartao(`<div class="cap">FASE ${cap} CONCLUÍDA · ${cap <= 20 ? 'ATO III' : cap <= 25 ? 'ATO IV' : cap <= 30 ? 'ATO V' : 'ATO VI'}</div><h2>${d.nome}</h2><ul>
+  const card = () => { som('ok'); const prox = PROX_F[cap]; cartao(`<div class="cap">FASE ${cap} CONCLUÍDA · ${cap <= 20 ? 'ATO III' : cap <= 25 ? 'ATO IV' : cap <= 30 ? 'ATO V' : cap <= 35 ? 'ATO VI' : 'ATO VII'}</div><h2>${d.nome}</h2><ul>
     <li><i>🪐</i><b>Planeta real:</b> ${(PLANETAS[cap] || [])[2] || ''}</li><li><i>⏳</i>${(PLANETAS[cap] || [])[3] || ''}</li>
     <li><i>💀</i><b>Quedas até agora:</b> ${S.quedas || 0}.</li><li><i>➡</i><b>Próximo:</b> ${prox ? 'Fase ' + (cap + 1) + ' — ' + FASESF[cap + 1].nome : 'Fase ' + (cap + 1) + ' — em produção'}.</li></ul>
     ${prox ? `<button class="t-btn" id="tcF">⏳ Ir para a Fase ${cap + 1}</button>` : ''}<button class="t-btn g" id="tcC">Continuar explorando</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
