@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 25 · módulo terra.js · versão 3.10.0 (Atos III e IV: Fases 16 a 25)
+// ETERNUM · Fases 1 a 30 · módulo terra.js · versão 3.11.0 (Atos III a V: Fases 16 a 30)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -2189,11 +2189,11 @@ const painelNav = () => {
     ${linha('forja', '🌋', 'A Forja de Titan', 'Rios de lava e o exército de ferro.', 'Liberte a prisioneira de Nihil primeiro.', !!(S.c13 && S.c13.feito) || S.cap >= 14)}
     ${linha('trono', '👑', 'O Trono do Overlord', 'O centro do universo dele, sobre o nada.', 'Só o Titan sabe onde fica.', !!(S.c14 && S.c14.feito) || S.cap >= 15)}
     ${FW.map(w => { const c = capF(w), d = FASESF[c]; return linha(w, d.ic, 'Fase ' + c + ' · ' + d.nome, d.desc, d.trava, S.cap >= c || (c === 16 ? !!(S.c15 && S.c15.feito) : !!(S['cf' + (c - 1)] && S['cf' + (c - 1)].feito))); }).join('')}
-    <div class="t-it"><b class="ic">⏳</b><div><b>Fase 26</b><small>${S.cf25 && S.cf25.feito ? 'Lídia, cerca de 700 a.C. Em produção.' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
+    <div class="t-it"><b class="ic">⏳</b><div><b>Fase 31</b><small>${S.cf30 && S.cf30.feito ? 'O que é o tempo? Em produção.' : 'Desconhecido.'}</small><em class="eq" style="color:#ff8a8a">🔒 em breve</em></div></div>
   </div><button class="t-btn g" id="tpX">Fechar</button>`);
   $('tpX').onclick = fechaCartao; ui.tCardC.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { fechaCartao(); partir(b.dataset.d); });
 };
-const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord', f16: 'A lua que talvez exista', f17: 'O mundo de vapor', f18: 'O planeta oceano', f19: 'Matusalém', f20: 'O planeta de diamante', f21: 'Sete anos depois', f22: 'Ninguém me reconhece', f23: 'O impossível', f24: 'O sinal que não deveria existir', f25: 'A decisão' };
+const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord', f16: 'A lua que talvez exista', f17: 'O mundo de vapor', f18: 'O planeta oceano', f19: 'Matusalém', f20: 'O planeta de diamante', f21: 'Sete anos depois', f22: 'Ninguém me reconhece', f23: 'O impossível', f24: 'O sinal que não deveria existir', f25: 'A decisão', f26: 'A Lídia antiga', f27: 'A fenda', f28: 'Invisível', f29: 'Cronos', f30: 'O velho do anel' };
 const partir = dest => {
   const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6) || (dest === 'aurelia' && S.cap === 7) || (dest === 'cronos' && S.cap === 8) || (dest === 'limite' && S.cap === 9) || (dest === 'quietus' && S.cap === 10) || (dest === 'colosso' && S.cap === 11) || (dest === 'nihil' && S.cap === 12) || (dest === 'forja' && S.cap === 13) || (dest === 'trono' && S.cap === 14) || (FW.includes(dest) && S.cap === capF(dest) - 1); ampInicio(dest, novoCap ? CAP_MUNDO[dest] : 0, 4.5); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
   espaco.on = true; viagem = { t: 0, dest, novoCap, v: S.nave && S.nave.motor ? .55 : 1 }; titulo(viagem.v < 1 ? 'SALTO DE DOBRA' : 'SALTO ESPACIAL', 'Destino: ' + NOMES_D[dest], 3);
@@ -3229,9 +3229,9 @@ const atualizaColosso = dt => { if (tremorCd > 0) tremorCd -= dt;
 // ================= CAPÍTULOS 13 A 15 — A SEGUNDA SAGA: O UNIVERSO DO OVERLORD =================
 // Daqui em diante o jogo fica MAIS DIFÍCIL: barra de vida própria, inimigos mais fortes e mais rápidos,
 // missões com tempo e, se a vida acabar, você volta ao começo da missão (checkpoint).
-const NOVOS = ['nihil', 'forja', 'trono', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25'];
+const NOVOS = ['nihil', 'forja', 'trono', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25', 'f26', 'f27', 'f28', 'f29', 'f30'];
 const novoMundo = () => NOVOS.includes(MUNDO);
-const CAP_DE = { nihil: 13, forja: 14, trono: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25 }, POSK = { nihil: 'posN', forja: 'posF', trono: 'posT', f16: 'posf16', f17: 'posf17', f18: 'posf18', f19: 'posf19', f20: 'posf20', f21: 'posf21', f22: 'posf22', f23: 'posf23', f24: 'posf24', f25: 'posf25' }, CHAVE = { nihil: 'c13', forja: 'c14', trono: 'c15', f16: 'cf16', f17: 'cf17', f18: 'cf18', f19: 'cf19', f20: 'cf20', f21: 'cf21', f22: 'cf22', f23: 'cf23', f24: 'cf24', f25: 'cf25' };
+const CAP_DE = { nihil: 13, forja: 14, trono: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30 }, POSK = { nihil: 'posN', forja: 'posF', trono: 'posT', f16: 'posf16', f17: 'posf17', f18: 'posf18', f19: 'posf19', f20: 'posf20', f21: 'posf21', f22: 'posf22', f23: 'posf23', f24: 'posf24', f25: 'posf25', f26: 'posf26', f27: 'posf27', f28: 'posf28', f29: 'posf29', f30: 'posf30' }, CHAVE = { nihil: 'c13', forja: 'c14', trono: 'c15', f16: 'cf16', f17: 'cf17', f18: 'cf18', f19: 'cf19', f20: 'cf20', f21: 'cf21', f22: 'cf22', f23: 'cf23', f24: 'cf24', f25: 'cf25', f26: 'cf26', f27: 'cf27', f28: 'cf28', f29: 'cf29', f30: 'cf30' };
 const DIFICIL = () => !!S && S.cap >= 13 && novoMundo();
 const PN = { x: 0, z: 92 }, PF = { x: 0, z: 95 }, PT = { x: 0, z: 96 };
 const C13 = () => S.c13 || (S.c13 = novoC13());
@@ -3624,10 +3624,15 @@ const PLANETAS = {
   23: ['f23', 'O impossível', 'Mercúrio · Sistema Solar · a cerca de 3 minutos-luz do Sol', 'A órbita de Mercúrio foi a primeira prova de que a gravidade curva o tempo e o espaço, como Einstein calculou em 1915.'],
   24: ['f24', 'O sinal que não deveria existir', 'Netuno e sua lua Tritão · Sistema Solar · a cerca de 4 horas-luz do Sol', 'Netuno foi encontrado por cálculo antes de ser visto, em 1846. A luz do Sol leva umas 4 horas para chegar até aqui.'],
   25: ['f25', 'A decisão', 'LHS 1140 b · descoberto em 2017 · a cerca de 49 anos-luz', 'A luz que chega hoje à Terra saiu daqui por volta de 1977. Diante do anel, o passado nunca pareceu tão perto.'],
+  26: ['f26', 'A Lídia antiga', 'Terra · cerca de 700 a.C.', 'Estrelas que estão a uns 2.700 anos-luz mandaram, nesta mesma época, a luz que só hoje chega aos nossos olhos.'],
+  27: ['f27', 'A fenda', 'Vênus · Sistema Solar · visível a olho nu', 'Em Vênus, um dia (uma volta em torno de si) dura mais que um ano inteiro: 243 dias contra 225. Lá o tempo parece andar ao contrário do que esperamos.'],
+  28: ['f28', 'Invisível', 'Júpiter · Sistema Solar · visível a olho nu', 'Um dia em Júpiter dura menos de 10 horas. Em 1610, Galileu viu quatro luas em volta dele, e o céu nunca mais foi o mesmo.'],
+  29: ['f29', 'Cronos', 'Saturno · Sistema Solar · visível a olho nu', 'Os gregos o chamavam de Cronos, o deus do tempo. Ele leva quase 30 anos para dar uma volta no Sol.'],
+  30: ['f30', 'O velho do anel', 'Marte · Sistema Solar · visível a olho nu', 'Um dia em Marte dura 24 horas e 37 minutos, quase igual ao nosso. Mas um ano dura 687 dias.'],
   20: ['f20', 'O planeta de diamante', 'PSR J1719−1438 b · descoberto em 2011 · a cerca de 4.000 anos-luz', 'Gira em volta de um pulsar que dá cerca de 173 voltas por segundo. Daqui, o tempo vai dar um salto.'],
   15: ['trono', 'O Trono do Overlord', 'HD 189733 b · descoberto em 2005 · a cerca de 64 anos-luz', 'Aqui os ventos passam de milhares de km/h e chove vidro de lado. A luz que chega hoje à Terra saiu daqui por volta de 1962.'],
 };
-const CAP_MUNDO = { f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
+const CAP_MUNDO = { f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
 const AMP = { on: false, t: 0, min: 3, dest: 'terra', cap: 0, fase: 0, el: null, falha: 0 };
 const ampEl = () => { if (AMP.el && AMP.el.isConnected) return AMP.el; const d = document.createElement('div'); d.id = 'ampulhetaFase';
   d.innerHTML = `<style>
@@ -3663,8 +3668,8 @@ const ampTick = dt => { if (!AMP.on || AMP.cartao) return; AMP.t += dt; if (!via
 // ================= FASES 16 A 20 — ATO III: O PRIMEIRO RELOJOEIRO =================
 // Motor de fases por dados: cada fase é um planeta real, com 3 missões (ir, coletar, derrotar, enigma ou escolha).
 // Regra da história: sempre separar ✅ comprovado · 🟡 teoricamente possível · 🟠 hipótese · 🎮 ficção do jogo.
-const FW = ['f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25'];
-const ULT_F = 25;
+const ULT_F = 30;
+const FW = Array.from({ length: ULT_F - 15 }, (_, i) => 'f' + (16 + i));
 const FL = v => typeof v === 'function' ? v() : (v || []); // falas que mudam conforme as escolhas
 const ESC = k => (S.escolhas || {})[k];
 const ehF = () => FW.includes(MUNDO);
@@ -3835,6 +3840,78 @@ const FASESF = {
           { txt: '🤝 Estender a mão para o K7', v: 'juntos', fala: [['JohnJohn', 'Eu não vou sem você, K7. Nunca fui. Vem comigo?'], ['K7', '(K7 olha para a mão de JohnJohn por muito tempo.) …Você é teimoso igualzinho à sua mãe.'], ['K7', '(Ele segura a mão do menino.) Juntos. Sempre.'], ['Astra', 'E eu vou com vocês. O futuro pode esperar um pouco.']] }],
         explica: [['K7', '(O anel engole os três numa luz dourada, como areia caindo para cima.)']] }],
     fim: [['JohnJohn', '(Silêncio. Cheiro de terra seca. Vozes numa língua antiga. Um céu sem nenhum avião.)'], ['K7', 'John… estamos na Terra. Na região da Lídia. Pelos meus cálculos, por volta do ano 700 antes de Cristo.'], ['JohnJohn', 'O que tem na Lídia, há 2.700 anos?'], ['Astra', '(Astra aponta: um jovem pastor, sozinho, segurando algo que brilha no dedo.)'], ['K7', '…Um rei que ainda não é rei.']] },
+  26: { w: 'f26', ic: '🏺', nome: 'A Lídia antiga', desc: 'Terra, por volta de 700 a.C.', trava: 'Termine a Fase 25.', P: { x: 0, z: 90 },
+    fog: 0xd8c8a0, dens: .004, ceu: ['vec3(.45,.65,.92)', 'vec3(.92,.86,.72)'], hor: 'vec3(.95,.85,.65)', hemi: 0xfff0d0, chaoH: 0x6a5a30, sol: 0xfff0c8, solI: 2.2,
+    h: (x, z) => nh(x, z, 2.4, .022), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.62 + n * .1, .54 + n * .08, .28 + n * .05); },
+    props: 'antigo', ceuObj: 'nenhum',
+    intro: [['JohnJohn', 'Nenhum fio. Nenhum barulho de carro. Só vento, cabras e… sinos.'], ['K7', '✅ Fato histórico: estamos na Lídia, um reino real, onde hoje fica a Turquia. Os lídios estão entre os primeiros povos a usar moedas.'], ['Astra', 'E aquele pastor? O que olhamos do outro lado do anel. Está descendo o morro.'], ['K7', 'Vamos segui-lo. Sem ser vistos. E sem TOCAR em nada. Qualquer coisa que mudarmos aqui pode mudar tudo lá na frente.']],
+    missoes: [
+      { id: 'mercado', tipo: 'ir', nome: 'O mercado', txt: 'Vá até o <b>mercador</b> e pergunte sobre o pastor', alvo: [-26, 30], raio: 4, npc: [-26, 26, 0xe8b070],
+        ao: [['Mercador', 'O pastor do rei? Chama-se Giges. Bom rapaz, mas pobre como um gafanhoto.'], ['Mercador', 'Hoje cedo a terra tremeu e as ovelhas fugiram para o vale. Ele foi atrás delas.'], ['K7', '(K7, bem baixinho:) A terra tremeu… exatamente como na lenda.']] },
+      { id: 'pegadas', tipo: 'coletar', nome: 'As pegadas', txt: 'Siga as <b>4 marcas do pastor</b> até o vale', cor: 0xffe0a0, itens: [[-10, 10], [8, -6], [-6, -22], [6, -38]],
+        ao: [['Astra', 'As pegadas acabam na beira do vale. Ele desceu.'], ['K7', 'Antes de seguir, John, você precisa saber de onde vem a lenda que vamos ver.']] },
+      { id: 'lenda', tipo: 'enigma', nome: 'Quem contou a lenda?', txt: 'Responda ao <b>K7</b> sobre a lenda do anel', alvo: [6, -46], rotulo: 'Ouvir o K7 junto à pedra antiga',
+        pergunta: 'Qual filósofo grego contou a história do anel que deixa alguém invisível?',
+        opcoes: ['Platão, no livro A República', 'Homero, na Odisseia', 'Aristóteles, na Física'], certa: 0,
+        dica: 'É o mesmo filósofo da famosa "Caverna".',
+        explica: [['K7', 'Platão. No livro A República, um personagem chamado Gláucon conta a lenda do pastor Giges e do anel.'], ['K7', '✅ Fato histórico: Giges existiu e foi rei da Lídia, por volta de 680 a.C. O historiador Heródoto conta como ele chegou ao trono, mas SEM anel mágico.'], ['K7', '🎮 Lenda: o anel da invisibilidade é um mito que Platão usou para fazer uma pergunta: uma pessoa só é justa porque tem medo de ser vista?'], ['JohnJohn', 'E se a lenda… for verdade?'], ['K7', 'Então estamos prestes a ver o que nenhum historiador viu.']] }],
+    fim: [['Astra', 'Olhem. A terra está rachando de novo.'], ['K7', 'É agora.']] },
+  27: { w: 'f27', ic: '💍', nome: 'A fenda', desc: 'O vale onde a terra se abriu.', trava: 'Termine a Fase 26.', P: { x: 0, z: 90 },
+    fog: 0xc8b090, dens: .005, ceu: ['vec3(.55,.5,.7)', 'vec3(.95,.75,.55)'], hor: 'vec3(1.,.8,.6)', hemi: 0xffe8d0, chaoH: 0x5a4a28, sol: 0xffd8a8, solI: 1.8,
+    h: (x, z) => { let h = nh(x, z, 2, .025); const d = Math.abs(x + Math.sin(z * .05) * 6); if (z < -20 && z > -70 && d < 5) h -= (1 - d / 5) * 7; return h; },
+    cor: (x, z, c, y) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); if (y < -1) c.setRGB(.25, .2, .16); else c.setRGB(.58 + n * .08, .5 + n * .07, .3 + n * .05); },
+    props: 'antigo', ceuObj: 'nenhum',
+    intro: [['K7', 'Vênus apareceu no céu do entardecer. ✅ Os babilônios já anotavam os movimentos de Vênus em tábuas de barro há milênios.'], ['JohnJohn', 'O chão está tremendo!'], ['Astra', 'E não estamos sozinhos. As Sombras atravessaram o anel atrás de nós!']],
+    missoes: [
+      { id: 'sombras', tipo: 'derrotar', nome: 'As sombras no vale', txt: 'As <b>Sombras</b> querem chegar ao anel antes de Giges. Derrube todas', tempo: 110, inimigos: [['somF', -16, 20, 3], ['somF', 16, 14, 3], ['vigF', 0, -4, 2]],
+        ao: [['K7', 'Elas não queriam nos ferir. Queriam o anel. O Relojoeiro sabe o que tem lá embaixo.']] },
+      { id: 'fenda', tipo: 'ir', nome: 'A fenda', txt: 'Chegue à beira da <b>fenda</b> com cuidado: a terra ainda treme', alvo: [0, -16], raio: 5, perigo: { t: 1.2, cor: 0xc89050, dano: 24, msg: '🌍 Tremor! O chão rachou!' },
+        ao: [['JohnJohn', '(Lá embaixo, na fenda, o pastor Giges acha um enorme cavalo de bronze, oco, com portinholas.)'], ['JohnJohn', '(Dentro, um corpo de gigante. E, no dedo dele, um anel de ouro.)'], ['Astra', 'Igual ao texto de Platão. Palavra por palavra.'], ['K7', 'John… ninguém nunca encontrou esse cavalo. 🎮 Na história real ele não existe. Mas aqui ele existe.']] },
+      { id: 'giges', tipo: 'ir', nome: 'O pastor e o anel', txt: 'Siga <b>Giges</b> até a reunião dos pastores', alvo: [20, -56], raio: 5, npc: [20, -60, 0xd8b890],
+        ao: [['Giges', '(Giges senta com os outros pastores. Sem perceber, gira a pedra do anel para dentro da mão.)'], ['JohnJohn', '(E desaparece. Os outros pastores continuam falando dele como se ele tivesse ido embora.)'], ['Giges', '(Ele gira o anel de volta. Reaparece. Os olhos dele brilham de um jeito diferente.)'], ['K7', 'Ele entendeu o poder que tem na mão.'], ['Giges', '(Com o susto de ver JohnJohn, Giges tropeça. O anel escorrega do dedo dele e rola até os pés do menino.)'], ['Astra', 'John… o anel está com VOCÊ.']] }],
+    fim: [['K7', 'Não coloque, John.'], ['JohnJohn', '(O anel é quente, como se tivesse um coração.)'], ['K7', 'John. Por favor. Não coloque.']] },
+  28: { w: 'f28', ic: '👁️', nome: 'Invisível', desc: 'O palácio do rei Candaules.', trava: 'Termine a Fase 27.', P: { x: 0, z: 90 },
+    fog: 0x7a6a8a, dens: .006, ceu: ['vec3(.2,.2,.4)', 'vec3(.55,.4,.45)'], hor: 'vec3(.75,.55,.5)', hemi: 0xe8d8ff, chaoH: 0x3a3028, sol: 0xffe0c0, solI: 1.2,
+    h: (x, z) => nh(x, z, .6, .03), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .3) * Math.cos(z * .3); const piso = Math.abs(x) < 26 && z < 10 && z > -80; c.setRGB(piso ? .78 + n * .06 : .55 + n * .08, piso ? .72 + n * .05 : .48 + n * .06, piso ? .62 + n * .05 : .3); },
+    props: 'antigo', ceuObj: 'nenhum',
+    intro: [['JohnJohn', '(JohnJohn gira o anel. As próprias mãos somem diante dos olhos dele.)'], ['JohnJohn', 'K7… eu não me vejo. Ninguém me vê.'], ['K7', '🎮 Ficção do jogo. Mas a pergunta é real: o que você faz quando ninguém está olhando?'], ['K7', '(No céu, Júpiter brilha forte. ✅ Galileu viu quatro luas em volta dele em 1610 e mudou para sempre o que sabíamos sobre o céu.)']],
+    missoes: [
+      { id: 'palacio', tipo: 'coletar', nome: 'O palácio', txt: 'Invisível, entre no <b>palácio</b> e encontre os <b>3 pergaminhos</b> do rei. Os guardas não te veem, mas não encoste neles', cor: 0xf0e0b0, itens: [[-18, 0], [18, -18], [0, -40]],
+        ao: [['K7', 'Os pergaminhos contam: Giges vai virar guarda do rei Candaules… e, um dia, tomar o trono dele.'], ['JohnJohn', 'Então eu SEI o que vai acontecer. Eu sei que o rei vai morrer.']] },
+      { id: 'trono', tipo: 'ir', nome: 'A sala do trono', txt: 'Vá até a <b>sala do trono</b>', alvo: [0, -60], raio: 5, npc: [6, -66, 0xffd27a],
+        ao: [['Rei Candaules', '(O rei ri com os conselheiros, sem saber de nada. Parece um homem comum. Cansado. Gentil com os filhos.)'], ['JohnJohn', 'Ele não é um vilão, K7. É só um pai.'], ['K7', 'E a história diz que ele vai cair. Isso já aconteceu, John. Há 2.700 anos.'], ['Astra', 'Ou ainda não aconteceu. Depende de onde você está olhando.']] },
+      { id: 'escolha', tipo: 'escolha', nome: 'O que fazer com o anel', txt: 'Você está <b>invisível</b> diante do rei. <b>Decida</b>', alvo: [6, -62], rotulo: 'Decidir', chave: 'giges',
+        pergunta: 'Com o anel, JohnJohn poderia avisar o rei, mudar a história e salvar uma vida. Ou poderia não interferir e deixar a história seguir como foi. Ninguém nunca saberia. O que ele faz?',
+        opcoes: [{ txt: '🛡️ Usar o anel para salvar o rei (mudar a história)', v: 'interferiu', fala: [['JohnJohn', '(Invisível, JohnJohn sussurra no ouvido do rei: "Cuidado com o pastor do anel.")'], ['Rei Candaules', '(O rei estremece e olha em volta. Não vê ninguém. Mas manda dobrar a guarda.)'], ['K7', 'John… o que você fez…'], ['JohnJohn', 'Eu salvei uma vida, K7.'], ['K7', '(K7 olha para as próprias mãos. Por um instante, elas parecem… transparentes.)']] },
+          { txt: '🙏 Não interferir e devolver o anel à fenda', v: 'devolveu', fala: [['JohnJohn', '(JohnJohn tira o anel. Volta a ser visto. Ninguém percebe.)'], ['JohnJohn', 'O passado não é meu para consertar. Mesmo sabendo. Mesmo doendo.'], ['K7', 'Essa foi a coisa mais difícil que eu já te vi fazer.'], ['JohnJohn', '(Mais tarde, JohnJohn joga o anel de volta na fenda. Por muito tempo, ele não fala nada.)']] }],
+        explica: [['Astra', 'Platão perguntou o que um homem faria se ninguém pudesse vê-lo. Agora nós sabemos o que VOCÊ faz.']] }],
+    fim: () => ESC('giges') === 'interferiu' ? [['K7', 'John… está acontecendo alguma coisa comigo.'], ['JohnJohn', 'K7?! Você está… piscando!']] : [['K7', 'John… está acontecendo alguma coisa comigo. Mesmo sem mudarmos nada.'], ['JohnJohn', 'K7?! Você está… piscando!'], ['Astra', 'Só de estarmos aqui, já mudamos alguma coisa.']] },
+  29: { w: 'f29', ic: '🪐', nome: 'Cronos', desc: 'O tempo começa a cobrar a conta.', trava: 'Termine a Fase 28.', P: { x: 0, z: 90 },
+    fog: 0x3a3050, dens: .007, ceu: ['vec3(.25,.18,.4)', 'vec3(.05,.03,.1)'], hor: 'vec3(.6,.45,.35)', hemi: 0xd8c8ff, chaoH: 0x201828, sol: 0xffd8a0, solI: 1.1,
+    h: (x, z) => nh(x, z, 2.2, .03), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2 + .7) * Math.cos(z * .2); c.setRGB(.36 + n * .1, .3 + n * .08, .42 + n * .1); },
+    props: 'ruinas', ceuObj: 'saturno',
+    intro: [['K7', 'Saturno… os gregos o chamavam de Cronos, o deus do tempo. ✅ É o planeta mais lento que se vê a olho nu: leva quase 30 anos para dar uma volta no Sol.'], ['JohnJohn', 'K7, fica comigo. Você está sumindo e voltando.'], ['K7', '🟠 Hipótese física: se mudarmos o passado, talvez o futuro que conhecemos deixe de existir. 🎮 No jogo, está acontecendo. Comigo.'], ['Astra', 'Os fios do tempo estão se soltando. Se juntarmos os fios, talvez a gente segure o K7.']],
+    missoes: [
+      { id: 'fios', tipo: 'coletar', nome: 'Os fios do tempo', txt: 'Junte os <b>4 fios do tempo</b> antes que o K7 desapareça. Fuja das <b>rachaduras do tempo</b>', tempo: 100, cor: 0xb48cff, itens: [[-40, 30], [40, 10], [-30, -30], [30, -44]], perigo: { t: 1, cor: 0x8a5aff, dano: 24, msg: '⏳ Uma rachadura no tempo!' },
+        ao: [['K7', 'Estou mais firme… mas não por muito tempo, John.']] },
+      { id: 'sombras', tipo: 'derrotar', nome: 'Os caçadores do tempo', txt: 'As <b>Sombras</b> querem cortar os fios. Proteja o K7', tempo: 110, inimigos: [['somF', -16, -10, 4], ['somF', 16, -20, 3], ['vigF', 0, -40, 2]],
+        ao: [['Astra', 'Os fios estão seguros!']] },
+      { id: 'verdade', tipo: 'ir', nome: 'O que o K7 escondia', txt: 'Vá até o <b>K7</b>, perto do anel', alvo: [0, -56], raio: 5, portal: [0, -70],
+        ao: () => [['K7', 'John, eu preciso te contar uma coisa antes que eu suma de vez.'], ['K7', 'Quando a sua mãe me deu para você, no dia em que você nasceu… ela disse uma frase. Eu ouvi. Eu sempre ouvi tudo.'], ['JohnJohn', 'Que frase?'], ['K7', '"Que você nunca fique sozinho. Nem quando eu não estiver mais aqui."'], ['JohnJohn', 'K7… por que você está me dizendo isso agora?'], ['K7', 'Porque eu ainda não sei se vou estar aqui na próxima fase.'], ...(ESC('giges') === 'interferiu' ? [['Astra', 'O rei que você salvou… mudou a história da Lídia. E alguma coisa, em algum lugar dessa corrente, liga a Lídia ao K7.']] : [['Astra', 'Nós não mudamos nada… e mesmo assim o tempo está reagindo. Tem alguém mexendo nos fios, JohnJohn. Alguém além de nós.']])] }],
+    fim: [['JohnJohn', 'Alguém está do outro lado do anel. Eu sinto.'], ['K7', 'Então vamos ver quem é. Juntos. Enquanto eu ainda consigo.']] },
+  30: { w: 'f30', ic: '🔴', nome: 'O velho do anel', desc: 'Marte, e alguém esperando.', trava: 'Termine a Fase 29.', P: { x: 0, z: 90 },
+    fog: 0xb07850, dens: .006, ceu: ['vec3(.85,.62,.42)', 'vec3(.45,.25,.18)'], hor: 'vec3(.9,.65,.45)', hemi: 0xffd8b8, chaoH: 0x4a2818, sol: 0xfff0e0, solI: 1.6,
+    h: (x, z) => nh(x, z, 2.6, .028), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.62 + n * .1, .32 + n * .06, .2 + n * .04); },
+    props: 'crateras', ceuObj: 'nenhum',
+    intro: [['K7', 'Marte. ✅ Um dia aqui dura 24 horas e 37 minutos, quase igual ao da Terra. Mas um ano dura 687 dias.'], ['Astra', 'O anel nos jogou aqui. E tem pegadas humanas na poeira. Recentes.'], ['JohnJohn', 'Pegadas… do mesmo tamanho que as minhas.']],
+    missoes: [
+      { id: 'guardioes', tipo: 'derrotar', nome: 'Os guardiões vermelhos', txt: 'Derrube os <b>guardiões</b> do Relojoeiro', tempo: 110, inimigos: [['vigF', -20, 30, 3], ['vigF', 20, 20, 3], ['somF', 0, 0, 4]],
+        ao: [['Astra', 'Eles estavam protegendo uma cabana. Lá em cima, na cratera.']] },
+      { id: 'pistas', tipo: 'coletar', nome: 'Os objetos da cabana', txt: 'Encontre os <b>3 objetos</b> em volta da cabana. A tempestade de poeira não para', cor: 0xffc890, itens: [[-24, -20], [24, -28], [0, -44]], perigo: { t: 1.1, cor: 0xd07040, dano: 26, msg: '🌪️ Redemoinho de poeira!' },
+        ao: [['JohnJohn', 'Um relógio igual ao meu… só que velho e arranhado. Uma foto da minha mãe. E… uma caixa vazia. A caixa do K7.'], ['K7', 'John… quem mora aqui?']] },
+      { id: 'velho', tipo: 'ir', nome: 'O velho do anel', txt: 'Vá até o <b>velho</b> na porta da cabana', alvo: [0, -58], raio: 5, npc: [0, -64, 0xe8e0d0],
+        ao: [['Velho', 'Eu esperei muito tempo por este dia, menino.'], ['JohnJohn', 'Quem é você?'], ['Velho', '(O velho levanta o rosto. Uma cicatriz no queixo. A mesma que JohnJohn ganhou caindo de bicicleta aos seis anos.)'], ['Velho', 'Eu sou você, John. Muitos anos depois.'], ['JohnJohn', '…'], ['Velho', 'Fui eu que abri o anel em Tritão. Fui eu que mandei o sinal que "não deveria existir".'], ['K7', '🟠 Hipótese física: alguns físicos propõem que, se a viagem ao passado existir, a história se corrige sozinha, para não haver paradoxo. É o "princípio da autoconsistência". 🎮 No jogo… ele está bem na nossa frente.'], ['Velho', 'Eu trouxe vocês até aqui por um motivo, John. O Relojoeiro—'], ['Velho', '(O velho para. Olha para o K7 por um longo tempo. Os olhos dele se enchem de lágrimas.)'], ['Velho', '…Você ainda está com ele. Eu… tinha me esquecido de como era ouvir a voz dele.']] }],
+    fim: [['Velho', 'Eu não posso contar tudo. Se eu contar, você não vai fazer o que precisa fazer.'], ['Velho', 'Só lembre disto: o Relojoeiro não está no futuro, nem no passado.'], ['JohnJohn', 'Então onde ele está?!'], ['Velho', '(O velho sorri, triste, e começa a se desfazer como areia ao vento.) Pergunte ao K7 o que é o tempo. E dessa vez… escute a resposta inteira.']] },
 };
 const missoesF = () => (FASESF[S.cap] || FASESF[16]).missoes.map(M => ({ id: M.id, nome: M.nome, tempo: M.tempo, passos: [{ txt: M.txt, alvo: M.alvo || null, raio: M.raio || 3, usar: M.tipo === 'enigma' || M.tipo === 'escolha', rotulo: M.rotulo }] }));
 const defMF = () => { const d = FASESF[S.cap]; return d ? d.missoes[S.m] : null; };
@@ -3850,6 +3927,7 @@ const montarF = () => { const d = DEFF();
   else if (d.props === 'ilhas') { geo = new T3.CylinderGeometry(.15, .25, 7, 6); geo.translate(0, 3.5, 0); mt = mat(0x6a5236); }
   else if (d.props === 'ruinas') { geo = new T3.BoxGeometry(2, 7, 2); geo.translate(0, 3.5, 0); mt = mat(0x2a2638, { roughness: .9, flatShading: true }); }
   else if (d.props === 'bairro' || d.props === 'cidade') { const alto = d.props === 'cidade'; geo = new T3.BoxGeometry(6, alto ? 18 : 4.5, 6); geo.translate(0, alto ? 9 : 2.25, 0); mt = mat(alto ? 0x6f7b88 : 0xd9c8a8, { roughness: .85 }); }
+  else if (d.props === 'antigo') { geo = new T3.BoxGeometry(5, 3.2, 5); geo.translate(0, 1.6, 0); mt = mat(0xd8c49a, { roughness: .95 }); }
   else if (d.props === 'crateras' || d.props === 'rochas') { geo = new T3.DodecahedronGeometry(1.8, 0); geo.translate(0, .8, 0); mt = mat(d.props === 'crateras' ? 0x6a625a : 0x4a5a66, { roughness: 1, flatShading: true }); }
   else { geo = new T3.OctahedronGeometry(1.6, 0); geo.translate(0, 1.6, 0); mt = new T3.MeshStandardMaterial({ color: 0xdff4ff, emissive: 0x4a8aff, emissiveIntensity: .25, roughness: .05, metalness: .3, flatShading: true, transparent: true, opacity: .92 }); }
   const im = new T3.InstancedMesh(geo, mt, N); let n = 0; const livre = (x, z) => Math.hypot(x - d.P.x, z - d.P.z) > 18 && Math.abs(x) > 8 && d.missoes.every(M => (!M.alvo || Math.hypot(x - M.alvo[0], z - M.alvo[1]) > 10) && (!M.itens || M.itens.every(i => Math.hypot(x - i[0], z - i[1]) > 7)) && (!M.npc || Math.hypot(x - M.npc[0], z - M.npc[1]) > 10));
@@ -3860,12 +3938,15 @@ const montarF = () => { const d = DEFF();
   if (d.ceuObj === 'sol') { const sg = malha(new T3.SphereGeometry(60, 32, 20), new T3.MeshBasicMaterial({ color: 0xfff1c0, fog: false }), 60, 120, -300, scene); ceuF = sg; }
   if (d.ceuObj === 'netuno') { const ng = malha(new T3.SphereGeometry(120, 48, 32), new T3.MeshBasicMaterial({ color: 0x3f6fd8, fog: false }), -90, 150, -320, scene); const an = malha(new T3.TorusGeometry(150, 1.5, 4, 96), new T3.MeshBasicMaterial({ color: 0x8aa8e8, fog: false, transparent: true, opacity: .4 }), -90, 150, -320, scene); an.rotation.x = 1.3; ceuF = ng; }
   if (d.props === 'bairro') { d.missoes.forEach(M => { if (!M.casa) return; const [x, z] = M.casa, y = hF(x, z), g = new T3.Group(); g.position.set(x, y, z); scene.add(g); malha(new T3.BoxGeometry(8, 4.6, 7), mat(0xf0e2c8, { roughness: .8 }), 0, 2.3, 0, g); const t = malha(new T3.ConeGeometry(6.4, 3, 4), mat(0x9a4a32, { roughness: .8 }), 0, 6.1, 0, g); t.rotation.y = Math.PI / 4; malha(new T3.BoxGeometry(1.4, 2.4, .2), mat(0x5a3a22), 0, 1.2, 3.55, g); malha(new T3.BoxGeometry(1.3, 1.1, .2), new T3.MeshStandardMaterial({ color: 0xfff0b0, emissive: 0xffd27a, emissiveIntensity: .9 }), 2.4, 2.6, 3.55, g); colisores.push({ x, z, r: 4.6 }); }); }
+  if (d.ceuObj === 'saturno') { const sg = new T3.Group(); sg.position.set(70, 150, -320); scene.add(sg); malha(new T3.SphereGeometry(70, 40, 28), new T3.MeshBasicMaterial({ color: 0xe8d29a, fog: false }), 0, 0, 0, sg); const an = malha(new T3.RingGeometry(95, 150, 96), new T3.MeshBasicMaterial({ color: 0xd8c08a, fog: false, transparent: true, opacity: .6, side: T3.DoubleSide }), 0, 0, 0, sg); an.rotation.x = 1.25; ceuF = sg; }
+  if (d.props === 'antigo') { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, x = Math.cos(a) * 30, z = -40 + Math.sin(a) * 30; if (Math.hypot(x - d.P.x, z - d.P.z) < 20) continue; malha(new T3.CylinderGeometry(.7, .8, 8, 12), mat(0xefe4cc, { roughness: .7 }), x, hF(x, z) + 4, z, scene); colisores.push({ x, z, r: 1 }); } }
   if (d.ceuObj === 'oceano') { const w = new T3.Mesh(new T3.PlaneGeometry(600, 600), new T3.MeshStandardMaterial({ color: 0x1f6f8f, roughness: .15, metalness: .2, transparent: true, opacity: .82 })); w.rotation.x = -Math.PI / 2; w.position.y = -.3; scene.add(w); ceuF = w; }
   if (d.ceuObj === 'aglomerado' || d.ceuObj === 'pulsar') { const pg = new T3.BufferGeometry(), M2 = 3000, pa = new Float32Array(M2 * 3); for (let i = 0; i < M2; i++) { const a = rnd() * 6.28, b = Math.acos(rnd() * 1.6 - .6), r = 380; pa[i * 3] = Math.cos(a) * Math.sin(b) * r; pa[i * 3 + 1] = Math.cos(b) * r * .8 + 60; pa[i * 3 + 2] = Math.sin(a) * Math.sin(b) * r; }
     pg.setAttribute('position', new T3.BufferAttribute(pa, 3)); scene.add(new T3.Points(pg, new T3.PointsMaterial({ color: d.ceuObj === 'pulsar' ? 0xcfe4ff : 0xffe6c0, size: d.ceuObj === 'pulsar' ? 1.2 : 2.2, fog: false }))); }
   if (d.ceuObj === 'pulsar') { const ps = new T3.Group(); ps.position.set(80, 160, -280); scene.add(ps); malha(new T3.SphereGeometry(8, 20, 14), new T3.MeshBasicMaterial({ color: 0xffffff, fog: false }), 0, 0, 0, ps); const fx = malha(new T3.CylinderGeometry(1.5, 14, 260, 16, 1, true), new T3.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .18, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide, fog: false }), 0, 0, 0, ps); fx.rotation.z = .5; ceuF = ps; }
   if (d.props === 'vapor') { const pg = new T3.BufferGeometry(), pa = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) { pa[i * 3] = (rnd() - .5) * 240; pa[i * 3 + 1] = rnd() * 20; pa[i * 3 + 2] = (rnd() - .5) * 240; } pg.setAttribute('position', new T3.BufferAttribute(pa, 3)); cinzas = new T3.Points(pg, new T3.PointsMaterial({ color: 0xffffff, size: .6, transparent: true, opacity: .35, depthWrite: false })); scene.add(cinzas); }
   d.missoes.forEach(M => { if (!M.alvo || !(M.tipo === 'enigma' || M.tipo === 'escolha') || d.missoes.some(m2 => (m2.npc && Math.hypot(m2.npc[0] - M.alvo[0], m2.npc[1] - M.alvo[1]) < 6) || (m2.portal && Math.hypot(m2.portal[0] - M.alvo[0], m2.portal[1] - M.alvo[1]) < 12)) || Math.hypot(M.alvo[0] - d.P.x, M.alvo[1] - d.P.z) < 12) return; const [x, z] = M.alvo, y = hF(x, z), g = new T3.Group(); g.position.set(x, y, z); scene.add(g);
+    if (d.props === 'antigo') { malha(new T3.BoxGeometry(1.4, 3.4, .5), mat(0xe8dcc0, { roughness: .9 }), 0, 1.7, 0, g); const an0 = malha(new T3.TorusGeometry(.5, .05, 6, 24), brilho(0xffd27a, 2), 0, 2.6, .3, g); npcF.push(Object.assign(g, { fixo: true })); colisores.push({ x, z, r: .8 }); return; }
     malha(new T3.CylinderGeometry(.35, .6, 5, 8), mDark(0x2a3040, { metalness: .6 }), 0, 2.5, 0, g); const dsc = malha(new T3.SphereGeometry(1.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mDark(0x3a4458, { metalness: .7, side: T3.DoubleSide }), 0, 5.4, 0, g); dsc.rotation.x = 2.4;
     const an = malha(new T3.TorusGeometry(1.1, .06, 6, 28), brilho(0x9ff4ff, 2.2), 0, 2, 0, g); an.rotation.x = Math.PI / 2; npcF.push(Object.assign(g, { fixo: true })); colisores.push({ x, z, r: .8 }); });
   d.missoes.forEach(M => { if (!M.portal) return; const [x, z] = M.portal, y = hF(x, z), g = new T3.Group(); g.position.set(x, y + 7, z); scene.add(g);
@@ -3906,9 +3987,9 @@ const inimFIA = (E, dE, ativoIA) => { inimF.forEach(o => { if (o.caindo) return;
     if (ativoIA && Math.hypot(E.x - x, E.z - z) < 28) { o.tiroT -= dE; if (o.tiroT < 0) { o.tiroT = 1.5; tiro13(p.clone(), peito(E), 0x9fd8ff, 3, .18, 12); som('tiro'); } } }
   else { const dx = E.x - p.x, dz = E.z - p.z, dd = Math.hypot(dx, dz) || 1; g.rotation.y = Math.atan2(dx, dz); if (ativoIA && dd < 40 && dd > 1.4) { p.x += dx / dd * 4.8 * dE; p.z += dz / dd * 4.8 * dE; } p.y = hF(p.x, p.z) + Math.abs(Math.sin(tempo * 8 + p.x)) * .12;
     o.atk -= dE; if (ativoIA && dd < 1.9 && o.atk < 0) { o.atk = 1.1; danoD(E, 18, '🖤 Uma Sombra te acertou!'); } } }); };
-const PROX_F = { 16: 'f17', 17: 'f18', 18: 'f19', 19: 'f20', 20: 'f21', 21: 'f22', 22: 'f23', 23: 'f24', 24: 'f25' };
+const PROX_F = Object.fromEntries(FW.slice(1).map((w, i) => [16 + i, w]));
 const concluiF = () => { const cf = CF(), cap = S.cap, d = FASESF[cap]; VID.timerOn = false; cf.feito = true; salvar(true);
-  const card = () => { som('ok'); const prox = PROX_F[cap]; cartao(`<div class="cap">FASE ${cap} CONCLUÍDA · ${cap <= 20 ? 'ATO III' : 'ATO IV'}</div><h2>${d.nome}</h2><ul>
+  const card = () => { som('ok'); const prox = PROX_F[cap]; cartao(`<div class="cap">FASE ${cap} CONCLUÍDA · ${cap <= 20 ? 'ATO III' : cap <= 25 ? 'ATO IV' : 'ATO V'}</div><h2>${d.nome}</h2><ul>
     <li><i>🪐</i><b>Planeta real:</b> ${(PLANETAS[cap] || [])[2] || ''}</li><li><i>⏳</i>${(PLANETAS[cap] || [])[3] || ''}</li>
     <li><i>💀</i><b>Quedas até agora:</b> ${S.quedas || 0}.</li><li><i>➡</i><b>Próximo:</b> ${prox ? 'Fase ' + (cap + 1) + ' — ' + FASESF[cap + 1].nome : 'Fase ' + (cap + 1) + ' — em produção'}.</li></ul>
     ${prox ? `<button class="t-btn" id="tcF">⏳ Ir para a Fase ${cap + 1}</button>` : ''}<button class="t-btn g" id="tcC">Continuar explorando</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
