@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.14.0 (jogo completo: Fases 1 a 45)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.14.1 (jogo completo: Fases 1 a 45)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -660,7 +660,7 @@ const MODELOS = {
   jjA: { arq: 'modelos/johnjohn_original', altura: 1.42, rig: true },
   jjB: { arq: 'modelos/johnjohn_guerreiro', altura: 1.45, rig: true },
   k7P: { arq: 'modelos/k7_pelucia', altura: .42 },
-  k7R: { arq: 'modelos/k7_real', altura: 2.9, rig: true }, // o K7 de verdade é um gigante: duas vezes a altura do JohnJohn
+  k7R: { arq: 'modelos/k7_real', altura: 2.6, rig: true }, // o K7 de verdade é um gigante: duas vezes a altura do JohnJohn
 };
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
 const existe = async url => { try { const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' }); return r.ok; } catch (e) { return false; } };
@@ -1347,7 +1347,7 @@ const atualizaCap2 = dt => {
     else if (!cena) { k7Mundo.aura.material.opacity = 0; k7Mundo.luz.intensity = 0; }
   }
   // cesta do telhado
-  if (!c2.telhado && objs.cestaTelhado && E === K && objs.cestaTelhado.position.distanceTo(new T3.Vector3(K.x, K.y + .5, K.z)) < 1.6) {
+  if (!c2.telhado && objs.cestaTelhado && E === K && (objs.cestaTelhado.position.distanceTo(new T3.Vector3(K.x, K.y + .5, K.z)) < 1.6 || (Math.hypot(K.x - TELHADO.x, K.z - TELHADO.z) < 5.8 && K.y + 2.4 > objs.cestaTelhado.position.y))) {
     c2.telhado = true; objs.cestaTelhado.visible = false; som('pega'); explosao(objs.cestaTelhado.position, 0xffd84a, 20);
     dialogo([['JohnJohn', 'Isso, K7! Que salto!'], ['JohnJohn', 'Ei… olha lá perto do lago. Dois drones carregando cestas! Não são do Pip.'], ['JohnJohn', 'Joga uma banana neles!']], () => { avanca(); });
   }
@@ -4282,7 +4282,7 @@ const tecla = (e, down) => {
 const pula = () => { const E = ctrlEnt(); if (J.bloq || E.bloq) return;
   if (!E.chao) { if (E === J && S.poderes.includes('jato') && !J.jatoUsado) { J.jatoUsado = true; J.vy = 9.5; som('tiro'); for (let i = 0; i < 14; i++) faisca(J.x + (rnd() - .5) * .4, J.y + .8, J.z + (rnd() - .5) * .4, 0x9fd4ff, .5); } return; }
   if (E === J) J.jatoUsado = false;
-  if (E === K) { const forte = K.energia >= 12; E.vy = forte ? (K.forca > 0 ? 18 : 16) : 9; if (forte) { K.energia -= 12; explosao(new T3.Vector3(K.x, K.y + .2, K.z), 0xffc83c, 14); } } else E.vy = 8.4;
+  if (E === K) { const forte = K.energia >= 12; E.vy = forte ? (K.forca > 0 ? 19 : 17.5) : 10; if (forte) { K.energia -= 12; explosao(new T3.Vector3(K.x, K.y + .2, K.z), 0xffc83c, 14); } } else E.vy = 8.4;
   E.chao = false; som('pulo'); };
 const alternaOculos = () => {
   if (ctrlEnt() === K) return;
@@ -4578,7 +4578,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
