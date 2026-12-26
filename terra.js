@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.14.1 (jogo completo: Fases 1 a 45)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.14.0 (jogo completo: Fases 1 a 45)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -660,7 +660,7 @@ const MODELOS = {
   jjA: { arq: 'modelos/johnjohn_original', altura: 1.42, rig: true },
   jjB: { arq: 'modelos/johnjohn_guerreiro', altura: 1.45, rig: true },
   k7P: { arq: 'modelos/k7_pelucia', altura: .42 },
-  k7R: { arq: 'modelos/k7_real', altura: 2.6, rig: true }, // o K7 de verdade é um gigante: duas vezes a altura do JohnJohn
+  k7R: { arq: 'modelos/k7_real', altura: 2.02, rig: true }, // o K7 de verdade: uns 60 cm mais alto que o JohnJohn (1,42 m)
 };
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
 const existe = async url => { try { const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' }); return r.ok; } catch (e) { return false; } };
@@ -1128,7 +1128,7 @@ const montarK7Mundo = () => {
   const g = new T3.Group(); g.visible = false; scene.add(g);
   const pel = new T3.Group(); g.add(pel); // pelúcia fora da mochila
   const real = new T3.Group(); real.visible = false; g.add(real);
-  const realProc = k7RealProcedural(); real.add(realProc);
+  const realProc = k7RealProcedural(); realProc.scale.multiplyScalar(2.02 / 2.9); real.add(realProc);
   const aura = new T3.Mesh(new T3.TorusGeometry(1.3, .05, 8, 48), new T3.MeshBasicMaterial({ color: 0xffc83c, transparent: true, opacity: 0, depthWrite: false })); aura.rotation.x = Math.PI / 2; aura.position.y = .05; g.add(aura);
   const luz = luzPonto(0xffc83c, 0, 8); luz.position.y = 2; g.add(luz);
   k7Mundo = { g, pel, real, realProc, aura, luz };
@@ -1317,7 +1317,7 @@ const passoCena = dt => {
     if (k >= 1) { cena = null; k7Mundo.real.scale.setScalar(1); k7Mundo.luz.intensity = 0; k7Mundo.aura.material.opacity = 0; k7Mundo.g.rotation.y = 0; cinema(false); K.face = Math.atan2(J.x - K.x, J.z - K.z);
       C2().k7real = true; ['troca', 'salto', 'banana'].forEach(p => { if (!S.poderes.includes(p)) S.poderes.push(p); });
       titulo('K7 DESPERTOU', 'Um macaco gigante de verdade', 3);
-      dialogo([['K7', 'UUH-UUH-AAH! (o K7 bate no peito e mostra as luvas brilhando)'], ['JohnJohn', 'Você é DE VERDADE! E… GIGANTE! Você ficou duas vezes maior que eu!'], ['JohnJohn', 'E essas luvas brilham igual à pedra do morro…'], ['JohnJohn', 'Olha: tem uma cesta de piquenique lá no telhado. Aposto que você alcança!']], () => { J.bloq = false; avanca(); }); } }
+      dialogo([['K7', 'UUH-UUH-AAH! (o K7 bate no peito e mostra as luvas brilhando)'], ['JohnJohn', 'Você é DE VERDADE! E… GIGANTE! Você ficou mais alto que eu!'], ['JohnJohn', 'E essas luvas brilham igual à pedra do morro…'], ['JohnJohn', 'Olha: tem uma cesta de piquenique lá no telhado. Aposto que você alcança!']], () => { J.bloq = false; avanca(); }); } }
 };
 // armadilha: K7 escorrega numa banana natural e volta a ser pelúcia
 const caiArmadilha = a => {
