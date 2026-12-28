@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.14.0 (jogo completo: Fases 1 a 45)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.15.0 (jogo completo: Fases 1 a 45 + bônus 46 a 50)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -2248,7 +2248,7 @@ const painelNav = () => {
   </div><button class="t-btn g" id="tpX">Fechar</button>`);
   $('tpX').onclick = fechaCartao; ui.tCardC.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { fechaCartao(); partir(b.dataset.d); });
 };
-const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord', f16: 'A lua que talvez exista', f17: 'O mundo de vapor', f18: 'O planeta oceano', f19: 'Matusalém', f20: 'O planeta de diamante', f21: 'Sete anos depois', f22: 'Ninguém me reconhece', f23: 'O impossível', f24: 'O sinal que não deveria existir', f25: 'A decisão', f26: 'A Lídia antiga', f27: 'A fenda', f28: 'Invisível', f29: 'Cronos', f30: 'O velho do anel', f31: 'Os sete mundos', f32: 'Duas sombras', f33: 'A seta', f34: 'A luz atrasada', f35: 'O relógio sem ponteiros', f36: 'A oficina', f37: 'A gravação', f38: 'O minuto parado', f39: 'O que o velho sabia', f40: 'O Relojoeiro', f41: 'Dentro do minuto', f42: 'Uma vida inteira', f43: 'Um dia comum', f44: 'Soltar', f45: 'O que vale a pena' };
+const NOMES_D = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Planeta das Sombras', aurelia: 'Aurélia', cronos: 'Santuário de Cronos', limite: 'Os Limites do Universo', quietus: 'Universo Quietus', colosso: 'Universo Colossal', nihil: 'Nihil', forja: 'A Forja de Titan', trono: 'O Trono do Overlord', f16: 'A lua que talvez exista', f17: 'O mundo de vapor', f18: 'O planeta oceano', f19: 'Matusalém', f20: 'O planeta de diamante', f21: 'Sete anos depois', f22: 'Ninguém me reconhece', f23: 'O impossível', f24: 'O sinal que não deveria existir', f25: 'A decisão', f26: 'A Lídia antiga', f27: 'A fenda', f28: 'Invisível', f29: 'Cronos', f30: 'O velho do anel', f31: 'Os sete mundos', f32: 'Duas sombras', f33: 'A seta', f34: 'A luz atrasada', f35: 'O relógio sem ponteiros', f36: 'A oficina', f37: 'A gravação', f38: 'O minuto parado', f39: 'O que o velho sabia', f40: 'O Relojoeiro', f41: 'Dentro do minuto', f42: 'Uma vida inteira', f43: 'Um dia comum', f44: 'Soltar', f45: 'O que vale a pena', f46: 'A primeira peça', f47: 'O céu do pai', f48: 'A notícia', f49: 'A noite do trovão', f50: 'Para o meu filho' };
 const partir = dest => {
   const novoCap = (dest === 'oryn' && S.cap === 4) || (dest === 'vectra' && S.cap === 5) || (dest === 'umbra' && S.cap === 6) || (dest === 'aurelia' && S.cap === 7) || (dest === 'cronos' && S.cap === 8) || (dest === 'limite' && S.cap === 9) || (dest === 'quietus' && S.cap === 10) || (dest === 'colosso' && S.cap === 11) || (dest === 'nihil' && S.cap === 12) || (dest === 'forja' && S.cap === 13) || (dest === 'trono' && S.cap === 14) || (FW.includes(dest) && S.cap === capF(dest) - 1); ampInicio(dest, novoCap ? CAP_MUNDO[dest] : 0, 4.5); J.bloq = true; cinema(true); jj.visible = false; if (k7Mundo) k7Mundo.g.visible = false; montarEspaco(); som('trans');
   espaco.on = true; viagem = { t: 0, dest, novoCap, v: S.nave && S.nave.motor ? .55 : 1 }; titulo(viagem.v < 1 ? 'SALTO DE DOBRA' : 'SALTO ESPACIAL', 'Destino: ' + NOMES_D[dest], 3);
@@ -3284,9 +3284,9 @@ const atualizaColosso = dt => { if (tremorCd > 0) tremorCd -= dt;
 // ================= CAPÍTULOS 13 A 15 — A SEGUNDA SAGA: O UNIVERSO DO OVERLORD =================
 // Daqui em diante o jogo fica MAIS DIFÍCIL: barra de vida própria, inimigos mais fortes e mais rápidos,
 // missões com tempo e, se a vida acabar, você volta ao começo da missão (checkpoint).
-const NOVOS = ['nihil', 'forja', 'trono', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25', 'f26', 'f27', 'f28', 'f29', 'f30', 'f31', 'f32', 'f33', 'f34', 'f35', 'f36', 'f37', 'f38', 'f39', 'f40', 'f41', 'f42', 'f43', 'f44', 'f45'];
+const NOVOS = ['nihil', 'forja', 'trono', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25', 'f26', 'f27', 'f28', 'f29', 'f30', 'f31', 'f32', 'f33', 'f34', 'f35', 'f36', 'f37', 'f38', 'f39', 'f40', 'f41', 'f42', 'f43', 'f44', 'f45', 'f46', 'f47', 'f48', 'f49', 'f50'];
 const novoMundo = () => NOVOS.includes(MUNDO);
-const CAP_DE = { nihil: 13, forja: 14, trono: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40, f41: 41, f42: 42, f43: 43, f44: 44, f45: 45 }, POSK = { nihil: 'posN', forja: 'posF', trono: 'posT', f16: 'posf16', f17: 'posf17', f18: 'posf18', f19: 'posf19', f20: 'posf20', f21: 'posf21', f22: 'posf22', f23: 'posf23', f24: 'posf24', f25: 'posf25', f26: 'posf26', f27: 'posf27', f28: 'posf28', f29: 'posf29', f30: 'posf30', f31: 'posf31', f32: 'posf32', f33: 'posf33', f34: 'posf34', f35: 'posf35', f36: 'posf36', f37: 'posf37', f38: 'posf38', f39: 'posf39', f40: 'posf40', f41: 'posf41', f42: 'posf42', f43: 'posf43', f44: 'posf44', f45: 'posf45' }, CHAVE = { nihil: 'c13', forja: 'c14', trono: 'c15', f16: 'cf16', f17: 'cf17', f18: 'cf18', f19: 'cf19', f20: 'cf20', f21: 'cf21', f22: 'cf22', f23: 'cf23', f24: 'cf24', f25: 'cf25', f26: 'cf26', f27: 'cf27', f28: 'cf28', f29: 'cf29', f30: 'cf30', f31: 'cf31', f32: 'cf32', f33: 'cf33', f34: 'cf34', f35: 'cf35', f36: 'cf36', f37: 'cf37', f38: 'cf38', f39: 'cf39', f40: 'cf40', f41: 'cf41', f42: 'cf42', f43: 'cf43', f44: 'cf44', f45: 'cf45' };
+const CAP_DE = { nihil: 13, forja: 14, trono: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40, f41: 41, f42: 42, f43: 43, f44: 44, f45: 45, f46: 46, f47: 47, f48: 48, f49: 49, f50: 50 }, POSK = { nihil: 'posN', forja: 'posF', trono: 'posT', f16: 'posf16', f17: 'posf17', f18: 'posf18', f19: 'posf19', f20: 'posf20', f21: 'posf21', f22: 'posf22', f23: 'posf23', f24: 'posf24', f25: 'posf25', f26: 'posf26', f27: 'posf27', f28: 'posf28', f29: 'posf29', f30: 'posf30', f31: 'posf31', f32: 'posf32', f33: 'posf33', f34: 'posf34', f35: 'posf35', f36: 'posf36', f37: 'posf37', f38: 'posf38', f39: 'posf39', f40: 'posf40', f41: 'posf41', f42: 'posf42', f43: 'posf43', f44: 'posf44', f45: 'posf45', f46: 'posf46', f47: 'posf47', f48: 'posf48', f49: 'posf49', f50: 'posf50' }, CHAVE = { nihil: 'c13', forja: 'c14', trono: 'c15', f16: 'cf16', f17: 'cf17', f18: 'cf18', f19: 'cf19', f20: 'cf20', f21: 'cf21', f22: 'cf22', f23: 'cf23', f24: 'cf24', f25: 'cf25', f26: 'cf26', f27: 'cf27', f28: 'cf28', f29: 'cf29', f30: 'cf30', f31: 'cf31', f32: 'cf32', f33: 'cf33', f34: 'cf34', f35: 'cf35', f36: 'cf36', f37: 'cf37', f38: 'cf38', f39: 'cf39', f40: 'cf40', f41: 'cf41', f42: 'cf42', f43: 'cf43', f44: 'cf44', f45: 'cf45', f46: 'cf46', f47: 'cf47', f48: 'cf48', f49: 'cf49', f50: 'cf50' };
 const DIFICIL = () => !!S && S.cap >= 13 && novoMundo();
 const PN = { x: 0, z: 92 }, PF = { x: 0, z: 95 }, PT = { x: 0, z: 96 };
 const C13 = () => S.c13 || (S.c13 = novoC13());
@@ -3683,6 +3683,11 @@ const PLANETAS = {
   27: ['f27', 'A fenda', 'Vênus · Sistema Solar · visível a olho nu', 'Em Vênus, um dia (uma volta em torno de si) dura mais que um ano inteiro: 243 dias contra 225. Lá o tempo parece andar ao contrário do que esperamos.'],
   28: ['f28', 'Invisível', 'Júpiter · Sistema Solar · visível a olho nu', 'Um dia em Júpiter dura menos de 10 horas. Em 1610, Galileu viu quatro luas em volta dele, e o céu nunca mais foi o mesmo.'],
   29: ['f29', 'Cronos', 'Saturno · Sistema Solar · visível a olho nu', 'Os gregos o chamavam de Cronos, o deus do tempo. Ele leva quase 30 anos para dar uma volta no Sol.'],
+  46: ['f46', 'A primeira peça', 'Terra · bônus: uma memória do K7', 'A memória não é uma gravação perfeita: o cérebro reconstrói cada lembrança.'],
+  47: ['f47', 'O céu do pai', 'Marte · visto da Terra', 'A cada 26 meses, Marte chega mais perto e brilha mais. Uma noite que volta, mas nunca igual.'],
+  48: ['f48', 'A notícia', 'Vênus · a estrela d’alva', 'O ponto mais brilhante do amanhecer não é uma estrela: é um planeta.'],
+  49: ['f49', 'A noite do trovão', 'Saturno · visto da Terra', 'Bilhões de pedaços de gelo girando juntos: os anéis de Saturno.'],
+  50: ['f50', 'Para o meu filho', 'Terra · a noite em que você nasceu', 'O tempo não pode ser guardado. As memórias podem ser passadas para a frente.'],
   41: ['f41', 'Dentro do minuto', 'A Lua · a 1,3 segundo-luz da Terra', 'Daqui você vê a Terra sempre um pouquinho no passado: pouco mais de 1 segundo.'],
   42: ['f42', 'Uma vida inteira', 'Urano · Sistema Solar', 'Um ano em Urano dura 84 anos da Terra. Quase uma vida humana inteira.'],
   43: ['f43', 'Um dia comum', 'TOI-700 d · descoberto em 2020', 'Um mundo do tamanho da Terra. Hoje, um dia em que ninguém olha o relógio.'],
@@ -3702,7 +3707,7 @@ const PLANETAS = {
   20: ['f20', 'O planeta de diamante', 'PSR J1719−1438 b · descoberto em 2011 · a cerca de 4.000 anos-luz', 'Gira em volta de um pulsar que dá cerca de 173 voltas por segundo. Daqui, o tempo vai dar um salto.'],
   15: ['trono', 'O Trono do Overlord', 'HD 189733 b · descoberto em 2005 · a cerca de 64 anos-luz', 'Aqui os ventos passam de milhares de km/h e chove vidro de lado. A luz que chega hoje à Terra saiu daqui por volta de 1962.'],
 };
-const CAP_MUNDO = { f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40, f41: 41, f42: 42, f43: 43, f44: 44, f45: 45, oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
+const CAP_MUNDO = { f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40, f41: 41, f42: 42, f43: 43, f44: 44, f45: 45, f46: 46, f47: 47, f48: 48, f49: 49, f50: 50, oryn: 5, vectra: 6, umbra: 7, aurelia: 8, cronos: 9, limite: 10, quietus: 11, colosso: 12, nihil: 13, forja: 14, trono: 15 };
 const AMP = { on: false, t: 0, min: 3, dest: 'terra', cap: 0, fase: 0, el: null, falha: 0 };
 const ampEl = () => { if (AMP.el && AMP.el.isConnected) return AMP.el; const d = document.createElement('div'); d.id = 'ampulhetaFase';
   d.innerHTML = `<style>
@@ -3738,7 +3743,7 @@ const ampTick = dt => { if (!AMP.on || AMP.cartao) return; AMP.t += dt; if (!via
 // ================= FASES 16 A 20 — ATO III: O PRIMEIRO RELOJOEIRO =================
 // Motor de fases por dados: cada fase é um planeta real, com 3 missões (ir, coletar, derrotar, enigma ou escolha).
 // Regra da história: sempre separar ✅ comprovado · 🟡 teoricamente possível · 🟠 hipótese · 🎮 ficção do jogo.
-const ULT_F = 45;
+const ULT_F = 50;
 const FW = Array.from({ length: ULT_F - 15 }, (_, i) => 'f' + (16 + i));
 const FL = v => typeof v === 'function' ? v() : (v || []); // falas que mudam conforme as escolhas
 const ESC = k => (S.escolhas || {})[k];
@@ -4194,6 +4199,75 @@ const FASESF = {
       { id: 'caixa', tipo: 'ir', nome: 'O presente', txt: 'Leve o <b>presente</b> até a sua filha, no fim do quintal', alvo: [0, -40], raio: 5, npc: [4, -44, 0xffd8e8],
         ao: [['JohnJohn', '(Dentro da caixa, um robozinho novo, pequeno, que ele mesmo montou durante meses. E um bilhete.)'], ['JohnJohn', '(No bilhete, com a letra dele:) "Para a minha filha, para ela nunca ficar sozinha."'], ['Filha', 'Pai, como ele chama?'], ['JohnJohn', '(O JohnJohn sorri, com os olhos cheios d\'água.) Escolhe você.'], ['Filha', 'K… Kaio? Kiko? Não… K8!'], ['JohnJohn', '(Ele ri. Ri de verdade.)'], ['Filha', 'Pai… o que é o tempo?'], ['JohnJohn', 'O tempo, filha… a gente não consegue guardar.'], ['JohnJohn', 'Mas tudo o que a gente vive junto, de verdade, nunca deixa de ter acontecido.'], ['JohnJohn', 'Então não conta os minutos. Vive eles. Inteira.'], ['Filha', '(Ela abraça o K8. Lá longe, por um instante, uma luz dourada pisca no céu, e some.)']] }],
     fim: [['JohnJohn', '…Obrigado, K7.']] },
+  46: { w: 'f46', ic: '🔧', nome: 'A primeira peça', desc: 'Bônus · uma memória do K7: a oficina, antes de tudo.', trava: 'Termine a Fase 45.', P: { x: 0, z: 90 },
+    fog: 0xc8b090, dens: .005, ceu: ['vec3(.55,.62,.8)', 'vec3(.95,.82,.6)'], hor: 'vec3(1.,.85,.6)', hemi: 0xfff0d8, chaoH: 0x3a3a28, sol: 0xfff0d0, solI: 1.8,
+    h: (x, z) => nh(x, z, 1.2, .022), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.5 + n * .08, .54 + n * .08, .36 + n * .05); },
+    props: 'bairro', ceuObj: 'nenhum',
+    intro: [['K8', '(Na festa, o K8 pisca uma luz dourada. Uma voz conhecida sai de dentro dele.)'], ['K7', 'John. Se você está ouvindo isto, é porque a sua filha ligou o K8. Eu deixei um presente dentro dele: as minhas memórias.'], ['K7', 'Você conheceu o Relojoeiro. Agora eu quero que você conheça o seu pai. Do jeito que eu conheci.'], ['JohnJohn', '(O quintal some. O JohnJohn está numa rua de bairro, muitos anos antes de nascer.)'], ['K7', '✅ Fato científico: a memória não é uma gravação perfeita. Cada vez que a gente lembra, o cérebro reconstrói a lembrança. Mas as minhas, John… eu guardei do jeito que foram.']],
+    missoes: [
+      { id: 'pecas', tipo: 'coletar', nome: 'As peças do pai', txt: 'Encontre as <b>4 peças</b> que o seu pai jovem perdeu pela rua', cor: 0xffd27a, itens: [[-28, 30], [28, 18], [-22, -8], [24, -20]],
+        ao: [['JohnJohn', 'Uma engrenagem, uma mola, um olho de vidro… e um botão de urso de pelúcia.'], ['K7', 'As primeiras peças de mim.']] },
+      { id: 'pai', tipo: 'ir', nome: 'O rapaz da oficina', txt: 'Leve as peças até a <b>oficina</b> no fim da rua', alvo: [0, -44], raio: 5, npc: [4, -48, 0xb8b0e8],
+        ao: [['Pai', '(Um rapaz de uns 25 anos, com graxa no rosto e os olhos do JohnJohn, conserta relógios numa oficina pequena.)'], ['Pai', 'Opa, obrigado! Eu procurei essas peças a tarde inteira. Vou montar um robô… um dia. Quando tiver para quem dar.'], ['JohnJohn', '(Ele não vê o JohnJohn de verdade. É só uma memória. Mas ele sorri como se visse.)'], ['K7', 'Ele consertava relógios dos outros de graça, John. Dizia que ninguém devia perder tempo por causa de um relógio quebrado.']] }],
+    fim: [['JohnJohn', 'Ele era… feliz.'], ['K7', 'Muito. Vem. Tem uma noite que eu quero te mostrar.']] },
+  47: { w: 'f47', ic: '🔴', nome: 'O céu do pai', desc: 'Bônus · uma memória do K7: Marte no céu.', trava: 'Termine a Fase 46.', P: { x: 0, z: 90 },
+    fog: 0x1a2040, dens: .004, ceu: ['vec3(.03,.04,.12)', 'vec3(.2,.22,.4)'], hor: 'vec3(.35,.35,.55)', hemi: 0xc8d0ff, chaoH: 0x101018, sol: 0xc8d0ff, solI: .9,
+    h: (x, z) => nh(x, z, 2.4, .02), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.2 + n * .06, .3 + n * .08, .2 + n * .05); },
+    props: 'rochas', ceuObj: 'nenhum',
+    intro: [['K7', 'Uma noite de céu limpo. O seu pai e a sua mãe, antes de casar, subiram este morro para ver Marte.'], ['K7', '✅ Fato científico: mais ou menos a cada 26 meses, a Terra passa entre o Sol e Marte. Marte fica mais perto e mais brilhante: é a "oposição".']],
+    missoes: [
+      { id: 'vagalumes', tipo: 'coletar', nome: 'O caminho dos vaga-lumes', txt: 'Siga os <b>5 vaga-lumes</b> morro acima', cor: 0xd8ff8a, itens: [[-20, 50], [16, 34], [-14, 14], [12, -4], [0, -22]],
+        ao: [['JohnJohn', 'Lá em cima. Dois jovens deitados na grama.']] },
+      { id: 'conversa', tipo: 'ir', nome: 'A conversa no morro', txt: 'Chegue perto, em silêncio, para ouvir', alvo: [0, -40], raio: 5, npc: [4, -44, 0xffd8e0],
+        ao: [['Mãe', 'Por que você gosta tanto de relógios?'], ['Pai', 'Porque eles mostram que o tempo passa. E eu tenho medo disso.'], ['Mãe', 'Medo de quê?'], ['Pai', 'De um dia eu ter uma coisa tão boa que eu não queira que ela acabe nunca.'], ['Mãe', '(Ela ri e segura a mão dele.) Então aproveita enquanto dura, bobo.'], ['JohnJohn', '(O JohnJohn sente um aperto no peito. Ele sabe o que esse medo vai virar.)']] },
+      { id: 'marte', tipo: 'enigma', nome: 'A pergunta do K7', txt: 'Responda ao <b>K7</b>', alvo: [0, -56], rotulo: 'Responder',
+        pergunta: 'O seu pai tinha medo de uma coisa boa acabar. O que esse medo fez com ele, anos depois?',
+        opcoes: ['Fez ele tentar prender um minuto, e perder todos os outros', 'Fez ele parar de consertar relógios', 'Nada, ele esqueceu desse medo'], certa: 0,
+        dica: 'Lembre do Relojoeiro e do minuto parado.',
+        explica: [['K7', 'O medo de perder fez ele perder. Não porque ele era mau, John. Porque ele amava sem saber soltar.']] }],
+    fim: [['K7', 'Dois anos depois desta noite, a sua mãe deu uma notícia. E tudo começou.']] },
+  48: { w: 'f48', ic: '⭐', nome: 'A notícia', desc: 'Bônus · uma memória do K7: a estrela d’alva.', trava: 'Termine a Fase 47.', P: { x: 0, z: 90 },
+    fog: 0xe0b8a8, dens: .004, ceu: ['vec3(.45,.5,.8)', 'vec3(1.,.75,.6)'], hor: 'vec3(1.,.8,.65)', hemi: 0xfff0e0, chaoH: 0x3a3a28, sol: 0xffe0c8, solI: 1.7,
+    h: (x, z) => nh(x, z, 1.2, .022), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.42 + n * .08, .56 + n * .08, .32 + n * .05); },
+    props: 'bairro', ceuObj: 'nenhum',
+    intro: [['K7', 'Amanhecer. Vênus brilhando no céu. ✅ Fato científico: Vênus é chamada de "estrela d’alva", mas não é estrela: é o planeta mais brilhante visto da Terra.'], ['Mãe', '(A sua mãe sai de casa correndo, com um papel na mão.) Amor! AMOR! Vem cá!']],
+    missoes: [
+      { id: 'noticia', tipo: 'ir', nome: 'A notícia', txt: 'Vá até a <b>porta da casa</b>', alvo: [0, 20], raio: 5, npc: [4, 16, 0xffd8e0],
+        ao: [['Mãe', 'Eu estou grávida. É um menino.'], ['Pai', '(O seu pai fica parado, sem respirar. Depois ri e chora ao mesmo tempo, e a abraça tirando ela do chão.)'], ['Pai', 'Um menino… Eu vou fazer um amigo para ele. O melhor amigo do mundo. Para ele nunca ficar sozinho.'], ['K7', 'Foi nesse dia que ele começou a me desenhar, John.']] },
+      { id: 'medos', tipo: 'derrotar', nome: 'O primeiro medo', txt: 'Naquela noite, os primeiros <b>medos do seu pai</b> viraram sombras. Derrube todas', tempo: 120, inimigos: [['somF', -18, -10, 3], ['somF', 18, -14, 3], ['somF', 0, -28, 3]],
+        ao: [['JohnJohn', 'Essas foram as primeiras Sombras?'], ['K7', 'As primeiras. Pequenas. Ninguém percebeu. Nem ele.']] },
+      { id: 'desenho', tipo: 'coletar', nome: 'Os desenhos', txt: 'Junte as <b>3 folhas</b> que voaram da janela da oficina', cor: 0xcfe4ff, itens: [[-22, -40], [20, -46], [0, -58]],
+        ao: [['JohnJohn', '(Desenhos de um macaco de pelúcia, com luvas brilhantes. Embaixo, escrito à mão:) "K7 — porque 7 é o dia em que ele vai nascer."'], ['JohnJohn', 'Eu nasci no dia 7…'], ['K7', 'E eu ganhei o meu nome por sua causa.']] }],
+    fim: [['K7', 'Agora vem a noite mais importante da minha vida. A primeira.']] },
+  49: { w: 'f49', ic: '⛈️', nome: 'A noite do trovão', desc: 'Bônus · uma memória do K7: a primeira noite.', trava: 'Termine a Fase 48.', P: { x: 0, z: 90 },
+    fog: 0x202838, dens: .008, ceu: ['vec3(.08,.09,.15)', 'vec3(.25,.27,.35)'], hor: 'vec3(.35,.38,.48)', hemi: 0xb8c4e0, chaoH: 0x101418, sol: 0xc8d4ff, solI: .9,
+    h: (x, z) => nh(x, z, 1, .022), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .2) * Math.cos(z * .2); c.setRGB(.18 + n * .05, .24 + n * .06, .18 + n * .04); },
+    props: 'bairro', ceuObj: 'saturno',
+    intro: [['K7', 'Uma noite de tempestade, umas semanas depois que você nasceu. Saturno estava no céu antes das nuvens chegarem. ✅ Os anéis de Saturno são feitos de bilhões de pedaços de gelo e rocha.'], ['K7', 'Foi a primeira noite em que você chorou de medo. E a primeira vez que eu pude fazer alguma coisa.']],
+    missoes: [
+      { id: 'raios', tipo: 'coletar', nome: 'Antes do trovão', txt: 'Feche as <b>4 janelas</b> da casa antes do próximo trovão. Fuja dos <b>raios</b>', tempo: 100, cor: 0xfff0a0, itens: [[-26, 20], [26, 14], [-22, -12], [22, -18]], perigo: { t: 1, cor: 0xbfd8ff, dano: 20, msg: '⚡ Um raio!' },
+        ao: [['JohnJohn', 'Ouço um bebê chorando lá dentro.']] },
+      { id: 'sombras', tipo: 'derrotar', nome: 'O medo do escuro', txt: 'O medo do bebê virou <b>sombras</b> no quarto. Derrube todas', tempo: 120, inimigos: [['somF', -14, -30, 3], ['somF', 14, -34, 3]],
+        ao: [['K7', 'Elas eram pequenininhas. Do tamanho de um bebê com medo.']] },
+      { id: 'abraco', tipo: 'escolha', nome: 'A primeira coisa', txt: 'Vá até o <b>berço</b> e decida o que o K7 faz', alvo: [0, -50], rotulo: 'Decidir', chave: 'primeiraNoite',
+        pergunta: 'Na memória, o K7 é um macaco de pelúcia ao lado do berço. O bebê chora de medo do trovão. O que o K7 faz primeiro?',
+        opcoes: [{ txt: '🫂 Deixar o bebê abraçá-lo', v: 'abraco', fala: [['K7', '(A mãozinha do bebê agarra a orelha do K7 e puxa para perto. O choro para devagar.)'], ['K7', 'Foi o primeiro abraço de trovão, John. Você fez isso a vida inteira depois.']] },
+          { txt: '🎵 Acender as luvas e tocar uma música baixinho', v: 'musica', fala: [['K7', '(As luvas do K7 brilham fraquinho e uma musiquinha de caixa de música toca. O bebê olha, para de chorar e dorme.)'], ['K7', 'Era a música que o seu pai assobiava consertando relógios. Ele gravou dentro de mim.']] }],
+        explica: [['Pai', '(Na porta do quarto, o seu pai assiste a tudo, com os olhos molhados.) Funcionou. Ele não está sozinho.']] }],
+    fim: [['K7', 'Falta só uma memória, John. A última. A que eu guardei melhor do que todas.']] },
+  50: { w: 'f50', ic: '✉️', nome: 'Para o meu filho', desc: 'Bônus · a última memória do K7.', trava: 'Termine a Fase 49.', P: { x: 0, z: 90 },
+    fog: 0x1a1830, dens: .006, ceu: ['vec3(.06,.05,.15)', 'vec3(.4,.3,.5)'], hor: 'vec3(.6,.45,.6)', hemi: 0xd8c8ff, chaoH: 0x10101a, sol: 0xe0d8ff, solI: 1.1,
+    h: (x, z) => nh(x, z, .8, .03), cor: (x, z, c) => { const n = .5 + .5 * Math.sin(x * .3) * Math.cos(z * .3); c.setRGB(.32 + n * .06, .32 + n * .06, .38 + n * .06); },
+    props: 'cidade', ceuObj: 'nenhum',
+    intro: [['K7', 'A noite em que você nasceu. Antes de tudo dar errado. Antes do minuto parado.'], ['K7', 'Uma hora depois do seu nascimento, o seu pai foi até a oficina buscar uma coisa. Eu.']],
+    missoes: [
+      { id: 'oficina', tipo: 'ir', nome: 'A oficina, de madrugada', txt: 'Vá até a <b>oficina</b> do seu pai', alvo: [0, 10], raio: 5, npc: [4, 6, 0xb8b0e8],
+        ao: [['Pai', '(O seu pai aperta o último parafuso do K7 e escreve um bilhete à mão.)'], ['Pai', '"Para o meu filho, para ele nunca ficar sozinho."'], ['Pai', '(Ele liga o K7. Os olhos de vidro acendem pela primeira vez.)'], ['Pai', 'Oi, K7. Eu tenho um pedido. Um só.'], ['Pai', 'Cuida dele. E lembra de tudo. Porque eu… eu tenho medo de esquecer alguma coisa deste dia.'], ['K7', '(E a primeira coisa que o K7 disse na vida foi:) Eu vou lembrar de tudo.']] },
+      { id: 'caminho', tipo: 'coletar', nome: 'O caminho até o hospital', txt: 'Siga o seu pai pelas <b>4 luzes</b> da rua até o hospital', cor: 0xffe8b0, itens: [[-14, -6], [12, -18], [-10, -32], [8, -44]],
+        ao: [['JohnJohn', '(O pai caminha com o K7 no colo, rindo sozinho de felicidade, falando com um macaco de pelúcia.)']] },
+      { id: 'quarto', tipo: 'ir', nome: 'O quarto', txt: 'Entre no <b>quarto</b> do hospital', alvo: [0, -60], raio: 5, npc: [4, -64, 0xffd8e0],
+        ao: () => [['Mãe', '(A sua mãe segura o bebê. O pai coloca o K7 ao lado dele.)'], ['Pai', 'Este é o K7, filho. Ele vai estar com você quando eu não puder estar.'], ['JohnJohn', '(O JohnJohn adulto, que só está assistindo, chora em silêncio.)'], ['JohnJohn', 'Pai… eu queria ter te conhecido assim.'], ['K7', 'Agora conheceu, John.'], ...(ESC('primeiraNoite') === 'musica' ? [['K7', '(Ao longe, a musiquinha da caixa de música toca baixinho, a mesma que o seu pai assobiava.)']] : [['K7', '(O bebê segura a orelha do K7, do mesmo jeito que faria em todas as noites de trovão.)']]), ['K7', 'O tempo não pode ser guardado. Mas as memórias podem ser passadas para a frente.'], ['K7', 'Agora são suas. E um dia… da sua filha.']] }],
+    fim: [['JohnJohn', '(A memória se desfaz em luz dourada. O JohnJohn está de volta à festa, com o K8 no colo da filha.)'], ['Filha', 'Pai? Por que você está chorando?'], ['JohnJohn', 'Porque eu acabei de conhecer o seu avô, filha. De verdade.']] },
 };
 const missoesF = () => (FASESF[S.cap] || FASESF[16]).missoes.map(M => ({ id: M.id, nome: M.nome, tempo: M.tempo, passos: [{ txt: M.txt, alvo: M.alvo || null, raio: M.raio || 3, usar: M.tipo === 'enigma' || M.tipo === 'escolha', rotulo: M.rotulo }] }));
 const defMF = () => { const d = FASESF[S.cap]; return d ? d.missoes[S.m] : null; };
@@ -4272,9 +4346,9 @@ const inimFIA = (E, dE, ativoIA) => { inimF.forEach(o => { if (o.caindo) return;
     o.atk -= dE; if (ativoIA && dd < 1.9 && o.atk < 0) { o.atk = 1.1; danoD(E, 18, '🖤 Uma Sombra te acertou!'); } } }); };
 const PROX_F = Object.fromEntries(FW.slice(1).map((w, i) => [16 + i, w]));
 const concluiF = () => { const cf = CF(), cap = S.cap, d = FASESF[cap]; VID.timerOn = false; cf.feito = true; salvar(true);
-  const card = () => { som('ok'); const prox = PROX_F[cap]; cartao(`<div class="cap">${cap === 45 ? '♾️ FIM DA JORNADA' : 'FASE ' + cap + ' CONCLUÍDA'} · ${cap <= 20 ? 'ATO III' : cap <= 25 ? 'ATO IV' : cap <= 30 ? 'ATO V' : cap <= 35 ? 'ATO VI' : cap <= 40 ? 'ATO VII' : 'ATO FINAL'}</div><h2>${d.nome}</h2><ul>
+  const card = () => { som('ok'); const prox = PROX_F[cap]; cartao(`<div class="cap">${cap === 45 ? '♾️ FIM DA JORNADA' : 'FASE ' + cap + ' CONCLUÍDA'} · ${cap <= 20 ? 'ATO III' : cap <= 25 ? 'ATO IV' : cap <= 30 ? 'ATO V' : cap <= 35 ? 'ATO VI' : cap <= 40 ? 'ATO VII' : cap <= 45 ? 'ATO FINAL' : 'BÔNUS · AS MEMÓRIAS DO K7'}</div><h2>${d.nome}</h2><ul>
     <li><i>🪐</i><b>Planeta real:</b> ${(PLANETAS[cap] || [])[2] || ''}</li><li><i>⏳</i>${(PLANETAS[cap] || [])[3] || ''}</li>
-    <li><i>💀</i><b>Quedas até agora:</b> ${S.quedas || 0}.</li><li><i>➡</i><b>Próximo:</b> ${prox ? 'Fase ' + (cap + 1) + ' — ' + FASESF[cap + 1].nome : (cap === 45 ? 'esta é a última fase. Obrigado por jogar o ETERNUM' : 'Fase ' + (cap + 1) + ' — em produção')}.</li></ul>
+    <li><i>💀</i><b>Quedas até agora:</b> ${S.quedas || 0}.</li><li><i>➡</i><b>Próximo:</b> ${prox ? (cap === 45 ? '🎁 Bônus · Fase 46 — ' : 'Fase ' + (cap + 1) + ' — ') + FASESF[cap + 1].nome : (cap === 50 ? 'esta é a última memória. Obrigado por jogar o ETERNUM' : 'Fase ' + (cap + 1) + ' — em produção')}.</li></ul>
     ${prox ? `<button class="t-btn" id="tcF">⏳ Ir para a Fase ${cap + 1}</button>` : ''}<button class="t-btn g" id="tcC">Continuar explorando</button><button class="t-btn g" id="tcM">Voltar ao menu principal</button>`);
     if ($('tcF')) $('tcF').onclick = () => { fechaCartao(); partir(prox); }; $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); }; $('tcM').onclick = () => sair(); };
   if (cap === 20) return saltoFinal(card);
