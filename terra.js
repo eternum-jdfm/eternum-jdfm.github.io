@@ -656,16 +656,16 @@ const poseAndar = (r, fase, amp, noAr) => {
   const M = rigMedidas(r), t = performance.now() / 1000;
   r.raiz.rotation.set(0, 0, 0); r.tronco.rotation.set(0, 0, 0);
   if (noAr) { r.coxa[0].rotation.x = -.55; r.coxa[1].rotation.x = .15; r.canela[0].rotation.x = .85; r.canela[1].rotation.x = .45; r.ombro[0].rotation.x = -.7; r.ombro[1].rotation.x = .35; r.ombro[0].rotation.z = -.35; r.ombro[1].rotation.z = .35; r.antebraco[0].rotation.x = -.6; r.antebraco[1].rotation.x = -.35; r.tronco.rotation.x = .06; r.raiz.position.y = M.y0; return; }
-  const s = Math.sin(fase), c = Math.cos(fase), a = .5 * amp, corre = clamp((amp - .7) / .3, 0, 1);
+  const s = Math.sin(fase), c = Math.cos(fase), a = .6 * amp, corre = clamp((amp - .7) / .3, 0, 1);
   // pernas: a coxa vai e volta; o joelho dobra bastante enquanto a perna passa para a frente, e quase nada no apoio
   r.coxa[0].rotation.x = -s * a - .04 * amp; r.coxa[1].rotation.x = s * a - .04 * amp;
-  r.canela[0].rotation.x = .06 * amp + Math.pow(Math.max(0, c), 1.6) * (.85 + .6 * corre) * amp + Math.max(0, s) * .12 * amp;
-  r.canela[1].rotation.x = .06 * amp + Math.pow(Math.max(0, -c), 1.6) * (.85 + .6 * corre) * amp + Math.max(0, -s) * .12 * amp;
+  r.canela[0].rotation.x = .06 * amp + Math.pow(Math.max(0, c), 1.6) * (1.05 + .6 * corre) * amp + Math.max(0, s) * .2 * amp;
+  r.canela[1].rotation.x = .06 * amp + Math.pow(Math.max(0, -c), 1.6) * (1.05 + .6 * corre) * amp + Math.max(0, -s) * .2 * amp;
   // quadril gira com a perna e o tronco gira ao contrário (é isso que tira o jeito de robô)
-  r.raiz.rotation.y = -s * .12 * amp; r.raiz.rotation.z = Math.sin(fase * 2) * .025 * amp;
-  r.tronco.rotation.y = s * .2 * amp; r.tronco.rotation.x = .03 + .1 * amp + .1 * corre; r.tronco.rotation.z = -r.raiz.rotation.z * .8;
+  r.raiz.rotation.y = -s * .16 * amp; r.raiz.rotation.z = -s * .06 * amp;
+  r.tronco.rotation.y = s * .26 * amp; r.tronco.rotation.x = .04 + .1 * amp + .1 * corre + Math.abs(c) * .04 * amp; r.tronco.rotation.z = -r.raiz.rotation.z * 1.1;
   // braços soltos: balançam ao contrário da perna do mesmo lado, cotovelo dobra mais quando o braço vai à frente
-  const bA = (.34 + .3 * corre) * amp;
+  const bA = (.44 + .3 * corre) * amp;
   r.ombro[0].rotation.x = s * bA; r.ombro[1].rotation.x = -s * bA;
   r.ombro[0].rotation.z = -.1 - .06 * amp; r.ombro[1].rotation.z = .1 + .06 * amp;
   r.antebraco[0].rotation.x = -.14 - .2 * amp - Math.max(0, -s) * bA * .9 - .5 * corre; r.antebraco[1].rotation.x = -.14 - .2 * amp - Math.max(0, s) * bA * .9 - .5 * corre;
@@ -673,7 +673,7 @@ const poseAndar = (r, fase, amp, noAr) => {
   const parado = 1 - clamp(amp * 4, 0, 1);
   if (parado > 0) { const resp = Math.sin(t * 1.7); r.tronco.rotation.x += resp * .018 * parado; r.raiz.rotation.z += Math.sin(t * .6) * .02 * parado; r.tronco.rotation.z -= Math.sin(t * .6) * .015 * parado;
     r.ombro[0].rotation.z -= (.02 + resp * .015) * parado; r.ombro[1].rotation.z += (.02 + resp * .015) * parado; r.coxa[0].rotation.x += Math.sin(t * .6) * .03 * parado; r.canela[0].rotation.x += Math.max(0, Math.sin(t * .6)) * .06 * parado; }
-  r.raiz.position.y = M.y0 - rigBaixa(r, M) + Math.max(0, c * c - .5) * .012 * M.h * amp;
+  r.raiz.position.y = M.y0 - rigBaixa(r, M) + (c * c - .5) * .03 * M.h * amp;
 };
 // ao subir um degrau, a perna da frente sobe com o joelho dobrado e a de trás empurra
 const joelhoDegrau = (r, k) => { if (!k) return; const e = Math.sin(Math.min(1, k) * Math.PI / 2), f = r.coxa[0].rotation.x < r.coxa[1].rotation.x ? 0 : 1, t = 1 - f;
