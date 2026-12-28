@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.15.0 (jogo completo: Fases 1 a 45 + bônus 46 a 50)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.15.1 (jogo completo: Fases 1 a 45 + bônus 46 a 50)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -267,7 +267,7 @@ let dlgFila = [], dlgFim = null;
 const dialogo = (linhas, fim) => { dlgFila = linhas.slice(); dlgFim = fim || null; J.bloq = true; proxFala(); };
 const proxFala = () => {
   if (!dlgFila.length) { ui.tDlg.style.display = 'none'; J.bloq = false; const f = dlgFim; dlgFim = null; if (f) f(); return; }
-  const [n, t] = dlgFila.shift(); ui.tDlgN.textContent = n; ui.tDlgT.innerHTML = t; ui.tDlg.style.display = 'block'; som('fala');
+  const [n, t] = dlgFila.shift(); ui.tDlgN.textContent = n; ui.tDlgT.innerHTML = t; ui.tDlg.style.display = 'block'; som('fala'); if (/luz dourada|se desfaz em luz|desfaz em areia/.test(t)) douradoF();
 };
 
 
@@ -4275,7 +4275,7 @@ const hF = (x, z) => { const d = DEFF(); let h = d.h(x, z); const dp = Math.hypo
 let itensF = [], inimF = [], npcF = [], ceuF = null, perigoT = 0, chegouF = false, saltoF = false;
 const npcMalha = cor => { const g = new T3.Group(), m = new T3.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: .9, transparent: true, opacity: .85, roughness: .4 });
   const c = malha(new T3.CylinderGeometry(.3, .38, 1.5, 12), m, 0, 1.05, 0, g); malha(new T3.SphereGeometry(.26, 16, 12), m, 0, 2.05, 0, g); const an = malha(new T3.TorusGeometry(.5, .04, 6, 28), brilho(cor, 2), 0, 2.45, 0, g); an.rotation.x = Math.PI / 2; g.userData.an = an; return g; };
-const montarF = () => { const d = DEFF();
+const montarF = () => { const d = DEFF(); setTimeout(() => musicaF(TRILHA_F[S.cap] || null), 1200);
   chaoMundo(hF, (x, z, c) => d.cor(x, z, c, hF(x, z)), { r: .85 });
   const N = 150, dd = new T3.Object3D(); let geo, mt;
   if (d.props === 'gelo') { geo = new T3.ConeGeometry(1.2, 6, 6, 1); geo.translate(0, 3, 0); mt = new T3.MeshStandardMaterial({ color: 0xcfe8ff, roughness: .15, metalness: .1, transparent: true, opacity: .9, flatShading: true }); }
@@ -4353,8 +4353,32 @@ const concluiF = () => { const cf = CF(), cap = S.cap, d = FASESF[cap]; VID.time
     if ($('tcF')) $('tcF').onclick = () => { fechaCartao(); partir(prox); }; $('tcC').onclick = () => { fechaCartao(); atualizaObjetivo(); }; $('tcM').onclick = () => sair(); };
   if (cap === 20) return saltoFinal(card);
   const fl = FL(d.fim); const depois = cap === 45 ? () => creditosF(card) : card; if (fl.length) dialogo(fl, () => setTimeout(depois, 600)); else depois(); };
+// ===== TRILHA SONORA ORIGINAL (gerada por código, sem arquivos e sem direitos de terceiros) =====
+// 'k7': tema do K7 em caixinha de música; 'triste': piano lento em lá menor; 'esperanca': acordes que abrem em dó maior.
+const TRILHA_F = { 20: 'triste', 21: 'esperanca', 29: 'triste', 35: 'triste', 36: 'triste', 37: 'k7', 38: 'triste', 39: 'triste', 40: 'esperanca', 41: 'esperanca', 42: 'triste', 43: 'esperanca', 44: 'k7', 45: 'k7', 46: 'k7', 47: 'esperanca', 48: 'esperanca', 49: 'k7', 50: 'k7' };
+const MUS = { tipo: null, ganho: null, timer: 0, passo: 0, prox: 0 };
+const NOTA = n => 440 * Math.pow(2, (n - 69) / 12); // número MIDI → frequência
+const TEMAS = {
+  // acordes (notas MIDI) e melodia (uma nota por tempo; 0 = pausa)
+  k7: { bpm: 72, acordes: [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]], mel: [76, 79, 84, 83, 81, 79, 76, 79, 77, 81, 79, 76, 74, 76, 72, 0], caixa: true },
+  triste: { bpm: 60, acordes: [[45, 52, 60], [41, 48, 57], [48, 55, 64], [43, 50, 59]], mel: [69, 0, 72, 71, 69, 0, 64, 0, 65, 0, 67, 64, 62, 0, 64, 0], caixa: false },
+  esperanca: { bpm: 68, acordes: [[48, 55, 64], [43, 50, 59], [45, 52, 60], [41, 48, 57]], mel: [72, 74, 76, 0, 79, 76, 74, 0, 72, 76, 74, 72, 69, 71, 72, 0], caixa: false }
+};
+const tocaNota = (a, destino, f, t, dur, tipo, vol) => { const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (tipo === 'sine' ? .01 : .4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(destino); o.start(t); o.stop(t + dur + .05); };
+const tickMusica = () => { if (!MUS.tipo || !audio) return; const a = audio, T = TEMAS[MUS.tipo], seg = 60 / T.bpm;
+  while (MUS.prox < a.currentTime + .6) { const t = MUS.prox, i = MUS.passo;
+    if (i % 4 === 0) { const ac = T.acordes[(i / 4 | 0) % T.acordes.length]; ac.forEach((n, k) => { tocaNota(a, MUS.ganho, NOTA(n), t, seg * 4.2, 'triangle', .05); tocaNota(a, MUS.ganho, NOTA(n) * 1.003, t, seg * 4.2, 'sine', .04); }); tocaNota(a, MUS.ganho, NOTA(ac[0] - 12), t, seg * 4, 'sine', .09); }
+    const n = T.mel[i % T.mel.length]; if (n) { tocaNota(a, MUS.ganho, NOTA(n), t, T.caixa ? seg * 1.6 : seg * 1.9, 'sine', T.caixa ? .11 : .09); if (T.caixa) tocaNota(a, MUS.ganho, NOTA(n) * 2, t, seg * .7, 'sine', .035); else tocaNota(a, MUS.ganho, NOTA(n) * 2, t, seg * .9, 'triangle', .02); }
+    MUS.passo++; MUS.prox += seg; } };
+const musicaF = (tipo, vol = .55) => { try { if (MUS.tipo === tipo) return; const velho = MUS.ganho; if (velho && audio) { velho.gain.setTargetAtTime(0, audio.currentTime, .6); setTimeout(() => { try { velho.disconnect(); } catch (e) {} }, 4000); }
+  clearInterval(MUS.timer); MUS.tipo = tipo; MUS.ganho = null; if (!tipo) return;
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); const a = audio; if (a.state === 'suspended') a.resume();
+  const g = a.createGain(); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(vol, a.currentTime + 3); g.connect(a.destination);
+  MUS.ganho = g; MUS.passo = 0; MUS.prox = a.currentTime + .3; MUS.timer = setInterval(tickMusica, 200); tickMusica(); } catch (e) {} };
+// brilho dourado na tela quando o K7 (ou uma memória) se desfaz em luz
+const douradoF = () => { try { const f = ui.tFlash; f.style.transition = 'none'; f.style.background = 'radial-gradient(circle at 50% 45%,#fff6d8,#ffd27a 45%,rgba(255,180,60,.0) 80%)'; f.style.opacity = .95; requestAnimationFrame(() => { f.style.transition = 'opacity 4.5s ease'; f.style.opacity = 0; }); setTimeout(() => { f.style.background = '#dff6ff'; }, 4800); } catch (e) {} };
 // Fase 45: o fim da jornada — a ampulheta para, as frases aparecem e os créditos sobem
-const creditosF = fim => { J.bloq = true; const el = ampEl(); AMP.on = true; AMP.cartao = true; clearTimeout(AMP.falha); el.classList.remove('cartao');
+const creditosF = fim => { J.bloq = true; MUS.tipo = null; musicaF('k7', .8); const el = ampEl(); AMP.on = true; AMP.cartao = true; clearTimeout(AMP.falha); el.classList.remove('cartao');
   const FR = ['O tempo não pode ser guardado.', 'Mas nada do que a gente viveu junto deixa de ter acontecido.', 'Não conte os minutos.', 'Viva cada um deles. Inteiro.', 'ETERNUM', 'Uma história de João Daniel F. Moura', 'Para quem nunca deixou alguém ficar sozinho.'];
   let i = 0; const mostra = () => { if (i >= FR.length) { setTimeout(() => { ampFim(true); J.bloq = false; fim(); }, 2600); return; }
     el.querySelector('#ampConteudo').innerHTML = `<div class="box" style="animation:crF 3.6s ease both"><div class="fase">${i < 4 ? 'FIM DA JORNADA' : '♾️'}</div><h1 style="font-size:${i === 4 ? 46 : 26}px">${FR[i]}</h1></div><style>@keyframes crF{0%{opacity:0;transform:translateY(12px)}18%,82%{opacity:1;transform:none}100%{opacity:0}}</style>`;
@@ -4374,7 +4398,7 @@ const objFixoF = () => { const w = FW[S.cap - 16], d = FASESF[S.cap]; if (!d) re
 const fimF = () => CFw(FW[S.cap - 16]).feito || MUNDO !== FW[S.cap - 16];
 const pousouF = () => { const cf = CFw(MUNDO), d = DEFF(); cf.pousou = true; salvar(true); titulo('FASE ' + capF(MUNDO), d.nome, 3.4); setTimeout(() => dialogo(FL(d.intro), () => { atualizaObjetivo(); iniciaMissao(); }), 1200); };
 const criaF = () => { if (C13().astra) criaAstraSegue(); const cf = CFw(MUNDO); if (cf.pousou && !cf.feito && capF(MUNDO) === S.cap) iniciaMissao(); };
-const resetF = () => { itensF = []; inimF = []; npcF = []; ceuF = null; perigoT = 1.5; chegouF = false; saltoF = false; };
+const resetF = () => { musicaF(null); itensF = []; inimF = []; npcF = []; ceuF = null; perigoT = 1.5; chegouF = false; saltoF = false; };
 const reiniciaF = () => { const w = FW[S.cap - 16], d = FASESF[S.cap]; S['c' + w] = novoCF(); S.m = 0; S.passo = 0; S.local = w; S.cp13 = null; S['pos' + w] = { x: d.P.x + 4.5, z: d.P.z - 4.5, face: Math.PI }; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sair(true); setTimeout(() => window.ETERNUM_TERRA.iniciar(), 50); };
 
 // ================= CONTROLES =================
@@ -4707,7 +4731,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, musica: () => MUS.tipo, jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
