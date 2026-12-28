@@ -641,18 +641,63 @@ const autoEsqueleto = (T3x, mesh) => { const T3 = T3x;
   return { sk, raiz, tronco, coxa, canela, ombro, antebraco, info: { virilha, joelhoY, ombroY, cotoveloY, maoY, bracoX, pernaX } };
 };
 // pose de caminhada: fase em radianos, amp 0..1 (parado..correndo), noAr = pulando
+// ===== animação de caminhada natural =====
+// Humano (JohnJohn): quadril sobe e desce, joelho dobra na hora de levar a perna à frente,
+// braços soltos balançando ao lado do corpo, o tronco gira um pouco ao contrário do quadril, respiração parado.
+// Macaco (K7): corpo inclinado para frente, pernas dobradas, braços longos que vão à frente como patas,
+// gingado de um lado para o outro e passos pesados.
+const rigMedidas = r => { if (r.m) return r.m; const i = r.info; const h = r.tronco.position.y / Math.max(.05, i.ombroY - .13 - i.virilha);
+  return (r.m = { h, y0: r.raiz.position.y, L1: r.canela[0].position.length(), L2: i.joelhoY * h }); };
+const rigBaixa = (r, M) => { // abaixa o quadril para o pé mais esticado continuar no chão
+  const q = k => M.L1 * (1 - Math.cos(r.coxa[k].rotation.x)) + M.L2 * (1 - Math.cos(r.coxa[k].rotation.x + r.canela[k].rotation.x));
+  return Math.min(q(0), q(1)); };
+const suaveR = (o, eixo, v, f) => { o.rotation[eixo] += (v - o.rotation[eixo]) * f; };
 const poseAndar = (r, fase, amp, noAr) => {
-  const s = Math.sin(fase), c = Math.cos(fase);
-  if (noAr) { r.coxa[0].rotation.x = -.6; r.coxa[1].rotation.x = .25; r.canela[0].rotation.x = .9; r.canela[1].rotation.x = .5; r.ombro[0].rotation.x = -.9; r.ombro[1].rotation.x = -.5; r.ombro[0].rotation.z = -.45; r.ombro[1].rotation.z = .45; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.5; return; }
-  const a = .55 * amp;
-  r.coxa[0].rotation.x = -s * a; r.coxa[1].rotation.x = s * a;
-  r.canela[0].rotation.x = Math.max(0, c) * a * 1.4; r.canela[1].rotation.x = Math.max(0, -c) * a * 1.4;
-  r.ombro[0].rotation.x = s * a * 1.25; r.ombro[1].rotation.x = -s * a * 1.25; // braço oposto à perna
-  r.ombro[0].rotation.z = -.2 - .1 * amp; r.ombro[1].rotation.z = .2 + .1 * amp; // mãos longe da calça
-  r.antebraco[0].rotation.x = -.18 - amp * .55 - Math.max(0, -s) * a * .5; r.antebraco[1].rotation.x = -.18 - amp * .55 - Math.max(0, s) * a * .5;
-  r.tronco.rotation.y = s * .08 * amp; r.tronco.rotation.x = .08 * amp;
+  const M = rigMedidas(r), t = performance.now() / 1000;
+  r.raiz.rotation.set(0, 0, 0); r.tronco.rotation.set(0, 0, 0);
+  if (noAr) { r.coxa[0].rotation.x = -.55; r.coxa[1].rotation.x = .15; r.canela[0].rotation.x = .85; r.canela[1].rotation.x = .45; r.ombro[0].rotation.x = -.7; r.ombro[1].rotation.x = .35; r.ombro[0].rotation.z = -.35; r.ombro[1].rotation.z = .35; r.antebraco[0].rotation.x = -.6; r.antebraco[1].rotation.x = -.35; r.tronco.rotation.x = .06; r.raiz.position.y = M.y0; return; }
+  const s = Math.sin(fase), c = Math.cos(fase), a = .5 * amp, corre = clamp((amp - .7) / .3, 0, 1);
+  // pernas: a coxa vai e volta; o joelho dobra bastante enquanto a perna passa para a frente, e quase nada no apoio
+  r.coxa[0].rotation.x = -s * a - .04 * amp; r.coxa[1].rotation.x = s * a - .04 * amp;
+  r.canela[0].rotation.x = .06 * amp + Math.pow(Math.max(0, c), 1.6) * (.85 + .6 * corre) * amp + Math.max(0, s) * .12 * amp;
+  r.canela[1].rotation.x = .06 * amp + Math.pow(Math.max(0, -c), 1.6) * (.85 + .6 * corre) * amp + Math.max(0, -s) * .12 * amp;
+  // quadril gira com a perna e o tronco gira ao contrário (é isso que tira o jeito de robô)
+  r.raiz.rotation.y = -s * .12 * amp; r.raiz.rotation.z = Math.sin(fase * 2) * .025 * amp;
+  r.tronco.rotation.y = s * .2 * amp; r.tronco.rotation.x = .03 + .1 * amp + .1 * corre; r.tronco.rotation.z = -r.raiz.rotation.z * .8;
+  // braços soltos: balançam ao contrário da perna do mesmo lado, cotovelo dobra mais quando o braço vai à frente
+  const bA = (.34 + .3 * corre) * amp;
+  r.ombro[0].rotation.x = s * bA; r.ombro[1].rotation.x = -s * bA;
+  r.ombro[0].rotation.z = -.1 - .06 * amp; r.ombro[1].rotation.z = .1 + .06 * amp;
+  r.antebraco[0].rotation.x = -.14 - .2 * amp - Math.max(0, -s) * bA * .9 - .5 * corre; r.antebraco[1].rotation.x = -.14 - .2 * amp - Math.max(0, s) * bA * .9 - .5 * corre;
+  // parado: respira e mexe de leve o peso do corpo
+  const parado = 1 - clamp(amp * 4, 0, 1);
+  if (parado > 0) { const resp = Math.sin(t * 1.7); r.tronco.rotation.x += resp * .018 * parado; r.raiz.rotation.z += Math.sin(t * .6) * .02 * parado; r.tronco.rotation.z -= Math.sin(t * .6) * .015 * parado;
+    r.ombro[0].rotation.z -= (.02 + resp * .015) * parado; r.ombro[1].rotation.z += (.02 + resp * .015) * parado; r.coxa[0].rotation.x += Math.sin(t * .6) * .03 * parado; r.canela[0].rotation.x += Math.max(0, Math.sin(t * .6)) * .06 * parado; }
+  r.raiz.position.y = M.y0 - rigBaixa(r, M) + Math.max(0, c * c - .5) * .012 * M.h * amp;
 };
-
+const poseMacaco = (r, fase, amp, noAr) => {
+  const M = rigMedidas(r), t = performance.now() / 1000;
+  r.raiz.rotation.set(0, 0, 0); r.tronco.rotation.set(0, 0, 0);
+  if (noAr) { r.coxa[0].rotation.x = r.coxa[1].rotation.x = -.75; r.canela[0].rotation.x = r.canela[1].rotation.x = 1.15; r.ombro[0].rotation.x = r.ombro[1].rotation.x = -2.1; r.ombro[0].rotation.z = -.55; r.ombro[1].rotation.z = .55; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.25; r.tronco.rotation.x = .1; r.raiz.position.y = M.y0 - rigBaixa(r, M) * .5; return; }
+  const s = Math.sin(fase), c = Math.cos(fase), a = .42 * amp;
+  // pernas sempre um pouco dobradas (agachado de macaco), passos curtos e pesados
+  const dob = .3 + .12 * amp;
+  r.coxa[0].rotation.x = -dob - s * a; r.coxa[1].rotation.x = -dob + s * a;
+  r.canela[0].rotation.x = dob * 1.5 + Math.pow(Math.max(0, c), 1.4) * .7 * amp; r.canela[1].rotation.x = dob * 1.5 + Math.pow(Math.max(0, -c), 1.4) * .7 * amp;
+  // corpo inclinado para frente e gingado de um lado para o outro
+  r.raiz.rotation.x = .12 + .18 * amp; r.raiz.rotation.z = s * .09 * amp; r.raiz.rotation.y = -s * .1 * amp;
+  r.tronco.rotation.x = .2 + .2 * amp + Math.abs(s) * .05 * amp; r.tronco.rotation.z = -s * .05 * amp; r.tronco.rotation.y = s * .12 * amp;
+  // braços longos: vão à frente como patas, em diagonal com as pernas, e abertos para os lados
+  const bA = .55 * amp;
+  r.ombro[0].rotation.x = -.25 - .55 * amp + s * bA; r.ombro[1].rotation.x = -.25 - .55 * amp - s * bA;
+  r.ombro[0].rotation.z = -.22 - .1 * amp; r.ombro[1].rotation.z = .22 + .1 * amp;
+  r.antebraco[0].rotation.x = -.12 - Math.max(0, c) * .4 * amp; r.antebraco[1].rotation.x = -.12 - Math.max(0, -c) * .4 * amp;
+  // parado: respira forte, balança o peso e mexe os braços como um macaco
+  const parado = 1 - clamp(amp * 4, 0, 1);
+  if (parado > 0) { const resp = Math.sin(t * 1.3); r.tronco.rotation.x += resp * .03 * parado; r.raiz.rotation.z += Math.sin(t * .9) * .05 * parado;
+    r.ombro[0].rotation.x += Math.sin(t * .9) * .12 * parado; r.ombro[1].rotation.x -= Math.sin(t * .9 + .6) * .12 * parado; r.ombro[0].rotation.z -= .08 * parado; r.ombro[1].rotation.z += .08 * parado; }
+  r.raiz.position.y = M.y0 - rigBaixa(r, M) - Math.abs(c) * .02 * M.h * amp;
+};
 // ================= MODELOS 3D REALISTAS (GLB) =================
 // Se a pasta "modelos" tiver os arquivos .glb, eles substituem os bonecos feitos por código.
 // Sem os arquivos, o jogo continua funcionando com os bonecos por código.
@@ -753,7 +798,7 @@ const animaModelos = dt => {
   const real = GLB[J.forma === 'A' ? 'jjA' : 'jjB'];
   Object.values(GLB).forEach(m => m.mixer.update(dt));
   if (!real) return;
-  if (real.rig) { poseAndar(real.rig, J.anda, clamp(J.vel / 8.2, 0, 1), !J.chao); poseAcao(real.rig, J, dt); if (window.__poseBraco !== undefined) { real.rig.ombro[0].rotation.x = window.__poseBraco; real.rig.ombro[1].rotation.x = -window.__poseBraco; } const m = real.g.children[0]; if (real.y0 === undefined) real.y0 = m.position.y; m.position.y = real.y0 + (J.chao ? Math.abs(Math.sin(J.anda)) * .03 * clamp(J.vel / 8.2, 0, 1) : 0); return; }
+  if (real.rig) { poseAndar(real.rig, J.anda, clamp(J.vel / 8.2, 0, 1), !J.chao); poseAcao(real.rig, J, dt); if (window.__poseBraco !== undefined) { real.rig.ombro[0].rotation.x = window.__poseBraco; real.rig.ombro[1].rotation.x = -window.__poseBraco; } const m = real.g.children[0]; if (real.y0 === undefined) real.y0 = m.position.y; m.position.y = real.y0; return; }
   if (!Object.keys(real.acoes).length) { // modelo sem esqueleto: balanço suave ao andar
     const amp = clamp(J.vel / 8.2, 0, 1), m = real.g.children[0];
     m.position.y = (real.y0 === undefined ? (real.y0 = m.position.y) : real.y0) + (J.chao ? Math.abs(Math.sin(J.anda)) * .05 * amp : .04);
@@ -1340,8 +1385,8 @@ const atualizaCap2 = dt => {
   // K7 no mundo
   if (k7Mundo.g.visible) {
     k7Mundo.g.position.set(K.x, K.y, K.z); if (!cena || cena.fase !== 'trans') k7Mundo.g.rotation.y = K.face;
-    K.anda += dt * K.vel * 1.05; const amp = clamp(K.vel / 8, 0, 1); // passos largos e pesados de gigante
-    const r = GLB.k7R && GLB.k7R.rig; if (k7Mundo.real.visible && r) { poseAndar(r, K.anda, amp, !K.chao); poseAcao(r, K, dt); }
+    K.anda += dt * K.vel * 1.45; const amp = clamp(K.vel / 8, 0, 1); // passos pesados de macaco
+    const r = GLB.k7R && GLB.k7R.rig; if (k7Mundo.real.visible && r) { poseMacaco(r, K.anda, amp, !K.chao); poseAcao(r, K, dt); }
     else if (k7Mundo.real.visible) k7Mundo.real.position.y = Math.abs(Math.sin(K.anda)) * .06 * amp;
     if (K.forca > 0) { k7Mundo.aura.material.opacity = .35 + Math.sin(tempo * 8) * .15; k7Mundo.aura.rotation.z += dt * 3; k7Mundo.luz.intensity = 1.6; }
     else if (!cena) { k7Mundo.aura.material.opacity = 0; k7Mundo.luz.intensity = 0; }
