@@ -675,6 +675,9 @@ const poseAndar = (r, fase, amp, noAr) => {
     r.ombro[0].rotation.z -= (.02 + resp * .015) * parado; r.ombro[1].rotation.z += (.02 + resp * .015) * parado; r.coxa[0].rotation.x += Math.sin(t * .6) * .03 * parado; r.canela[0].rotation.x += Math.max(0, Math.sin(t * .6)) * .06 * parado; }
   r.raiz.position.y = M.y0 - rigBaixa(r, M) + Math.max(0, c * c - .5) * .012 * M.h * amp;
 };
+// ao subir um degrau, a perna da frente sobe com o joelho dobrado e a de trás empurra
+const joelhoDegrau = (r, k) => { if (!k) return; const e = Math.sin(Math.min(1, k) * Math.PI / 2), f = r.coxa[0].rotation.x < r.coxa[1].rotation.x ? 0 : 1, t = 1 - f;
+  r.coxa[f].rotation.x -= .75 * e; r.canela[f].rotation.x += 1.1 * e; r.coxa[t].rotation.x += .12 * e; r.canela[t].rotation.x += .25 * e; r.tronco.rotation.x += .1 * e; };
 const poseMacaco = (r, fase, amp, noAr) => {
   const M = rigMedidas(r), t = performance.now() / 1000;
   r.raiz.rotation.set(0, 0, 0); r.tronco.rotation.set(0, 0, 0);
@@ -798,7 +801,7 @@ const animaModelos = dt => {
   const real = GLB[J.forma === 'A' ? 'jjA' : 'jjB'];
   Object.values(GLB).forEach(m => m.mixer.update(dt));
   if (!real) return;
-  if (real.rig) { poseAndar(real.rig, J.anda, clamp(J.vel / 8.2, 0, 1), !J.chao); poseAcao(real.rig, J, dt); if (window.__poseBraco !== undefined) { real.rig.ombro[0].rotation.x = window.__poseBraco; real.rig.ombro[1].rotation.x = -window.__poseBraco; } const m = real.g.children[0]; if (real.y0 === undefined) real.y0 = m.position.y; m.position.y = real.y0; return; }
+  if (real.rig) { poseAndar(real.rig, J.anda, clamp(J.vel / 8.2, 0, 1), !J.chao); joelhoDegrau(real.rig, J.degrau); poseAcao(real.rig, J, dt); if (window.__poseBraco !== undefined) { real.rig.ombro[0].rotation.x = window.__poseBraco; real.rig.ombro[1].rotation.x = -window.__poseBraco; } const m = real.g.children[0]; if (real.y0 === undefined) real.y0 = m.position.y; m.position.y = real.y0; return; }
   if (!Object.keys(real.acoes).length) { // modelo sem esqueleto: balanço suave ao andar
     const amp = clamp(J.vel / 8.2, 0, 1), m = real.g.children[0];
     m.position.y = (real.y0 === undefined ? (real.y0 = m.position.y) : real.y0) + (J.chao ? Math.abs(Math.sin(J.anda)) * .05 * amp : .04);
@@ -1190,7 +1193,7 @@ const k7Lugar = onde => {
 
 // ---------- telhados (dá para subir com o super salto) ----------
 const telhadoY = (b, x, z) => { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const lx = (x - b.x) * cs - (z - b.z) * sn, lz = (x - b.x) * sn + (z - b.z) * cs; const ex = 3.25 * b.s, ez = 2.67 * b.s; const f = Math.max(Math.abs(lx) / ex, Math.abs(lz) / ez); if (f > 1) return null; return b.base + b.s * (2.95 + 2.4 * (1 - f)); };
-const chaoEm = (x, z, y) => { let h = hgt(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { if (Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.d / 2 && y >= b.topo - .45 && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
+const chaoEm = (x, z, y) => { let h = hgt(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { let lx = x - b.x, lz = z - b.z; if (b.rot) { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const ax = lx * cs - lz * sn; lz = lx * sn + lz * cs; lx = ax; } if (Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2 && y >= b.topo - (b.degrau ? .62 : .45) && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
 
 // ---------- movimento genérico (JohnJohn ou K7) ----------
 const moveEnt = (E, ang, alvoV, dt) => {
@@ -1199,7 +1202,7 @@ const moveEnt = (E, ang, alvoV, dt) => {
   if (E.vel > .01) { const [nx, nz] = colide(E.x + Math.sin(E.face) * E.vel * dt, E.z + Math.cos(E.face) * E.vel * dt, E.y);
     if (E === K && k7Gigante() && cabinas.some(cb => { const [lx, lz] = mundo2loc(cb, nx, nz); return Math.abs(lx) < 3.6 && Math.abs(lz) < 3.1; })) { E.vel = 0; if (E === ctrlEnt() && msgT <= 0) aviso('O K7 é grande demais para entrar na cabana. Troque para o <b>JohnJohn</b> (C).', 2.5); }
     else { E.x = nx; E.z = nz; } }
-  const ch = chaoEm(E.x, E.z, E.y); E.vy -= (MUNDO === 'limite' ? 11 : 24) * dt; E.y += E.vy * dt; if (E.y <= ch) { if (!E.chao && E.vy < -6) som('passo'); E.y = ch; E.vy = 0; E.chao = true; } else if (E.y > ch + .05) E.chao = false;
+  const ch = chaoEm(E.x, E.z, E.y); E.degrau = Math.max(0, (E.degrau || 0) - dt * 3); if (E.chao && E.vy <= 0 && ch > E.y + .03 && ch - E.y < .65) { E.degrau = 1; E.y = Math.min(ch, E.y + Math.max(dt * 3.2, (ch - E.y) * .35)); E.vy = 0; return; } E.vy -= (MUNDO === 'limite' ? 11 : 24) * dt; E.y += E.vy * dt; if (E.y <= ch) { if (!E.chao && E.vy < -6) som('passo'); E.y = ch; E.vy = 0; E.chao = true; } else if (E.y > ch + .05) E.chao = false;
 };
 // o K7 de verdade é um gigante (duas vezes o JohnJohn): não cabe nas cabanas
 const k7Gigante = () => !!(k7Mundo && k7Mundo.real && k7Mundo.real.visible);
@@ -1386,7 +1389,7 @@ const atualizaCap2 = dt => {
   if (k7Mundo.g.visible) {
     k7Mundo.g.position.set(K.x, K.y, K.z); if (!cena || cena.fase !== 'trans') k7Mundo.g.rotation.y = K.face;
     K.anda += dt * K.vel * 1.45; const amp = clamp(K.vel / 8, 0, 1); // passos pesados de macaco
-    const r = GLB.k7R && GLB.k7R.rig; if (k7Mundo.real.visible && r) { poseMacaco(r, K.anda, amp, !K.chao); poseAcao(r, K, dt); }
+    const r = GLB.k7R && GLB.k7R.rig; if (k7Mundo.real.visible && r) { poseMacaco(r, K.anda, amp, !K.chao); joelhoDegrau(r, K.degrau); poseAcao(r, K, dt); }
     else if (k7Mundo.real.visible) k7Mundo.real.position.y = Math.abs(Math.sin(K.anda)) * .06 * amp;
     if (K.forca > 0) { k7Mundo.aura.material.opacity = .35 + Math.sin(tempo * 8) * .15; k7Mundo.aura.rotation.z += dt * 3; k7Mundo.luz.intensity = 1.6; }
     else if (!cena) { k7Mundo.aura.material.opacity = 0; k7Mundo.luz.intensity = 0; }
@@ -1941,7 +1944,14 @@ const cabana = (x, z, rot, s = 1) => {
   const porta = malha(new T3.BoxGeometry(1.1, 2, .08), mat(0x3b2416), -.95, 1, 2.0, g); porta.rotation.y = -1.3; // porta aberta
   const jan = brilho(0xffd58a, .9); const janelas = [malha(new T3.BoxGeometry(1, .8, .1), jan, -1.9, 1.8, 2.52, paredes), malha(new T3.BoxGeometry(1, .8, .1), jan, 1.9, 1.8, 2.52, paredes)];
   const chamine = malha(new T3.BoxGeometry(.5, 1.6, .5), mat(0x6c6c6c), 1.8, 4.4, -.8, g);
-  malha(new T3.BoxGeometry(7, .2, 2), madeira, 0, .1, 3.4, g);
+  // varanda com base até o chão e degrau na frente (dá para subir: o joelho flexiona)
+  const frente = hgt(...loc2mundo(cb, 0, 4.75)), desce = clamp((base - frente) / s + .25, .25, 2.5);
+  malha(new T3.BoxGeometry(7, .2 + desce, 2), madeira, 0, .2 - (.2 + desce) / 2, 3.4, g);
+  const passo = Math.max(.1, Math.min(.42, (desce - .05) / 2)), nD = Math.max(1, Math.min(4, Math.ceil((desce - .2) / .42)));
+  for (let i = 0; i < nD; i++) { const topoL = .2 - (i + 1) * Math.min(.42, (desce) / (nD + 1)), lz = 4.4 + .45 * i + .22; malha(new T3.BoxGeometry(2.6, topoL + desce, .45), madeira, 0, topoL - (topoL + desce) / 2, lz, g);
+    const [wx, wz] = loc2mundo(cb, 0, lz); caixas.push({ x: wx, z: wz, w: 2.6 * s, d: .45 * s, rot: -rot, topo: base + topoL * s, degrau: true }); }
+  { const [wx, wz] = loc2mundo(cb, 0, 3.4); caixas.push({ x: wx, z: wz, w: 7 * s, d: 2 * s, rot: -rot, topo: base + .2 * s, degrau: true }); }
+  caixas.push({ x, z, w: 5.8 * s, d: 4.8 * s, rot: -rot, topo: base + .08 * s, degrau: true }); // piso de dentro
   const lampada = luzPonto(0xffd9a0, 1.1, 8); lampada.position.set(0, 2.6, 0); g.add(lampada);
   g.position.set(x, base, z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
   caixas.push({ x, z, w: 6.4 * s, d: 5.4 * s, rot: -rot, base, s, teto: true });
@@ -4391,7 +4401,7 @@ const pulaIntro = () => {
 // ================= SIMULAÇÃO =================
 const colide = (nx, nz, ey = J.y) => {
   for (const c of colisores) { const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
-  for (const b of caixas) { if (b.teto) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - .3) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
+  for (const b of caixas) { if (b.teto) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
     if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; const c2 = Math.cos(b.rot), s2 = Math.sin(b.rot); nx = b.x + lx * c2 - lz * s2; nz = b.z + lx * s2 + lz * c2; } }
   // tronco: só passa pulando
   const t = objs.tronco; if (t) { const cs = Math.cos(-t.rot), sn = Math.sin(-t.rot); const lx = (nx - t.x) * cs - (nz - t.z) * sn, lz = (nx - t.x) * sn + (nz - t.z) * cs;
@@ -4623,7 +4633,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
