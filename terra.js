@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.16.3 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.17.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -840,7 +840,7 @@ const montarObjetos = () => {
   // mesa de piquenique com cesta vazia
   const mesa = new T3.Group(); const mm = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .85 });
   malha(new T3.BoxGeometry(2.2, .08, 1), mm, 0, .78, 0, mesa); [-1, 1].forEach(s => { malha(new T3.BoxGeometry(2.2, .06, .3), mm, 0, .45, s * .7, mesa); [-1, 1].forEach(t => malha(new T3.BoxGeometry(.08, .78, .08), mm, t * .9, .39, s * .35, mesa)); });
-  const cesta = new T3.Group(); malha(new T3.CylinderGeometry(.28, .22, .25, 14, 1, true), mat(0xb98a4a, { side: T3.DoubleSide }), 0, .12, 0, cesta); malha(new T3.TorusGeometry(.26, .02, 6, 20, Math.PI), mat(0x8a6234), 0, .25, 0, cesta);
+  const cesta = new T3.Group(); malha(new T3.CylinderGeometry(.28, .22, .25, 14, 1, true), mat(0xb98a4a, { side: T3.DoubleSide }), 0, .12, 0, cesta); malha(new T3.CircleGeometry(.22, 14), mat(0x8a6234, { side: T3.DoubleSide }), 0, .005, 0, cesta).rotation.x = -Math.PI / 2; malha(new T3.TorusGeometry(.26, .02, 6, 20, Math.PI), mat(0x8a6234), 0, .25, 0, cesta);
   cesta.position.set(.4, .82, 0); mesa.add(cesta);
   for (let i = 0; i < 8; i++) malha(new T3.SphereGeometry(.03, 6, 4), mat(0xffb347), -.3 + rnd() * .5, .83, -.2 + rnd() * .4, mesa);
   mesa.position.set(-6, hgt(-6, -10), -10); mesa.rotation.y = .3; scene.add(mesa); colisores.push({ x: -6, z: -10, r: 1.1 });
@@ -1224,7 +1224,7 @@ const trocar = () => {
 };
 
 // ---------- cesta do telhado, drones, coletor-mãe, armadilhas, cereal ----------
-const cestaMalha = () => { const c = new T3.Group(); malha(new T3.CylinderGeometry(.32, .25, .3, 14, 1, true), mat(0xb98a4a, { side: T3.DoubleSide }), 0, .15, 0, c); malha(new T3.CircleGeometry(.25, 14), mat(0x8a6234), 0, .01, 0, c).rotation.x = -Math.PI / 2; malha(new T3.TorusGeometry(.3, .025, 6, 20, Math.PI), mat(0x8a6234), 0, .3, 0, c); return c; };
+const cestaMalha = () => { const c = new T3.Group(); malha(new T3.CylinderGeometry(.32, .25, .3, 14, 1, true), mat(0xb98a4a, { side: T3.DoubleSide }), 0, .15, 0, c); malha(new T3.CircleGeometry(.25, 14), mat(0x8a6234, { side: T3.DoubleSide }), 0, .01, 0, c).rotation.x = -Math.PI / 2; malha(new T3.TorusGeometry(.3, .025, 6, 20, Math.PI), mat(0x8a6234), 0, .3, 0, c); return c; };
 const droneMalha = (esc = 1, cor = 0x2b2f3a) => {
   const g = new T3.Group();
   malha(new T3.CylinderGeometry(.55, .65, .22, 20), mat(cor, { metalness: .7, roughness: .35 }), 0, 0, 0, g);
@@ -4396,6 +4396,80 @@ const vitoriaF = prox => { const trilha = MUS.tipo; musicaF(null); temaToca(.75,
   cartao(`<div class="cap">🏆 DESAFIO SUPREMO VENCIDO</div><h2 style="font-size:28px">JohnJohn e o Macaco K7!</h2><p>Poucos jogadores passam por aqui. Vocês dois conseguiram.</p><p style="color:#ffd27a">🎵 <i>"JohnJohn e o Macaco"</i> — tema do ETERNUM</p><button class="t-btn" id="vtOk">▶ Continuar</button>`);
   const segue = () => { fechaCartao(); setTimeout(() => { if (trilha && !temaTocando()) musicaF(trilha); }, 25000); prox(); };
   $('vtOk').onclick = segue; };
+// ===== LOJINHA DE HABILIDADES (cada planeta tem as suas) =====
+// As habilidades não são necessárias para terminar o jogo: só facilitam. Preço de R$ 5 (mais fraca) a R$ 30 (mais forte),
+// calculado pelo dano, alcance e tempo de recarga. Pagamento: em configuração (Mercado Pago Checkout Pro, pagamento único).
+const TEMAS_LOJA = {
+  natureza: [['J', '🌿', 'Raízes Presas', 1, 14, 7], ['K', '🍌', 'Chuva de Bananas', 2, 18, 8], ['D', '🌳', 'Abraço da Floresta', 3, 26, 10]],
+  floresta: [['J', '✨', 'Esporos de Luz', 1, 12, 7], ['K', '🍄', 'Salto dos Cogumelos', 2, 16, 9], ['D', '🌌', 'Floresta que Brilha', 4, 30, 11]],
+  metal: [['J', '🔧', 'Chave Elétrica', 2, 14, 6], ['K', '🤖', 'Punho de Aço', 3, 20, 7], ['D', '⚙️', 'Engrenagem Gigante', 4, 28, 10]],
+  sombra: [['J', '🔦', 'Clarão da Lanterna', 2, 12, 8], ['K', '🌑', 'Rugido na Escuridão', 3, 22, 9], ['D', '🌗', 'Eclipse Duplo', 5, 34, 11]],
+  luz: [['J', '☀️', 'Raio Dourado', 2, 13, 7], ['K', '💛', 'Pulo Solar', 3, 19, 9], ['D', '🌟', 'Supernova Amiga', 5, 32, 12]],
+  tempo: [['J', '⏳', 'Areia do Tempo', 2, 15, 8], ['K', '⌛', 'Ampulheta Virada', 3, 22, 9], ['D', '🕰️', 'Minuto Congelado', 6, 40, 13]],
+  vazio: [['J', '🕳️', 'Mini Buraco Negro', 3, 18, 7], ['K', '💫', 'Gravidade Zero', 3, 22, 10], ['D', '🌀', 'Horizonte de Eventos', 6, 38, 13]],
+  som: [['J', '🎵', 'Nota Aguda', 1, 10, 8], ['K', '🥁', 'Tambor do Macaco', 3, 20, 10], ['D', '🎶', 'Sinfonia do Universo', 5, 32, 13]],
+  gigante: [['J', '🪨', 'Pedra Rolante', 2, 14, 7], ['K', '👣', 'Pisada de Colosso', 4, 24, 9], ['D', '⛰️', 'Terremoto Duplo', 6, 38, 12]],
+  antimateria: [['J', '⚫', 'Faísca Negativa', 3, 16, 7], ['K', '🔮', 'Esfera Anti', 4, 24, 9], ['D', '☄️', 'Aniquilação', 6, 40, 14]],
+  fogo: [['J', '🔥', 'Faísca de Forja', 2, 12, 7], ['K', '🌋', 'Soco de Magma', 4, 22, 8], ['D', '🐉', 'Chama Dupla', 5, 34, 12]],
+  gelo: [['J', '❄️', 'Floco Cortante', 1, 10, 7], ['K', '🧊', 'Bloco de Gelo', 3, 20, 8], ['D', '🌨️', 'Nevasca', 5, 32, 12]],
+  lava: [['J', '🌡️', 'Calor Concentrado', 2, 13, 7], ['K', '🔥', 'Rocha Derretida', 4, 22, 9], ['D', '🌋', 'Erupção', 6, 38, 12]],
+  oceano: [['J', '💧', 'Jato de Água', 1, 10, 8], ['K', '🌊', 'Onda do Macaco', 3, 20, 10], ['D', '🐋', 'Maré Gigante', 5, 34, 13]],
+  tempestade: [['J', '⚡', 'Faísca Rápida', 2, 11, 7], ['K', '🌩️', 'Trovão', 3, 19, 9], ['D', '🌪️', 'Furacão', 5, 33, 12]],
+  cristal: [['J', '💎', 'Lasca de Cristal', 2, 12, 7], ['K', '🔷', 'Escudo Espelho', 3, 20, 8], ['D', '💠', 'Prisma Gigante', 5, 31, 11]],
+  deserto: [['J', '🏜️', 'Areia nos Olhos', 1, 11, 8], ['K', '🦂', 'Ferrão do Deserto', 3, 19, 8], ['D', '🌞', 'Miragem', 4, 28, 11]],
+  estrela: [['J', '⭐', 'Estrela Cadente', 2, 13, 8], ['K', '🌠', 'Cometa do Macaco', 4, 23, 10], ['D', '🔆', 'Pulsar', 6, 40, 13]],
+  memoria: [['J', '📷', 'Lembrança Forte', 1, 12, 8], ['K', '🧸', 'Abraço de Trovão', 3, 20, 10], ['D', '💛', 'Memória Eterna', 5, 32, 12]]
+};
+const MUNDO_TEMA = { terra: 'natureza', oryn: 'floresta', vectra: 'metal', umbra: 'sombra', aurelia: 'luz', cronos: 'tempo', limite: 'vazio', quietus: 'som', colosso: 'gigante', nihil: 'antimateria', forja: 'fogo', trono: 'sombra' };
+const FASE_TEMA = { 16: 'oceano', 17: 'oceano', 18: 'oceano', 19: 'estrela', 20: 'cristal', 21: 'natureza', 22: 'metal', 23: 'lava', 24: 'gelo', 25: 'gelo', 26: 'deserto', 27: 'deserto', 28: 'tempestade', 29: 'tempo', 30: 'deserto', 31: 'cristal', 32: 'deserto', 33: 'lava', 34: 'tempestade', 35: 'tempo', 36: 'metal', 37: 'lava', 38: 'oceano', 39: 'natureza', 40: 'tempo', 41: 'vazio', 42: 'gelo', 43: 'natureza', 44: 'tempo', 45: 'memoria', 46: 'memoria', 47: 'estrela', 48: 'luz', 49: 'tempestade', 50: 'memoria' };
+const lojaLugar = () => { if (FW.includes(MUNDO)) { const c = capF(MUNDO); return { id: MUNDO, nome: (FASESF[c] && FASESF[c].nome) || MUNDO, planeta: (PLANETAS[c] && PLANETAS[c][2]) || '', tema: FASE_TEMA[c] || 'estrela', nivel: 1 + (c - 16) / 34 }; }
+  const nomes = { terra: 'Terra', oryn: 'Oryn', vectra: 'Vectra', umbra: 'Umbra', aurelia: 'Aurélia', cronos: 'Cronos', limite: 'O Limite', quietus: 'Quietus', colosso: 'Colosso', nihil: 'Nihil', forja: 'A Forja', trono: 'O Trono' };
+  return { id: MUNDO, nome: nomes[MUNDO] || MUNDO, planeta: '', tema: MUNDO_TEMA[MUNDO] || 'natureza', nivel: .6 + ['terra', 'oryn', 'vectra', 'umbra', 'aurelia', 'cronos', 'limite', 'quietus', 'colosso', 'nihil', 'forja', 'trono'].indexOf(MUNDO) * .04 }; };
+// poder = dano × alcance ÷ √recarga; o mais fraco do jogo custa R$ 5 e o mais forte R$ 30
+const lojaPoder = h => h.dano * h.raio / Math.sqrt(h.rec);
+const LOJA_MINMAX = (() => { let mn = 1e9, mx = 0; Object.values(TEMAS_LOJA).forEach(L => L.forEach(([, , , d, r, a]) => { [.6, 2].forEach(nv => { const p = lojaPoder({ dano: Math.round(d * nv) || 1, raio: a, rec: r }); mn = Math.min(mn, p); mx = Math.max(mx, p); }); })); return [mn, mx]; })();
+const lojaItens = () => { const L = lojaLugar(); return TEMAS_LOJA[L.tema].map(([q, ic, nome, d, rec, raio], i) => { const dano = Math.max(1, Math.round(d * Math.min(2, L.nivel))); const h = { id: L.id + ':' + i, q, ic, nome, dano, rec, raio, lugar: L };
+  h.preco = Math.max(5, Math.min(30, Math.round(5 + (lojaPoder(h) - LOJA_MINMAX[0]) / (LOJA_MINMAX[1] - LOJA_MINMAX[0]) * 25))); return h; }); };
+const LOJA = { cd: {}, dono: null };
+const lojaDono = () => { if (!LOJA.dono) { try { LOJA.dono = JSON.parse(localStorage.getItem('eternum_loja') || '{}'); } catch (e) { LOJA.dono = {}; } } return LOJA.dono; };
+const lojaSalva = () => { try { localStorage.setItem('eternum_loja', JSON.stringify(LOJA.dono)); } catch (e) {} };
+const LOJA_TESTE = /[?&]teste=1/.test(location.search);
+const quemTxt = q => q === 'J' ? 'JohnJohn' : q === 'K' ? 'Macaco (K7)' : 'Os dois juntos';
+const abreLoja = () => { const L = lojaLugar(), itens = lojaItens(), dono = lojaDono();
+  cartao(`<div class="cap">🛒 LOJINHA DE HABILIDADES · ${L.nome}${L.planeta ? ' · ' + L.planeta : ''}</div><h2>Habilidades de ${L.nome}</h2>
+  <p style="color:#aab;font-size:13px">Não são necessárias para terminar o jogo: só facilitam. Cada planeta tem habilidades diferentes. Use com as teclas <b>7</b>, <b>8</b> e <b>9</b> ou pelos botões na parte de baixo da tela.</p>
+  <div class="t-lista">${itens.map((h, i) => `<div class="t-it"><div class="ic">${h.ic}</div><div style="flex:1"><b>${h.nome}</b> <small>${quemTxt(h.q)} · tecla ${7 + i}</small><small>💥 Dano ${h.dano} · 📏 Alcance ${h.raio} m · ⏱️ Recarga ${h.rec} s</small>
+  ${dono[h.id] ? '<em class="eq">✅ Você já tem</em>' : `<button class="t-eq" data-loja="${i}">Comprar · R$ ${h.preco},00</button>`}</div></div>`).join('')}</div>
+  <p id="lojaMsg" class="t-msgp"></p><button class="t-btn g" id="lojaX">Fechar (U)</button>`);
+  $('lojaX').onclick = fechaCartao;
+  ui.tCardC.querySelectorAll('[data-loja]').forEach(b => b.onclick = () => portaoPais(itens[+b.dataset.loja])); };
+// portão dos pais: uma conta simples antes de qualquer compra (exigido para jogos com crianças)
+const portaoPais = h => { const a = 6 + (Math.random() * 4 | 0), b = 6 + (Math.random() * 4 | 0);
+  cartao(`<div class="cap">👨‍👩‍👦 PEÇA PARA UM ADULTO</div><h2>${h.ic} ${h.nome} · R$ ${h.preco},00</h2><p>Compras são feitas por um adulto. Para continuar, responda:</p><h2 style="text-align:center">Quanto é ${a} × ${b}?</h2>
+  <div class="t-visor" id="ppV"></div><div class="t-tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'Apagar', 0, 'OK'].map(n => `<button data-pp="${n}" style="${typeof n === 'string' ? 'font-size:14px' : ''}">${n}</button>`).join('')}</div>
+  <p id="ppM" class="t-msgp"></p><button class="t-btn g" id="ppX">Voltar</button>`);
+  let v = ''; const vis = () => $('ppV').textContent = v || ' ';
+  ui.tCardC.querySelectorAll('[data-pp]').forEach(bt => bt.onclick = () => { const n = bt.dataset.pp; if (n === 'Apagar') v = v.slice(0, -1); else if (n === 'OK') { if (+v === a * b) pagamento(h); else { $('ppM').textContent = 'Resposta errada. Chame um adulto.'; v = ''; } } else if (v.length < 3) v += n; vis(); });
+  $('ppX').onclick = abreLoja; vis(); };
+const pagamento = h => {
+  cartao(`<div class="cap">💳 PAGAMENTO · PAGAMENTO ÚNICO, SEM ASSINATURA</div><h2>${h.ic} ${h.nome}</h2><p>Valor: <b>R$ ${h.preco},00</b> · pagamento único.</p>
+  <p style="color:#ffd27a">O pagamento ainda está sendo configurado. Em breve: cartão de crédito, débito ou Pix, direto, sem precisar criar conta.</p>
+  ${LOJA_TESTE ? '<button class="t-btn" id="pgT">🧪 Modo teste: liberar sem pagar</button>' : ''}<button class="t-btn g" id="pgX">Voltar à loja</button>`);
+  $('pgX').onclick = abreLoja; if (LOJA_TESTE) $('pgT').onclick = () => { lojaDono()[h.id] = 1; lojaSalva(); som('ok'); abreLoja(); }; };
+// usar a habilidade: dano em área em volta de quem está no controle
+const usaHab = i => { if (J.bloq) return; const h = lojaItens()[i]; if (!h) return; if (!lojaDono()[h.id]) { aviso(`🛒 ${h.ic} ${h.nome}: disponível na lojinha (U)`, 1.6); return; }
+  const cd = LOJA.cd[h.id] || 0; if (cd > 0) { aviso(`${h.ic} ${h.nome} recarregando… ${Math.ceil(cd)}s`, 1.2); return; }
+  LOJA.cd[h.id] = h.rec; const E = ctrlEnt(), cor = { J: 0x62d8ff, K: 0xffb347, D: 0xffd27a }[h.q];
+  try { acao(E, 'pegar', .6); } catch (e) {} onda(new T3.Vector3(E.x, E.y + .2, E.z), cor); explosao(new T3.Vector3(E.x, E.y + 1, E.z), cor, 30 + h.dano * 8); som('bum'); titulo('', `${h.ic} ${h.nome.toUpperCase()}`, 1.1);
+  let n = 0; alvosVivos().slice().forEach(c => { if (c.caindo) return; const p = c.g.position, dy = Math.abs((p.y + (c.hy || 0)) - E.y); if (Math.hypot(p.x - E.x, p.z - E.z) < h.raio && dy < 9) { n++; for (let k = 0; k < h.dano && !c.caindo; k++) { c.cd = 0; derruba(c); } } });
+  if (n) aviso(`${h.ic} ${h.nome} atingiu ${n} ${n === 1 ? 'inimigo' : 'inimigos'}!`, 1.6); };
+// barrinha com as habilidades do planeta (só aparece se você tiver alguma) e botão da loja
+const lojaTick = dt => { for (const k in LOJA.cd) if (LOJA.cd[k] > 0) LOJA.cd[k] -= dt;
+  if (!wrap) return; let bar = $('tLoja'); if (!bar) { bar = document.createElement('div'); bar.id = 'tLoja'; bar.style.cssText = 'position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;z-index:4;pointer-events:auto'; wrap.appendChild(bar);
+    const b = document.createElement('button'); b.id = 'tLojaB'; b.type = 'button'; b.className = 't-inv'; b.style.right = '262px'; b.innerHTML = '🛒 <span>Loja (U)</span>'; b.onclick = () => { if (ui.tCard.style.display === 'grid') fechaCartao(); else abreLoja(); }; wrap.appendChild(b); }
+  lojaTick.t = (lojaTick.t || 0) - dt; if (lojaTick.t > 0) return; lojaTick.t = .25;
+  const dono = lojaDono(), itens = lojaItens(); const html = itens.map((h, i) => dono[h.id] ? `<button type="button" data-hab="${i}" style="width:58px;height:58px;border-radius:14px;border:2px solid #ffe08a;background:linear-gradient(180deg,#2a2650,#14122c);color:#fff;font:800 11px 'Exo 2',sans-serif;cursor:pointer;opacity:${(LOJA.cd[h.id] || 0) > 0 ? .45 : 1}"><span style="font-size:22px;display:block">${h.ic}</span>${(LOJA.cd[h.id] || 0) > 0 ? Math.ceil(LOJA.cd[h.id]) + 's' : 'tecla ' + (7 + i)}</button>` : '').join('');
+  if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; bar.querySelectorAll('[data-hab]').forEach(b => b.onclick = () => usaHab(+b.dataset.hab)); } };
 // Fase 45: o fim da jornada — a ampulheta para, as frases aparecem e os créditos sobem
 const creditosF = fim => { J.bloq = true; MUS.tipo = null; musicaF('k7', .8); const el = ampEl(); AMP.on = true; AMP.cartao = true; clearTimeout(AMP.falha); el.classList.remove('cartao');
   const FR = ['O tempo não pode ser guardado.', 'Mas nada do que a gente viveu junto deixa de ter acontecido.', 'Não conte os minutos.', 'Viva cada um deles. Inteiro.', 'ETERNUM', 'Uma história de João Daniel F. Moura', 'Para quem nunca deixou alguém ficar sozinho.'];
@@ -4430,6 +4504,8 @@ const tecla = (e, down) => {
   e.stopImmediatePropagation();
   if (!down || e.repeat) return;
   if (k === 'escape' && ui.tCard.style.display === 'grid' && ui.tCardC.querySelector('#tiF,#tpX')) { fechaCartao(); return; }
+  if (k === 'u') { if (ui.tCard.style.display === 'grid' && ui.tCardC.querySelector('#lojaX')) fechaCartao(); else if (ui.tCard.style.display !== 'grid') abreLoja(); }
+  if (k === '7' || k === '8' || k === '9') usaHab(+k - 7);
   if (k === 'm') { TEMA.mudo = !TEMA.mudo; if (TEMA.mudo) { temaPara(.5); musicaF(null); aviso('🔇 Música desligada (M para ligar)'); } else { aviso('🔊 Música ligada'); if (FW.includes(MUNDO)) { MUS.tipo = null; musicaF(TRILHA_F[S.cap] || null); } } }
   if (k === 'i') { if (ui.tCard.style.display === 'grid' && ui.tCardC.querySelector('#tiF')) fechaCartao(); else if (ui.tCard.style.display !== 'grid' && ui.tDlg.style.display !== 'block') abreInv(); return; }
   if (ui.tCard.style.display === 'grid') return;
@@ -4608,7 +4684,7 @@ const atualiza = dt => {
   if (objs.farol.visible) { objs.farol.userData.anel.scale.setScalar(1 + Math.sin(tempo * 3) * .12); objs.farol.userData.f.material.opacity = .14 + Math.sin(tempo * 2) * .06; }
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap >= 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
-  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); atualizaViagem(dt);
+  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); lojaTick(dt); atualizaViagem(dt);
   const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra') || (S.cap === 5 && C5().feito && MUNDO === 'oryn') || (S.cap === 6 && C6().feito && MUNDO === 'vectra') || (S.cap === 7 && C7().feito && MUNDO === 'umbra') || (S.cap === 8 && C8().feito && MUNDO === 'aurelia') || (S.cap === 9 && C9().feito && MUNDO === 'cronos') || (S.cap === 10 && C10().feito && MUNDO === 'limite') || (S.cap === 11 && C11().feito && MUNDO === 'quietus') || (S.cap === 12 && C12().feito && MUNDO === 'colosso') || (S.cap === 13 && C13().feito && MUNDO === 'nihil') || (S.cap === 14 && C14().feito && MUNDO === 'forja') || (S.cap === 15 && C15().feito && MUNDO === 'trono') || (S.cap >= 16 && S.cap < ULT_F && CFw(FW[S.cap - 16]).feito && MUNDO === FW[S.cap - 16])) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
   if (proxCap) { const tx = (S.cap >= 15 ? '▶ Começar a Fase ' : '▶ Começar o Capítulo ') + (S.cap + 1); if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
   atualizaExtras(dt);
@@ -4751,7 +4827,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
