@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.20.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.21.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 const TEXR = k => (window.ETERNUM_TEX && window.ETERNUM_TEX[k]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=';
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
@@ -31,6 +31,7 @@ const RUI = { x: -34, z: -64 }, PAR = { x: -50, z: -76, w: 10, d: 8, h: 8 }, CAV
 const NAVE = { x: 40, z: 76 }, HIDE = { x: -41, z: -59 }; // estaleiro e módulo enterrado (Capítulo 4)
 const hBase = (x, z) => 2.6 * Math.sin(x * .021) * Math.cos(z * .018) + 1.6 * Math.sin((x + z) * .034) + .7 * Math.sin(x * .09 + 1) * Math.sin(z * .07);
 ZONA.h = hBase(ZONA.x, ZONA.z) * .8;
+const RVP = { x: 66, z: -22, r: 30 }; RVP.h = hBase(RVP.x, RVP.z); // ETERNUM RV PARK
 NAVE.h = hBase(NAVE.x, NAVE.z) + 7 * Math.exp(-(Math.pow(NAVE.x - PEDRA.x, 2) + Math.pow(NAVE.z - PEDRA.z, 2)) / 900);
 const hgt0 = (x, z) => {
   let h = hBase(x, z);
@@ -40,6 +41,7 @@ const hgt0 = (x, z) => {
   const dt = trilhaD(x, z); if (dt < 4) h = lerp(h, h * .7, 1 - dt / 4);
   const dn = Math.hypot(x - NAVE.x, z - NAVE.z); if (dn < 16) h = lerp(NAVE.h, h, ease(clamp((dn - 8) / 8, 0, 1)));
   const dz3 = Math.hypot(x - ZONA.x, z - ZONA.z); if (dz3 < ZONA.r + 12) h = lerp(ZONA.h, h, ease(clamp((dz3 - ZONA.r) / 12, 0, 1)));
+  const dr = Math.hypot((x - RVP.x) / 1.25, z - RVP.z); if (dr < RVP.r + 12) h = lerp(RVP.h, h, ease(clamp((dr - RVP.r) / 12, 0, 1)));
   const db = Math.hypot(x, z); if (db > 150) h += (db - 150) * .35;
   return h;
 };
@@ -71,6 +73,8 @@ const texPelo = (a, b) => canv(256, 256, (g, w, h) => {
 });
 // texturas reais do Gemini enviadas pelo autor: G-X5 madeira, G-X6 tecido, G-X7 vime, G-X8 casca, G-X9 pedra
 const IMG_REAL = { madeira: TEXR('t0'), tecido: TEXR('t1'), vime: TEXR('t2'), casca: TEXR('t3'), pedra: TEXR('t4') };
+Object.assign(IMG_REAL, { dente: TEXR('t5'), dente_a: TEXR('t6') });
+Object.assign(IMG_REAL, {"asfalto": TEXR('t7'), "concreto": TEXR('t8'), "janela": TEXR('t9'), "porta": TEXR('t10'), "pinheiro": TEXR('t11'), "folhas": TEXR('t12'), "telhado": TEXR('t13'), "azulejo": TEXR('t14'), "piso": TEXR('t15'), "borda": TEXR('t16'), "palha": TEXR('t17'), "classA": TEXR('t18'), "classA_a": TEXR('t19'), "classC": TEXR('t20'), "classC_a": TEXR('t21'), "trailer": TEXR('t22'), "trailer_a": TEXR('t23'), "pickup": TEXR('t24'), "pickup_a": TEXR('t25')});
 const texReal = (k, rx = 1, ry = 1) => { const t = new T3.TextureLoader().load(IMG_REAL[k]); t.encoding = T3.sRGBEncoding; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
 const matReal = (k, rx, ry, o = {}) => new T3.MeshStandardMaterial({ map: texReal(k, rx, ry), roughness: .85, metalness: 0, ...o });
 const texMadeira = () => texReal('madeira');
@@ -292,10 +296,10 @@ const LEVE = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && Math.
 // vento (grama e árvores balançando) e água com ondas
 const VENTO = { value: 0 }, AGUAS = [];
 // G-X2 · grama real (imagem do Gemini enviada pelo autor) usada como detalhe de luz sobre as cores do terreno
-const GRAMA_IMG = TEXR('t5');
+const GRAMA_IMG = TEXR('t26');
 let PESOS_T = null;
 // G-X3 trilha de terra e G-X4 areia do lago (imagens do Gemini enviadas pelo autor), misturadas no chão pelo shader
-const TRILHA_IMG = TEXR('t6'), AREIA_IMG = TEXR('t7');
+const TRILHA_IMG = TEXR('t27'), AREIA_IMG = TEXR('t28');
 const texChao = (m, repG, repT) => { const L = new T3.TextureLoader(), prep = (t, r, srgb) => { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(r, r); if (srgb) t.encoding = T3.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
   let g, tr, ar, n = 0; const pronto = () => { if (++n < 3) return; m.map = g; m.color.setScalar(1.75);
     m.onBeforeCompile = sh => { sh.uniforms.tTrilha = { value: tr }; sh.uniforms.tAreia = { value: ar }; sh.uniforms.repT = { value: repT / repG };
@@ -335,8 +339,8 @@ const montarCena = () => {
     fragmentShader: 'uniform vec3 sol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(' + (FF ? DF.ceu[0] + ',' + DF.ceu[1] : NI ? 'vec3(.16,.06,.18),vec3(.02,.0,.05)' : FO ? 'vec3(.55,.18,.06),vec3(.08,.02,.02)' : TN ? 'vec3(.35,.12,.45),vec3(.03,.0,.08)' : OR ? 'vec3(.96,.68,.55),vec3(.40,.24,.52)' : VE ? 'vec3(.62,.68,.92),vec3(.06,.08,.24)' : UM ? 'vec3(.10,.07,.16),vec3(.02,.01,.05)' : AU ? 'vec3(.98,.78,.55),vec3(.22,.20,.48)' : CR ? 'vec3(.98,.88,.66),vec3(.26,.38,.74)' : LI ? 'vec3(.30,.12,.08),vec3(.02,.01,.05)' : QU ? 'vec3(.80,.88,.98),vec3(.36,.50,.80)' : CO ? 'vec3(.92,.9,.7),vec3(.38,.62,.92)' : 'vec3(.80,.86,.92),vec3(.30,.52,.86)') + ',pow(h,.55));float s=max(dot(vP,sol),0.);c+=vec3(1.,.82,.55)*pow(s,40.)*.9+vec3(1.,.7,.45)*pow(s,6.)*.25;c=mix(c,' + (FF ? DF.hor : NI ? 'vec3(.22,.08,.2)' : FO ? 'vec3(.6,.25,.1)' : TN ? 'vec3(.4,.15,.5)' : OR ? 'vec3(.92,.64,.52)' : VE ? 'vec3(.55,.62,.85)' : UM ? 'vec3(.08,.06,.13)' : AU ? 'vec3(.95,.72,.52)' : CR ? 'vec3(.9,.82,.6)' : LI ? 'vec3(.25,.1,.08)' : QU ? 'vec3(.88,.94,1.0)' : CO ? 'vec3(.85,.88,.68)' : 'vec3(.74,.82,.9)') + ',pow(1.-h,8.)*.6);gl_FragColor=vec4(c,1.);}' });
   scene.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), ceuMat));
   // reflexo do céu em todos os materiais (metal, vidro, água e o resto, de leve)
-  try { const pm = new T3.PMREMGenerator(renderer), es = new T3.Scene(), cm = ceuMat.clone(); cm.fragmentShader = ceuMat.fragmentShader.replace(/}\s*$/, '#include <encodings_fragment>\n}'); es.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), cm)); scene.environment = pm.fromScene(es, 0, .1, 900).texture; pm.dispose(); cm.dispose(); } catch (e) {}
-  hemi = new T3.HemisphereLight(FF ? DF.hemi : NI ? 0x6a4a9a : FO ? 0xffa070 : TN ? 0xb48cff : OR ? 0xffd2c0 : VE ? 0xcfd8ff : UM ? 0x6a6aa8 : AU ? 0xffe0c0 : CR ? 0xfff0d0 : LI ? 0xffb0a0 : QU ? 0xe8f4ff : CO ? 0xfff0c0 : 0xcfe6ff, FF ? DF.chaoH : NI ? 0x0a0812 : FO ? 0x2a1008 : TN ? 0x100818 : OR ? 0x3a2050 : VE ? 0x202838 : UM ? 0x0a0812 : 0x3a4a22, (UM || NI) ? .5 : .9); scene.add(hemi);
+  try { const pm = new T3.PMREMGenerator(renderer), es = new T3.Scene(), cm = ceuMat.clone(); cm.fragmentShader = ceuMat.fragmentShader.replace(/}\s*$/, '\n#include <encodings_fragment>\n}'); es.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), cm)); scene.environment = pm.fromScene(es, 0, .1, 900).texture; pm.dispose(); cm.dispose(); } catch (e) {}
+  hemi = new T3.HemisphereLight(FF ? DF.hemi : NI ? 0x6a4a9a : FO ? 0xffa070 : TN ? 0xb48cff : OR ? 0xffd2c0 : VE ? 0xcfd8ff : UM ? 0x6a6aa8 : AU ? 0xffe0c0 : CR ? 0xfff0d0 : LI ? 0xffb0a0 : QU ? 0xe8f4ff : CO ? 0xfff0c0 : 0xcfe6ff, FF ? DF.chaoH : NI ? 0x0a0812 : FO ? 0x2a1008 : TN ? 0x100818 : OR ? 0x3a2050 : VE ? 0x202838 : UM ? 0x0a0812 : 0x3a4a22, (UM || NI) ? .5 : .9); scene.add(hemi); if (scene.environment) hemi.intensity *= .6; // o reflexo do céu já ilumina
   sol = new T3.DirectionalLight(FF ? DF.sol : NI ? 0xb08aff : FO ? 0xff9a5a : TN ? 0xd0a0ff : OR ? 0xffc9a0 : VE ? 0xe0e8ff : UM ? 0x9fb0ff : AU ? 0xffd0a0 : CR ? 0xfff0d8 : LI ? 0xff9060 : QU ? 0xffffff : CO ? 0xfff0c8 : 0xfff0d8, FF ? DF.solI : (UM || NI) ? .7 : TN ? 1.3 : 2.1); sol.position.set(55, 38, -74); sol.castShadow = true;
   sol.shadow.mapSize.set(LEVE ? 1024 : 2048, LEVE ? 1024 : 2048); const sc = sol.shadow.camera; sc.left = sc.bottom = -38; sc.right = sc.top = 38; sc.near = 1; sc.far = 220; sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
   scene.add(sol); scene.add(sol.target);
@@ -378,7 +382,7 @@ const montarCena = () => {
   const pontos = []; R = 42;
   for (let i = 0; i < 2600 && pontos.length < 720; i++) {
     const x = (rnd() - .5) * 320, z = (rnd() - .5) * 320;
-    if (Math.hypot(x, z - 2) < 22 || trilhaD(x, z) < 4.5 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 5 || Math.hypot(x - PEDRA.x, z - PEDRA.z) < 14 || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r + 6 || Math.hypot(x - NAVE.x, z - NAVE.z) < 11 || pertoCabana(x, z, 7)) continue;
+    if (Math.hypot(x, z - 2) < 22 || trilhaD(x, z) < 4.5 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 5 || Math.hypot(x - PEDRA.x, z - PEDRA.z) < 14 || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r + 6 || Math.hypot(x - NAVE.x, z - NAVE.z) < 11 || pertoCabana(x, z, 7) || naRVP(x, z, 5)) continue;
     if (pontos.some(p => Math.abs(p.x - x) < 3.2 && Math.abs(p.z - z) < 3.2)) continue;
     pontos.push({ x, z, s: .75 + rnd() * .7, tipo: rnd() < .6 ? 0 : 1, r: rnd() * 6.3 });
   }
@@ -387,7 +391,7 @@ const montarCena = () => {
   const folG = new T3.IcosahedronGeometry(2.1, 1);
   const tronco = new T3.InstancedMesh(troncoG, matReal('casca', 2, 2, { roughness: .95 }), pontos.length);
   const pinheiros = pontos.filter(p => p.tipo === 0), folhosas = pontos.filter(p => p.tipo === 1);
-  const pinMat = comVento(mat(0x2d5a32, { roughness: .9 }), .025, 2), folMat = comVento(mat(0x4f7d33, { roughness: .9, flatShading: true }), .03, 2);
+  const pinMat = comVento(matReal('pinheiro', 4, 2, { roughness: .9 }), .025, 2), folMat = comVento(matReal('folhas', 3, 3, { roughness: .9, flatShading: true }), .03, 2);
   const camadas = [[pinG, 3.6], [pinG2, 5.0], [pinG3, 6.3]].map(([g]) => new T3.InstancedMesh(g, pinMat, pinheiros.length));
   const copa = new T3.InstancedMesh(folG, folMat, folhosas.length);
   const m4 = new T3.Matrix4(), q = new T3.Quaternion(), v = new T3.Vector3(), e = new T3.Euler(), sc3 = new T3.Vector3(), cc = new T3.Color();
@@ -396,24 +400,157 @@ const montarCena = () => {
     m4.compose(v.set(p.x, y, p.z), q, sc3.set(p.s, p.s * (p.tipo ? .9 : 1.15), p.s)); tronco.setMatrixAt(i, m4);
     colisores.push({ x: p.x, z: p.z, r: .45 * p.s });
   });
-  pinheiros.forEach((p, i) => { const y = hgt(p.x, p.z); [3.6, 5.0, 6.3].forEach((hh, k) => { e.set(0, p.r + k, 0); q.setFromEuler(e); m4.compose(v.set(p.x, y + hh * p.s * 1.1, p.z), q, sc3.set(p.s, p.s, p.s)); camadas[k].setMatrixAt(i, m4); cc.setHSL(.33 + rnd() * .04, .4, .27 + rnd() * .08); camadas[k].setColorAt(i, cc); }); });
-  folhosas.forEach((p, i) => { const y = hgt(p.x, p.z); e.set(rnd(), p.r, rnd()); q.setFromEuler(e); m4.compose(v.set(p.x, y + 4.1 * p.s, p.z), q, sc3.set(p.s * 1.1, p.s * .95, p.s * 1.1)); copa.setMatrixAt(i, m4); cc.setHSL(.24 + rnd() * .07, .48, .3 + rnd() * .08); copa.setColorAt(i, cc); });
+  pinheiros.forEach((p, i) => { const y = hgt(p.x, p.z); [3.6, 5.0, 6.3].forEach((hh, k) => { e.set(0, p.r + k, 0); q.setFromEuler(e); m4.compose(v.set(p.x, y + hh * p.s * 1.1, p.z), q, sc3.set(p.s, p.s, p.s)); camadas[k].setMatrixAt(i, m4); cc.setHSL(.3 + rnd() * .06, .25, .72 + rnd() * .2); camadas[k].setColorAt(i, cc); }); });
+  folhosas.forEach((p, i) => { const y = hgt(p.x, p.z); e.set(rnd(), p.r, rnd()); q.setFromEuler(e); m4.compose(v.set(p.x, y + 4.1 * p.s, p.z), q, sc3.set(p.s * 1.1, p.s * .95, p.s * 1.1)); copa.setMatrixAt(i, m4); cc.setHSL(.2 + rnd() * .1, .3, .74 + rnd() * .2); copa.setColorAt(i, cc); });
   [tronco, ...camadas, copa].forEach(m => { m.castShadow = true; m.receiveShadow = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); });
 
   // pedras, arbustos e tufos de grama
   R = 99;
   const pedraG = new T3.DodecahedronGeometry(1, 0), pedras = new T3.InstancedMesh(pedraG, matReal('pedra', 1, 1, { flatShading: true, roughness: .9 }), 90);
-  for (let i = 0; i < 90; i++) { let x, z; do { x = (rnd() - .5) * 300; z = (rnd() - .5) * 300; } while (trilhaD(x, z) < 3 || Math.hypot(x, z - 2) < 18 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r || Math.hypot(x - NAVE.x, z - NAVE.z) < 9 || pertoCabana(x, z, 6)); const s = .35 + rnd() * 1.1; e.set(rnd() * 3, rnd() * 3, rnd() * 3); q.setFromEuler(e); m4.compose(v.set(x, hgt(x, z) + s * .3, z), q, sc3.set(s * 1.3, s, s)); pedras.setMatrixAt(i, m4); if (s > .7) colisores.push({ x, z, r: s * .9 }); }
+  for (let i = 0; i < 90; i++) { let x, z; do { x = (rnd() - .5) * 300; z = (rnd() - .5) * 300; } while (trilhaD(x, z) < 3 || Math.hypot(x, z - 2) < 18 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r || Math.hypot(x - ZONA.x, z - ZONA.z) < ZONA.r || Math.hypot(x - NAVE.x, z - NAVE.z) < 9 || pertoCabana(x, z, 6) || naRVP(x, z, 3)); const s = .35 + rnd() * 1.1; e.set(rnd() * 3, rnd() * 3, rnd() * 3); q.setFromEuler(e); m4.compose(v.set(x, hgt(x, z) + s * .3, z), q, sc3.set(s * 1.3, s, s)); pedras.setMatrixAt(i, m4); if (s > .7) colisores.push({ x, z, r: s * .9 }); }
   pedras.castShadow = pedras.receiveShadow = true; scene.add(pedras);
-  const tufoG = new T3.ConeGeometry(.08, .34, 3); tufoG.translate(0, .17, 0);
-  const NT = LEVE ? 2200 : 5200, tufos = new T3.InstancedMesh(tufoG, comVento(mat(0x5f8a3a), .5, 0), NT);
-  for (let i = 0; i < NT; i++) { let x, z; do { x = (rnd() - .5) * 170; z = (rnd() - .5) * 170 + 20; } while (trilhaD(x, z) < 1.6 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 1 || Math.hypot(x - CAV.x, z - CAV.z) < CAV.r + 1 || Math.hypot(x - NAVE.x, z - NAVE.z) < 5.6 || pertoCabana(x, z, 4.8) || Math.abs(x - PAR.x) < PAR.w / 2 + .5 && Math.abs(z - PAR.z) < PAR.d / 2 + .5); e.set((rnd() - .5) * .5, rnd() * 6, (rnd() - .5) * .5); q.setFromEuler(e); const s = .6 + rnd() * .9; m4.compose(v.set(x, hgt(x, z), z), q, sc3.set(s, s, s)); tufos.setMatrixAt(i, m4); cc.setHSL(.25 + rnd() * .06, .5, .3 + rnd() * .12); tufos.setColorAt(i, cc); }
+  // dentes-de-leão (foto do autor) no lugar dos espinhos: dois planos cruzados com recorte
+  const DH = .6 * 0.875, pl1 = new T3.PlaneGeometry(.6, DH), pl2 = pl1.clone(); pl2.rotateY(Math.PI / 2); const tufoG = new T3.BufferGeometry(); { const a = pl1.toNonIndexed(), b = pl2.toNonIndexed(); ['position', 'normal', 'uv'].forEach(n => tufoG.setAttribute(n, new T3.Float32BufferAttribute([...a.attributes[n].array, ...b.attributes[n].array], a.attributes[n].itemSize))); } tufoG.translate(0, DH / 2 - .02, 0);
+  const NT = LEVE ? 700 : 1600, tufos = new T3.InstancedMesh(tufoG, comVento(new T3.MeshStandardMaterial({ map: texReal('dente'), alphaMap: texReal('dente_a'), alphaTest: .5, side: T3.DoubleSide, roughness: .8 }), .5, 0), NT);
+  for (let i = 0; i < NT; i++) { let x, z; do { x = (rnd() - .5) * 170; z = (rnd() - .5) * 170 + 20; } while (trilhaD(x, z) < 1.6 || Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r + 1 || Math.hypot(x - CAV.x, z - CAV.z) < CAV.r + 1 || Math.hypot(x - NAVE.x, z - NAVE.z) < 5.6 || pertoCabana(x, z, 4.8) || naRVP(x, z, 1) || Math.abs(x - PAR.x) < PAR.w / 2 + .5 && Math.abs(z - PAR.z) < PAR.d / 2 + .5); e.set((rnd() - .5) * .5, rnd() * 6, (rnd() - .5) * .5); q.setFromEuler(e); const s = .6 + rnd() * .9; m4.compose(v.set(x, hgt(x, z), z), q, sc3.set(s, s, s)); tufos.setMatrixAt(i, m4); cc.setHSL(.15, .1, .82 + rnd() * .18); tufos.setColorAt(i, cc); }
   tufos.instanceColor.needsUpdate = true; tufos.receiveShadow = true; scene.add(tufos);
   const florG = new T3.SphereGeometry(.1, 6, 4), flores = new T3.InstancedMesh(florG, mat(0xffffff), 700);
-  for (let i = 0; i < 700; i++) { const x = (rnd() - .5) * 120, z = (rnd() - .5) * 120 + 10, fs = pertoCabana(x, z, 4.8) ? 0 : 1; m4.compose(v.set(x, hgt(x, z) + .35, z), q.identity(), sc3.set(fs, fs, fs)); flores.setMatrixAt(i, m4); cc.set([0xffe066, 0xff8fab, 0xffffff, 0xb197fc][i % 4]); flores.setColorAt(i, cc); }
+  for (let i = 0; i < 700; i++) { const x = (rnd() - .5) * 120, z = (rnd() - .5) * 120 + 10, fs = (pertoCabana(x, z, 4.8) || naRVP(x, z, 1)) ? 0 : 1; m4.compose(v.set(x, hgt(x, z) + .35, z), q.identity(), sc3.set(fs, fs, fs)); flores.setMatrixAt(i, m4); cc.set([0xffe066, 0xff8fab, 0xffffff, 0xb197fc][i % 4]); flores.setColorAt(i, cc); }
   flores.instanceColor.needsUpdate = true; scene.add(flores);
 
-  montarCabanas(); montarObjetos(); montarRegiao3(); montarExtras();
+  montarCabanas(); montarObjetos(); montarRegiao3(); montarExtras(); montarRVPark();
+};
+
+// ================= ETERNUM RV PARK (Fase 1 · Terra) =================
+// estrada em anel de asfalto, vagas de concreto com motorhomes (Classe A, Classe C F-250) e trailer com caminhonete,
+// piscina com deck, borda de pedra, cerca de ferro com portão de mola, quiosque de palha, espreguiçadeiras e guarda-sóis
+const RV_ACESSO = [[RVP.x - 24, RVP.z], [36, -16], [30, -10], [24, -2], [18, 6], [11, 13]];
+const naRVP = (x, z, m = 0) => Math.hypot((x - RVP.x) / 1.25, z - RVP.z) < RVP.r + m || RV_ACESSO.some((p, i) => i > 0 && segD(x, z, RV_ACESSO[i - 1], p) < 3.2 + m);
+const PISC = { u: 6, v: 3.25, fundo: .78 }; // piscina: meia largura, meia profundidade (em u/v) e fundo
+const piscinaFundo = (x, z) => {
+  if (MUNDO !== 'terra') return 0; const u = x - RVP.x, v = z - RVP.z;
+  if (Math.abs(u) >= PISC.u || Math.abs(v) >= PISC.v) return 0;
+  const du = PISC.u - Math.abs(u), dv = PISC.v - Math.abs(v);
+  return PISC.fundo * clamp(Math.min(du / (u < 0 ? 2.4 : 1.1), dv / .9), 0, 1); // lado oeste tem a rampa/escadinha
+};
+const VEIC = {
+  classA: { L: 10.2, H: 4.03, W: 2.5, b0: .3, b1: .93 },
+  classC: { L: 8.0, H: 3.11, W: 2.4, b0: .3, b1: .86 },
+  trailer: { L: 8.2, H: 3.17, W: 2.4, b0: .3, b1: .9 },
+  pickup: { L: 6.6, H: 2.13, W: 2.0, b0: .3, b1: .6 },
+};
+const RVTEX = {};
+const texRV = k => RVTEX[k] || (RVTEX[k] = (() => { const t = new T3.TextureLoader().load(IMG_REAL[k]); if (!k.endsWith('_a')) t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; })());
+const veiculo = (tipo, x, z, ang) => {
+  const d = VEIC[tipo], g = new T3.Group(), y = hgt(x, z);
+  const lado = new T3.MeshStandardMaterial({ map: texRV(tipo), alphaMap: texRV(tipo + '_a'), alphaTest: .5, side: T3.DoubleSide, roughness: .42, metalness: .08 });
+  [1, -1].forEach(s => { const p = malha(new T3.PlaneGeometry(d.L, d.H), lado, 0, d.H / 2, s * d.W / 2, g); p.scale.x = s; p.castShadow = false; });
+  const corpo = malha(new T3.BoxGeometry(d.L * .9, d.H * (d.b1 - d.b0), d.W - .08), mat(0xeeeeea, { roughness: .45 }), 0, d.H * (d.b0 + d.b1) / 2, 0, g);
+  if (tipo === 'trailer') corpo.position.x = -d.L * .03;
+  g.position.set(x, y, z); g.rotation.y = ang; scene.add(g);
+  const n = Math.ceil(d.L / 1.8), cx = Math.cos(ang), cz = -Math.sin(ang);
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; colisores.push({ x: x + cx * t * d.L, z: z + cz * t * d.L, r: d.W / 2 }); }
+  return g;
+};
+// faixa que acompanha o terreno (estradas, linhas)
+const faixa = (pts, larg, material, dy, rep, fechada) => {
+  const P = fechada ? [...pts, pts[0]] : pts, pos = [], uv = [], idx = []; let s = 0;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    if (i > 0) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    [-1, 1].forEach((k, j) => { const x = P[i][0] - tz * k * larg / 2, z = P[i][1] + tx * k * larg / 2; pos.push(x, hgt(x, z) + dy, z); uv.push(j * larg / rep, s / rep); });
+    if (i > 0) { const o = (i - 1) * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+  }
+  const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new T3.Mesh(geo, material); m.receiveShadow = true; scene.add(m); return m;
+};
+const texRep = (k, rx, ry) => { const t = texReal(k, rx, ry); return t; };
+const montarRVPark = () => {
+  const H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
+  const asf = new T3.MeshStandardMaterial({ map: texRep('asfalto', 1, 1), roughness: .92, polygonOffset: true, polygonOffsetFactor: -2 });
+  const conc = new T3.MeshStandardMaterial({ map: texRep('concreto', 3, 2), color: 0xb9b8b2, roughness: .85, polygonOffset: true, polygonOffsetFactor: -3 });
+  // estrada em anel e acesso até a trilha das cabanas
+  const A = 24, B = 17, anel = []; for (let i = 0; i < 64; i++) { const t = i / 64 * Math.PI * 2; anel.push([U(Math.cos(t) * A), V(Math.sin(t) * B)]); }
+  faixa(anel, 6, asf, .06, 4, true);
+  faixa(RV_ACESSO, 5, asf, .07, 4, false);
+  // faixa central tracejada amarela
+  const tinta = new T3.MeshStandardMaterial({ color: 0xe8c547, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4 });
+  for (let i = 0; i < 64; i += 2) { const t0 = i / 64 * Math.PI * 2, t1 = (i + .9) / 64 * Math.PI * 2; faixa([[U(Math.cos(t0) * A), V(Math.sin(t0) * B)], [U(Math.cos(t1) * A), V(Math.sin(t1) * B)]], .14, tinta, .075, 1, false); }
+  // vagas: Classe A, trailer + caminhonete, Classe C (F-250), alternados
+  const ciclo = ['classA', 'trailer', 'classC'], pedraM = matReal('pedra', 1, 1), cascaM = matReal('casca', 1, 1);
+  for (let k = 0; k < 8; k++) {
+    const t = (k + .5) / 8 * Math.PI * 2, ex = Math.cos(t), ez = Math.sin(t);
+    const nx = ex / A, nz = ez / B, nl = Math.hypot(nx, nz), ox = nx / nl, oz = nz / nl; // normal (para fora)
+    let tx = -ez * A, tz = ex * B; const tl = Math.hypot(tx, tz); tx /= tl; tz /= tl; // tangente
+    const ang = Math.atan2(-tz, tx), px = U(ex * A) + ox * 7.2, pz = V(ez * B) + oz * 7.2;
+    const tipo = ciclo[k % 3], larg = tipo === 'trailer' ? 9.4 : 6, desl = (larg - 6) / 2;
+    const pg = new T3.Group(), pad = malha(new T3.PlaneGeometry(13, larg), conc, 0, 0, 0, pg); pad.rotation.x = -Math.PI / 2; pad.castShadow = false;
+    pg.position.set(px + ox * desl, H + .05, pz + oz * desl); pg.rotation.y = ang; scene.add(pg);
+    veiculo(tipo, px, pz, ang);
+    if (tipo === 'trailer') veiculo('pickup', px + ox * 3.5 + tx * 1.2, pz + oz * 3.5 + tz * 1.2, ang);
+    // mesa de piquenique e fogueira de pedras ao lado da vaga
+    const fo = larg / 2 + desl + 2.2, fx = px + ox * fo - tx * 2.5, fz = pz + oz * fo - tz * 2.5;
+    const mesa = new T3.Group(), mm = matReal('madeira', 1, 1);
+    malha(new T3.BoxGeometry(1.8, .07, .8), mm, 0, .75, 0, mesa); [-.62, .62].forEach(s => malha(new T3.BoxGeometry(1.8, .06, .28), mm, 0, .45, s, mesa)); [-.7, .7].forEach(s => malha(new T3.BoxGeometry(.08, .75, 1.3), mm, s, .37, 0, mesa));
+    mesa.position.set(fx, hgt(fx, fz), fz); mesa.rotation.y = ang; scene.add(mesa); colisores.push({ x: fx, z: fz, r: .9 });
+    const gx = fx + tx * 3.6, gz = fz + tz * 3.6, fog = new T3.Group();
+    for (let i = 0; i < 9; i++) malha(new T3.DodecahedronGeometry(.2), pedraM, Math.cos(i / 9 * 6.28) * .6, .1, Math.sin(i / 9 * 6.28) * .6, fog);
+    [0, 1.1].forEach(a => { const l = malha(new T3.CylinderGeometry(.07, .07, .8, 6), cascaM, 0, .14, 0, fog); l.rotation.set(Math.PI / 2, 0, a); });
+    fog.position.set(gx, hgt(gx, gz), gz); scene.add(fog); colisores.push({ x: gx, z: gz, r: .7 });
+  }
+  // ---------- piscina ----------
+  const piso = new T3.Mesh(new T3.PlaneGeometry(20, 13), new T3.MeshStandardMaterial({ map: texRep('piso', 4, 2.6), roughness: .8, polygonOffset: true, polygonOffsetFactor: -3 }));
+  piso.rotation.x = -Math.PI / 2; piso.position.set(U(0), H + .03, V(0)); piso.receiveShadow = true; scene.add(piso);
+  const fundo = new T3.Mesh(new T3.PlaneGeometry(PISC.u * 2, PISC.v * 2), new T3.MeshStandardMaterial({ map: texRep('azulejo', 6, 3.25), roughness: .3, emissive: 0x0a4a66, emissiveIntensity: .25, polygonOffset: true, polygonOffsetFactor: -5 }));
+  fundo.rotation.x = -Math.PI / 2; fundo.position.set(U(0), H + .045, V(0)); scene.add(fundo);
+  const agP = new T3.Mesh(new T3.PlaneGeometry(PISC.u * 2, PISC.v * 2), aguaMat(0x2aa3cf, 3, .7)); agP.rotation.x = -Math.PI / 2; agP.position.set(U(0), H + .1, V(0)); agP.renderOrder = 2; scene.add(agP);
+  const borda = matReal('borda', 4, 1, { roughness: .7 });
+  [[0, -PISC.v - .2, PISC.u * 2 + .8, .4], [0, PISC.v + .2, PISC.u * 2 + .8, .4], [-PISC.u - .2, 0, .4, PISC.v * 2], [PISC.u + .2, 0, .4, PISC.v * 2]].forEach(([u, v, w, d]) => scene.add(malha(new T3.BoxGeometry(w, .1, d), borda, U(u), H + .08, V(v))));
+  // corrimão da escadinha (lado oeste)
+  const inox = mat(0xd8dde2, { metalness: .8, roughness: .25 });
+  [-1, 1].forEach(s => { const c = malha(new T3.TorusGeometry(.45, .035, 6, 16, Math.PI), inox, U(-PISC.u + .2), H + .55, V(s * 1.1)); c.rotation.y = Math.PI / 2; scene.add(c); });
+  // cerca de ferro preta com portão de mola (lado oeste, de frente para a entrada)
+  const ferro = mat(0x15171a, { metalness: .55, roughness: .45 }), FU = 10, FV = 6.5, ALT = 1.25, GATE = 1.5;
+  const lados = [[[-FU, -FV], [FU, -FV]], [[FU, -FV], [FU, FV]], [[FU, FV], [-FU, FV]], [[-FU, FV], [-FU, GATE / 2]], [[-FU, -GATE / 2], [-FU, -FV]]];
+  const barG = new T3.BoxGeometry(.035, ALT, .035); let nb = 0; lados.forEach(([a, b]) => nb += Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .13));
+  const barras = new T3.InstancedMesh(barG, ferro, nb), m4 = new T3.Matrix4(); let ib = 0;
+  lados.forEach(([a, b]) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / .13), ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n, u = lerp(a[0], b[0], t), v = lerp(a[1], b[1], t); m4.makeTranslation(U(u), H + ALT / 2 + .03, V(v)); barras.setMatrixAt(ib++, m4); }
+    [.12, ALT - .02].forEach(y => { const r = malha(new T3.BoxGeometry(L, .05, .05), ferro, U((a[0] + b[0]) / 2), H + y + .03, V((a[1] + b[1]) / 2)); r.rotation.y = ang; scene.add(r); });
+    for (let i = 0; i <= Math.ceil(L / 2.2); i++) { const t = i / Math.ceil(L / 2.2); scene.add(malha(new T3.BoxGeometry(.08, ALT + .12, .08), ferro, U(lerp(a[0], b[0], t)), H + (ALT + .12) / 2, V(lerp(a[1], b[1], t)))); }
+    const nc = Math.ceil(L / .5); for (let i = 0; i <= nc; i++) { const t = i / nc; colisores.push({ x: U(lerp(a[0], b[0], t)), z: V(lerp(a[1], b[1], t)), r: .18 }); }
+  });
+  barras.castShadow = true; barras.receiveShadow = true; scene.add(barras);
+  const portao = new T3.Group(); portao.position.set(U(-FU), H + .03, V(-GATE / 2)); scene.add(portao);
+  for (let i = 0; i < 10; i++) malha(barG, ferro, 0, ALT / 2, (i + .5) / 10 * GATE, portao);
+  [.12, ALT - .02].forEach(y => malha(new T3.BoxGeometry(.05, .05, GATE), ferro, 0, y, GATE / 2, portao));
+  malha(new T3.BoxGeometry(.12, .22, .1), ferro, 0, ALT * .75, GATE - .08, portao); // fechadura com mola
+  let abre = 0;
+  anim.push(() => { const perto = [J, K].some(e => Math.hypot(e.x - U(-FU), e.z - V(0)) < 3.2); abre = lerp(abre, perto ? 1 : 0, .08); portao.rotation.y = -abre * 1.45; });
+  // quiosque de palha (tiki bar)
+  const kx = U(7.6), kz = V(-4.3), qui = new T3.Group(), mad = matReal('madeira', 1, 1);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + .78, x = Math.cos(a) * 1.3, z = Math.sin(a) * 1.3; malha(new T3.CylinderGeometry(.09, .11, 2.5, 8), matReal('casca', 1, 2), x, 1.25, z, qui); colisores.push({ x: kx + x, z: kz + z, r: .2 }); }
+  const teto = malha(new T3.ConeGeometry(2.2, 1.4, 12, 1), matReal('palha', 5, 1, { roughness: 1 }), 0, 3.15, 0, qui);
+  malha(new T3.BoxGeometry(1.9, .95, .5), mad, 0, .48, .55, qui); malha(new T3.BoxGeometry(2.1, .07, .7), mad, 0, .98, .55, qui);
+  qui.position.set(kx, H + .03, kz); scene.add(qui); colisores.push({ x: kx, z: kz + .55, r: .9 });
+  // espreguiçadeiras e guarda-sóis de tecido azul
+  const lona = matReal('tecido', 2, 2, { side: T3.DoubleSide, roughness: 1 }), branco = mat(0xf1ede4, { roughness: .6 });
+  for (let i = 0; i < 4; i++) {
+    const x = U(-4.5 + i * 3), z = V(4.9), e = new T3.Group();
+    malha(new T3.BoxGeometry(.65, .08, 1.3), branco, 0, .32, .15, e); const enc = malha(new T3.BoxGeometry(.65, .08, .7), branco, 0, .55, -.65, e); enc.rotation.x = -.7;
+    [[-.28, .7], [.28, .7], [-.28, -.4], [.28, -.4]].forEach(([a, b]) => malha(new T3.BoxGeometry(.05, .3, .05), branco, a, .15, b, e));
+    e.position.set(x, H + .03, z); scene.add(e); colisores.push({ x, z, r: .55 });
+    if (i % 2 === 0) { const gs = new T3.Group(); malha(new T3.CylinderGeometry(.03, .03, 2.3, 6), branco, 0, 1.15, 0, gs); malha(new T3.ConeGeometry(1.4, .45, 10, 1, true), lona, 0, 2.3, 0, gs); gs.position.set(x + 1.5, H + .03, z + .3); scene.add(gs); }
+  }
+  // postes de luz em volta do anel
+  for (let i = 0; i < 6; i++) { const t = i / 6 * 6.28 + .26, x = U(Math.cos(t) * (A - 4.2)), z = V(Math.sin(t) * (B - 4.2)); scene.add(malha(new T3.CylinderGeometry(.06, .09, 4, 8), mat(0x2a2d31, { metalness: .5 }), x, H + 2, z)); scene.add(malha(new T3.SphereGeometry(.22, 10, 8), brilho(0xffe2a8, 1.1), x, H + 4.05, z)); colisores.push({ x, z, r: .2 }); }
+  // placa de boas-vindas na entrada
+  const px = 36.5, pz = -19.5, placa = new T3.Group();
+  const tx = canv(512, 192, (g, w, h) => { g.fillStyle = '#5b3a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2d1c10'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#f6e3b4'; g.textAlign = 'center'; g.font = 'bold 64px Georgia, serif'; g.fillText('ETERNUM', w / 2, 78); g.font = 'bold 40px Georgia, serif'; g.fillText('RV PARK · Bem-vindos!', w / 2, 140); });
+  malha(new T3.BoxGeometry(3.2, 1.2, .12), new T3.MeshStandardMaterial({ map: tx, roughness: .8 }), 0, 2.1, 0, placa);
+  [-1.4, 1.4].forEach(s => malha(new T3.CylinderGeometry(.1, .12, 2.8, 8), matReal('casca', 1, 2), s, 1.4, 0, placa));
+  placa.position.set(px, hgt(px, pz), pz); placa.rotation.y = -1.1; scene.add(placa); colisores.push({ x: px, z: pz, r: .8 });
 };
 
 const montarCabanas = () => {
@@ -1230,7 +1367,7 @@ const k7Lugar = onde => {
 
 // ---------- telhados (dá para subir com o super salto) ----------
 const telhadoY = (b, x, z) => { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const lx = (x - b.x) * cs - (z - b.z) * sn, lz = (x - b.x) * sn + (z - b.z) * cs; const ex = 3.25 * b.s, ez = 2.67 * b.s; const f = Math.max(Math.abs(lx) / ex, Math.abs(lz) / ez); if (f > 1) return null; return b.base + b.s * (2.95 + 2.4 * (1 - f)); };
-const chaoEm = (x, z, y) => { let h = hgt(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { let lx = x - b.x, lz = z - b.z; if (b.rot) { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const ax = lx * cs - lz * sn; lz = lx * sn + lz * cs; lx = ax; } if (Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2 && y >= b.topo - (b.degrau ? .62 : .45) && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
+const chaoEm = (x, z, y) => { let h = hgt(x, z) - piscinaFundo(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { let lx = x - b.x, lz = z - b.z; if (b.rot) { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const ax = lx * cs - lz * sn; lz = lx * sn + lz * cs; lx = ax; } if (Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2 && y >= b.topo - (b.degrau ? .62 : .45) && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
 
 // ---------- movimento genérico (JohnJohn ou K7) ----------
 const moveEnt = (E, ang, alvoV, dt) => {
@@ -1991,9 +2128,9 @@ const cabana = (x, z, rot, s = 1) => {
   malha(new T3.BoxGeometry(1.5, .75, .12), madeira, 0, 2.62, 2.44, paredes); // verga da porta
   malha(new T3.BoxGeometry(5.8, .08, 4.8), matReal('madeira', 2, 2, { color: 0xc9b29a, roughness: .9 }), 0, .04, 0, g); // piso
   const telhado = new T3.CylinderGeometry(.01, 4.6, 2.4, 4, 1); telhado.rotateY(Math.PI / 4); telhado.scale(1, 1, .82);
-  const teto = malha(telhado, mat(0x5b2f22, { roughness: .7, transparent: true }), 0, 4.15, 0, g);
-  const porta = malha(new T3.BoxGeometry(1.1, 2, .08), mat(0x3b2416), -.95, 1, 2.0, g); porta.rotation.y = -1.3; // porta aberta
-  const jan = brilho(0xffd58a, .9); const janelas = [malha(new T3.BoxGeometry(1, .8, .1), jan, -1.9, 1.8, 2.52, paredes), malha(new T3.BoxGeometry(1, .8, .1), jan, 1.9, 1.8, 2.52, paredes)];
+  const teto = malha(telhado, matReal('telhado', 3, 2, { roughness: .85, transparent: true }), 0, 4.15, 0, g);
+  const porta = malha(new T3.BoxGeometry(1.1, 2, .08), matReal('porta'), -.95, 1, 2.0, g); porta.rotation.y = -1.3; // porta aberta
+  const jan = new T3.MeshStandardMaterial({ map: texReal('janela'), emissive: 0xffffff, emissiveMap: texReal('janela'), emissiveIntensity: .35, roughness: .4 }); const janelas = [malha(new T3.BoxGeometry(1, .8, .1), jan, -1.9, 1.8, 2.52, paredes), malha(new T3.BoxGeometry(1, .8, .1), jan, 1.9, 1.8, 2.52, paredes)];
   const chamine = malha(new T3.BoxGeometry(.5, 1.6, .5), mat(0x6c6c6c), 1.8, 4.4, -.8, g);
   // varanda com base até o chão e degrau na frente (dá para subir: o joelho flexiona)
   const frente = hgt(...loc2mundo(cb, 0, 4.75)), desce = clamp((base - frente) / s + .25, .25, 2.5);
@@ -3778,7 +3915,7 @@ const ampEl = () => { if (AMP.el && AMP.el.isConnected) return AMP.el; const d =
 @media (prefers-reduced-motion:reduce){#ampulhetaFase *{animation-duration:.01s!important}}
 </style><div id="ampConteudo"></div>`;
   d.style.setProperty('display', 'flex', 'important'); document.body.appendChild(d); AMP.el = d; return d; };
-const AMP_IMG = TEXR('t8');
+const AMP_IMG = TEXR('t29');
 const ampSvg = d => `<div class="ampbox gira"><img src="${AMP_IMG}" alt="Ampulheta"><i class="fio"></i>${[[-3, 0], [2, .15], [-1, .3], [3, .45], [0, .22], [-2, .52], [1, .37]].map(([x, t]) => `<i class="gr" style="--x:${x}px;animation-delay:${1 + t}s"></i>`).join('')}</div>`;
 // começa a virar a ampulheta. fase = número da fase nova (0 quando é só uma viagem para um lugar já visitado)
 const ampInicio = (dest, fase, min = 3) => { try { const el = ampEl(); AMP.on = true; AMP.t = 0; AMP.min = min; AMP.dest = dest; AMP.fase = fase; AMP.cap = fase || CAP_MUNDO[dest] || 1; AMP.cartao = false;
