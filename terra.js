@@ -257,7 +257,7 @@ const montarUI = () => {
 let msgT = 0;
 const aviso = (html, seg = 3.5) => { ui.tMsg.innerHTML = html; ui.tMsg.style.opacity = 1; msgT = seg; };
 const objetivo = txt => { if (ui.tObjT.innerHTML !== txt) { ui.tObjT.innerHTML = txt; ui.tObj.classList.remove('curto'); clearTimeout(objetivo.t); objetivo.t = setTimeout(() => ui.tObj && ui.tObj.classList.add('curto'), 9000); } ui.tObj.style.display = txt ? '' : 'none'; };
-const cartao = html => { ui.tCardC.innerHTML = html; ui.tCard.style.display = 'grid'; J.bloq = true; ui.tInt.style.display = 'none'; if (objs.marcador) objs.marcador.visible = false; };
+const cartao = html => { if (/CAPÍTULO \d+ CONCLUÍDO/.test(html)) { musicaF(null); temaToca(.7, 30); } ui.tCardC.innerHTML = html; ui.tCard.style.display = 'grid'; J.bloq = true; ui.tInt.style.display = 'none'; if (objs.marcador) objs.marcador.visible = false; };
 const fechaCartao = () => { ui.tCard.style.display = 'none'; J.bloq = false; };
 const cinema = on => { wrap.classList.toggle('cinema', !!on); ui.tF1.style.height = ui.tF2.style.height = on ? '9vh' : '0'; ui.tObj.style.opacity = on ? 0 : 1; };
 const titulo = (s, b, seg = 3) => { ui.tTitS.textContent = s; ui.tTitB.textContent = b; ui.tTit.style.opacity = 1; setTimeout(() => ui.tTit.style.opacity = 0, seg * 1000); };
@@ -4425,7 +4425,7 @@ const toque = { x: 0, z: 0, ativo: false, id: null, corre: false };
 let arrasta = null;
 const tecla = (e, down) => {
   if (!ativo) return;
-  const k = e.key.toLowerCase(); keys[k] = down;
+  const k = (e.key || '').toLowerCase(); if (down && (e.ctrlKey || e.metaKey || e.altKey || k === 'meta' || k === 'os' || k === 'control')) { for (const t in keys) keys[t] = false; return; } keys[k] = down;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   e.stopImmediatePropagation();
   if (!down || e.repeat) return;
@@ -4463,7 +4463,7 @@ const alternaOculos = () => {
   if (!S.feito) { if (S.poderes.includes('oculos')) aviso('Agora não: as faíscas ainda estão soltas.', 2); return; }
   transformar(J.forma === 'A', false);
 };
-const onKd = e => tecla(e, true), onKu = e => tecla(e, false);
+const onKd = e => tecla(e, true), onKu = e => tecla(e, false); // ao perder o foco (print, troca de janela) todas as teclas são soltas
 const onMd = e => { if (!ativo || e.target !== renderer.domElement) return; if (ui.tDlg.style.display === 'block') { proxFala(); return; } if (introOn) { pulaIntro(); return; } if (e.button === 0 && !J.bloq) { if (ctrlEnt() === K) lancaBanana(); else if (J.forma === 'B') pulso(); } arrasta = { x: e.clientX, y: e.clientY, b: e.button }; };
 const onMm = e => { if (!arrasta || toque.ativo) return; camS.yaw -= (e.clientX - arrasta.x) * .006; camS.pitch = clamp(camS.pitch + (e.clientY - arrasta.y) * .004, -.1, 1.15); arrasta.x = e.clientX; arrasta.y = e.clientY; };
 const onMu = () => { arrasta = null; };
@@ -4681,7 +4681,7 @@ const tamanho = () => { if (!renderer) return; const w = innerWidth, h = innerHe
 
 const iniciar = () => {
   if (ativo) return;
-  window.ETERNUM_PAUSA = true; ativo = true; if (!iniciar.tema) { iniciar.tema = 1; setTimeout(() => { if (!FW.includes(MUNDO)) temaToca(.5); }, 400); }
+  window.ETERNUM_PAUSA = true; ativo = true; if (!iniciar.tema) { iniciar.tema = 1; temaToca(.5); }
   colisores = []; caixas = []; cabinas = []; tiros = []; faiscas = []; particulas = []; anim.length = 0; keys = {};
   const sv = lerSave();
   S = sv || novoS(); MUNDO = FW.includes(S.local) && S.cap >= capF(S.local) ? S.local : S.local === 'nihil' && S.cap >= 13 ? 'nihil' : S.local === 'forja' && S.cap >= 14 ? 'forja' : S.local === 'trono' && S.cap >= 15 ? 'trono' : S.local === 'oryn' && S.cap >= 5 ? 'oryn' : S.local === 'vectra' && S.cap >= 6 ? 'vectra' : S.local === 'umbra' && S.cap >= 7 ? 'umbra' : S.local === 'aurelia' && S.cap >= 8 ? 'aurelia' : S.local === 'cronos' && S.cap >= 9 ? 'cronos' : S.local === 'limite' && S.cap >= 10 ? 'limite' : S.local === 'quietus' && S.cap >= 11 ? 'quietus' : S.local === 'colosso' && S.cap >= 12 ? 'colosso' : 'terra';
@@ -4712,7 +4712,7 @@ const iniciar = () => {
     if (c2.k7real && !c2.falha) { controle = c2.ctrl || 'J'; } if (S.cap === 2 && !c2.feito) iniciaMissao(); }
   if (S.cap >= 3 && MUNDO === 'terra') { criaCap3(); if (S.cap === 3 && !C3().feito) iniciaMissao(); }
   if (S.cap >= 4 && MUNDO === 'terra') { criaCap4(); if (S.cap === 4 && !C4().feito) iniciaMissao(); }
-  addEventListener('keydown', onKd, true); addEventListener('keyup', onKu, true);
+  addEventListener('keydown', onKd, true); addEventListener('keyup', onKu, true); if (!tecla.solta) { tecla.solta = () => { for (const t in keys) keys[t] = false; }; addEventListener('blur', tecla.solta); document.addEventListener('visibilitychange', tecla.solta); }
   addEventListener('mousedown', onMd); addEventListener('mousemove', onMm); addEventListener('mouseup', onMu); addEventListener('wheel', onWheel, { passive: true }); addEventListener('resize', tamanho);
   addEventListener('contextmenu', bloqCtx);
   ui.tMenuB.onclick = abreMenu; if (wrap.classList.contains('toque')) ui.tMenuB.textContent = '☰'; ui.tObj.onclick = () => { ui.tObj.classList.remove('curto'); clearTimeout(objetivo.t); objetivo.t = setTimeout(() => ui.tObj && ui.tObj.classList.add('curto'), 9000); }; $('tInvB').onclick = () => { if (ui.tCard.style.display !== 'grid' && ui.tDlg.style.display !== 'block') abreInv(); }; ui.tInt.addEventListener('click', e => { e.stopPropagation(); usarInteracao(); }); ui.tInt.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); usarInteracao(); }, { passive: false }); ui.tDlg.onclick = proxFala; $('tCap2').onclick = () => { if (!J.bloq) (S.cap === 1 ? iniciaCap2 : S.cap === 2 ? iniciaCap3 : S.cap === 3 ? iniciaCap4 : S.cap === 4 ? iniciaCap5 : S.cap === 5 ? iniciaCap6 : S.cap === 6 ? iniciaCap7 : S.cap === 7 ? iniciaCap8 : S.cap === 8 ? iniciaCap9 : S.cap === 9 ? iniciaCap10 : S.cap === 10 ? iniciaCap11 : S.cap === 11 ? iniciaCap12 : S.cap === 12 ? iniciaCap13 : S.cap === 13 ? iniciaCap14 : S.cap === 14 ? iniciaCap15 : () => { fechaCartao(); partir(FW[S.cap - 15]); })(); };
@@ -4751,7 +4751,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, musica: () => MUS.tipo, jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
