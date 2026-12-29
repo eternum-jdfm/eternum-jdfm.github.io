@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.17.1 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.18.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -1633,26 +1633,40 @@ const MISSOES4 = [
 ];
 let nave = null, moedasM = [], condutores = [], voo = null, espaco = null, moduloM = null;
 const naveMalha = () => {
-  const g = new T3.Group(), branco = mat(0xd9dde3, { metalness: .3, roughness: .35 }), cinza = mat(0x5d636c, { metalness: .4, roughness: .5 }), ouro = mat(0xc9a227, { metalness: .6, roughness: .35 });
+  // ônibus espacial UT-01 (pedido do João): fuselagem branca, nariz preto, asas delta, leme, 3 motores atrás e 2 propulsores laterais pretos com aro dourado
+  const g = new T3.Group(), branco = mat(0xe6e8ec, { metalness: .25, roughness: .4 }), cinza = mat(0x5d636c, { metalness: .4, roughness: .5 }), preto = mat(0x2a2d33, { metalness: .3, roughness: .55 }), ouro = mat(0xc9a227, { metalness: .6, roughness: .35 }), azul = brilho(0x62d8ff, 1.6), vidro = new T3.MeshStandardMaterial({ color: 0x8fd0ff, roughness: .08, metalness: .3, emissive: 0x1a4a70, emissiveIntensity: .4 });
   const p = { e1: new T3.Group(), e2: new T3.Group(), e3: new T3.Group(), e4: new T3.Group(), e5: new T3.Group() }; Object.values(p).forEach(x => g.add(x));
-  // 1: esqueleto (costelas, quilha, pernas)
-  for (let i = 0; i < 5; i++) { const r = malha(new T3.TorusGeometry(1.35 - Math.abs(i - 1.6) * .16, .07, 6, 24), cinza, 0, 1.7, -2.6 + i * 1.3, p.e1); }
-  malha(new T3.BoxGeometry(.25, .2, 6.8), cinza, 0, .55, 0, p.e1);
-  [[-1.4, 1.6], [1.4, 1.6], [0, -2.4]].forEach(([x, z]) => { const l = malha(new T3.CylinderGeometry(.08, .1, 1.3, 6), cinza, x, .55, z, p.e1); l.rotation.z = x * .15; malha(new T3.CylinderGeometry(.3, .35, .08, 10), cinza, x * 1.1, .04, z, p.e1); });
-  // 2: casco + núcleo
-  const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new T3.Vector2(Math.max(.02, Math.sin(Math.pow(t, .8) * Math.PI) * 1.35 * (t < .5 ? 1 : 1 - (t - .5) * .55)), -3.6 + t * 7.2)); }
-  const casco = malha(new T3.LatheGeometry(pts, 28), branco, 0, 1.7, 0, p.e2); casco.rotation.x = Math.PI / 2;
-  malha(new T3.TorusGeometry(1.32, .06, 8, 32), brilho(0x62d8ff, 1.6), 0, 1.7, -.4, p.e2);
-  // 3: cabine e navegação
-  const cab = malha(new T3.SphereGeometry(.85, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: 0x7fc8ff, transparent: true, opacity: .55, roughness: .05, metalness: .2 }), 0, 2.55, 1.6, p.e3); cab.scale.set(1, .7, 1.4);
-  const ant = new T3.Group(); malha(new T3.CylinderGeometry(.03, .03, .8, 6), cinza, 0, .4, 0, ant); const disco = malha(new T3.SphereGeometry(.35, 14, 6, 0, Math.PI * 2, 0, .9), cinza, 0, .8, 0, ant); disco.rotation.x = Math.PI; ant.position.set(0, 2.9, -1.4); p.e3.add(ant);
-  // 4: painel de coordenadas (ampulheta dourada)
-  [-1, 1].forEach(s => { const pn = malha(new T3.BoxGeometry(.06, .8, 1.2), ouro, s * 1.33, 1.75, .3, p.e4); const amp = malha(new T3.PlaneGeometry(.7, .7), new T3.MeshBasicMaterial({ map: texRuna(), transparent: true, side: T3.DoubleSide }), s * 1.37, 1.75, .3, p.e4); amp.rotation.y = s * Math.PI / 2; });
-  // 5: asas, motores e chamas
-  [-1, 1].forEach(s => { const asa = malha(new T3.BoxGeometry(2.4, .12, 1.8), branco, s * 2.2, 1.35, -1.5, p.e5); asa.rotation.z = s * -.12; asa.rotation.y = s * .2;
-    malha(new T3.CylinderGeometry(.42, .5, 2.2, 16), cinza, s * 3, 1.25, -2, p.e5).rotation.x = Math.PI / 2; malha(new T3.TorusGeometry(.44, .05, 8, 20), brilho(0xffb347, 1.4), s * 3, 1.25, -3.1, p.e5); });
-  const chamas = [-1, 1, 0].map(s => { const c = new T3.Mesh(new T3.ConeGeometry(s ? .4 : .6, s ? 2.2 : 3, 16, 1, true), new T3.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .85, blending: T3.AdditiveBlending, depthWrite: false })); c.rotation.x = -Math.PI / 2; c.position.set(s * 3, s ? 1.25 : 1.7, s ? -4.2 : -5); c.visible = false; g.add(c); return c; });
-  const luz = luzPonto(0xffa040, 0, 14); luz.position.set(0, 1.5, -5); g.add(luz);
+  const Y = 1.7, R0 = 1.0;
+  // 1: esqueleto (anéis da estrutura, quilha e pernas de pouso)
+  [-1.5, -.1, 1.3].forEach(z => malha(new T3.TorusGeometry(R0 + .06, .07, 8, 28), cinza, 0, Y, z, p.e1));
+  malha(new T3.BoxGeometry(.25, .2, 6), cinza, 0, Y - R0 - .05, 0, p.e1);
+  [[-1.1, 1.6], [1.1, 1.6], [0, -2.2]].forEach(([x, z]) => { const l = malha(new T3.CylinderGeometry(.08, .1, 1.1, 6), cinza, x, .5, z, p.e1); l.rotation.z = x * .2; malha(new T3.CylinderGeometry(.3, .35, .08, 10), cinza, x * 1.15, .04, z, p.e1); });
+  // 2: casco (fuselagem, nariz com ponta preta, faixa azul)
+  const fus = malha(new T3.CylinderGeometry(R0, R0, 5.4, 32), branco, 0, Y, -.1, p.e2); fus.rotation.x = Math.PI / 2;
+  const nariz = malha(new T3.SphereGeometry(R0, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), branco, 0, Y, 2.6, p.e2); nariz.rotation.x = Math.PI / 2; nariz.scale.set(1, 1.7, .92);
+  const ponta = malha(new T3.SphereGeometry(.5, 20, 12), preto, 0, Y - .12, 4.05, p.e2); ponta.scale.set(1, .85, 1.1);
+  const barriga = malha(new T3.CylinderGeometry(R0 * .98, R0 * .98, 6.2, 32, 1, true, Math.PI * .72, Math.PI * .56), preto, 0, Y - .01, .3, p.e2); barriga.rotation.x = Math.PI / 2;
+  malha(new T3.TorusGeometry(R0 + .02, .05, 8, 32), azul, 0, Y, -.55, p.e2);
+  const traseira = malha(new T3.CylinderGeometry(R0, R0 * .85, .5, 32), branco, 0, Y, -3.05, p.e2); traseira.rotation.x = Math.PI / 2;
+  // 3: cabine (janelas) e antena parabólica
+  [[-.42, .1], [-.14, .16], [.14, .16], [.42, .1]].forEach(([x, dy]) => { const j = malha(new T3.BoxGeometry(.22, .14, .05), vidro, x, Y + .62 + dy, 3.0 - Math.abs(x) * .25, p.e3); j.rotation.x = -.75; j.rotation.y = -x * .6; });
+  const cupula = malha(new T3.SphereGeometry(.42, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: .6, roughness: .05 }), 0, Y + R0 - .05, .5, p.e3); cupula.scale.set(1, .5, 1.3);
+  const ant = new T3.Group(); malha(new T3.CylinderGeometry(.03, .03, .7, 6), cinza, 0, .35, 0, ant); const disco = malha(new T3.SphereGeometry(.32, 14, 6, 0, Math.PI * 2, 0, .9), cinza, 0, .72, 0, ant); disco.rotation.x = Math.PI; ant.position.set(0, Y + R0 - .05, 1.6); p.e3.add(ant);
+  // 4: painel de coordenadas (ampulheta) e o nome UT-01
+  [-1, 1].forEach(s => { malha(new T3.BoxGeometry(.06, .7, 1.1), ouro, s * (R0 + .02), Y + .05, -.9, p.e4); const amp = malha(new T3.PlaneGeometry(.62, .62), new T3.MeshBasicMaterial({ map: texRuna(), transparent: true, side: T3.DoubleSide }), s * (R0 + .06), Y + .05, -.9, p.e4); amp.rotation.y = s * Math.PI / 2;
+    const nome = malha(new T3.PlaneGeometry(.9, .26), new T3.MeshBasicMaterial({ map: canv(256, 72, (gg, w, h) => { gg.fillStyle = '#3a3f48'; gg.font = '800 52px "Exo 2",sans-serif'; gg.textAlign = 'center'; gg.fillText('UT-01', w / 2, 54); }), transparent: true, side: T3.DoubleSide }), s * (R0 + .03), Y + .62, -1.9, p.e4); nome.rotation.y = s * Math.PI / 2; nome.rotation.z = s * -.35; });
+  // 5: asas delta, leme, motores, propulsores laterais e chamas
+  const asaF = new T3.Shape(); asaF.moveTo(0, 1.6); asaF.lineTo(2.9, -1.4); asaF.lineTo(2.9, -2.1); asaF.lineTo(0, -2.3); asaF.lineTo(0, 1.6);
+  const asaG = new T3.ExtrudeGeometry(asaF, { depth: .12, bevelEnabled: false }); asaG.rotateX(Math.PI / 2);
+  [-1, 1].forEach(s => { const a = malha(asaG, branco, s * .7, Y - .45, -.4, p.e5); a.scale.x = s; const borda = malha(new T3.BoxGeometry(.06, .13, 2.4), preto, s * 2.95 + s * .65, Y - .5, -2.05, p.e5); });
+  const lemeF = new T3.Shape(); lemeF.moveTo(0, 0); lemeF.lineTo(1.7, 0); lemeF.lineTo(.9, 1.9); lemeF.lineTo(.35, 1.9); lemeF.lineTo(0, 0);
+  const leme = malha(new T3.ExtrudeGeometry(lemeF, { depth: .12, bevelEnabled: false }), branco, -.06, Y + R0 - .1, -3.1, p.e5); leme.rotation.y = -Math.PI / 2; malha(new T3.BoxGeometry(.13, 1.2, .25), preto, 0, Y + R0 + 1.1, -2.45, p.e5).rotation.x = .4;
+  [[0, Y + .38], [-.38, Y - .2], [.38, Y - .2]].forEach(([x, y]) => { const m = malha(new T3.CylinderGeometry(.24, .34, .55, 16), preto, x, y, -3.5, p.e5); m.rotation.x = Math.PI / 2; malha(new T3.TorusGeometry(.26, .04, 8, 18), azul, x, y, -3.78, p.e5); });
+  [-1, 1].forEach(s => { const b = malha(new T3.CylinderGeometry(.46, .46, 2.6, 20), preto, s * 2.15, Y - .55, -.6, p.e5); b.rotation.x = Math.PI / 2;
+    malha(new T3.TorusGeometry(.44, .07, 8, 22), ouro, s * 2.15, Y - .55, .72, p.e5); malha(new T3.CircleGeometry(.38, 20), azul, s * 2.15, Y - .55, .74, p.e5);
+    malha(new T3.TorusGeometry(.42, .05, 8, 22), azul, s * 2.15, Y - .55, -1.92, p.e5); malha(new T3.BoxGeometry(.12, .25, 1.4), cinza, s * 1.55, Y - .45, -.6, p.e5); });
+  const chamas = [-1, 1, 0].map(s => { const c = new T3.Mesh(new T3.ConeGeometry(s ? .38 : .55, s ? 2 : 2.8, 16, 1, true), new T3.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: .85, blending: T3.AdditiveBlending, depthWrite: false })); c.rotation.x = -Math.PI / 2; c.position.set(s * 2.15, s ? Y - .55 : Y, s ? -2.95 : -5.1); c.visible = false; g.add(c); return c; });
+  const luz = luzPonto(0x7fe0ff, 0, 14); luz.position.set(0, 1.5, -5); g.add(luz);
   g.userData = { p, chamas, luz }; return g;
 };
 const etapaNave = () => { if (!nave) return; const e = C4().etapa, p = nave.g.userData.p; p.e1.visible = e >= 1; p.e2.visible = e >= 2; p.e3.visible = e >= 3; p.e4.visible = e >= 4; p.e5.visible = e >= 5; };
@@ -4829,7 +4843,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
