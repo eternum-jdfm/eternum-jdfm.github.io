@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.24.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.25.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 const TEXR = k => (window.ETERNUM_TEX && window.ETERNUM_TEX[k]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=';
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
@@ -73,7 +73,7 @@ const texPelo = (a, b) => canv(256, 256, (g, w, h) => {
 });
 // texturas reais do Gemini enviadas pelo autor: G-X5 madeira, G-X6 tecido, G-X7 vime, G-X8 casca, G-X9 pedra
 const IMG_REAL = { madeira: TEXR('t0'), tecido: TEXR('t1'), vime: TEXR('t2'), casca: TEXR('t3'), pedra: TEXR('t4') };
-Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26')});
+Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26'), "rvFrente": TEXR('n27'), "rvTras": TEXR('n28'), "trF": TEXR('n29'), "trT": TEXR('n30'), "puF": TEXR('n31'), "puV": TEXR('n32'), "puT": TEXR('n33'), "puVT": TEXR('n34'), "mhF": TEXR('n35'), "mhG": TEXR('n36'), "mhT": TEXR('n37')});
 Object.assign(IMG_REAL, { dente: TEXR('t5'), dente_a: TEXR('t6') });
 Object.assign(IMG_REAL, {"asfalto": TEXR('t7'), "concreto": TEXR('t8'), "janela": TEXR('t9'), "porta": TEXR('t10'), "pinheiro": TEXR('t11'), "folhas": TEXR('t12'), "telhado": TEXR('t13'), "azulejo": TEXR('t14'), "piso": TEXR('t15'), "borda": TEXR('t16'), "palha": TEXR('t17'), "classA": TEXR('t18'), "classA_a": TEXR('t19'), "classC": TEXR('t20'), "classC_a": TEXR('t21'), "trailer": TEXR('t22'), "trailer_a": TEXR('t23'), "pickup": TEXR('t24'), "pickup_a": TEXR('t25')});
 const texReal = (k, rx = 1, ry = 1) => { const t = new T3.TextureLoader().load(IMG_REAL[k]); t.encoding = T3.sRGBEncoding; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
@@ -304,8 +304,8 @@ const TRILHA_IMG = TEXR('t27'), AREIA_IMG = TEXR('t28');
 const texChao = (m, repG, repT) => { const L = new T3.TextureLoader(), prep = (t, r, srgb) => { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(r, r); if (srgb) t.encoding = T3.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
   let g, tr, ar, n = 0; const pronto = () => { if (++n < 3) return; m.map = g; m.color.setScalar(1.75);
     m.onBeforeCompile = sh => { sh.uniforms.tTrilha = { value: tr }; sh.uniforms.tAreia = { value: ar }; sh.uniforms.repT = { value: repT / repG };
-      sh.vertexShader = 'attribute vec2 pesos;\nvarying vec2 vPeso;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPeso = pesos;');
-      sh.fragmentShader = 'uniform sampler2D tTrilha;\nuniform sampler2D tAreia;\nuniform float repT;\nvarying vec2 vPeso;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 uvT = vUv * repT; vec3 cT = pow(texture2D(tTrilha, uvT).rgb, vec3(2.2)) * 1.15; vec3 cA = pow(texture2D(tAreia, uvT * .8).rgb, vec3(2.2)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, cT, clamp(vPeso.x, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, cA, clamp(vPeso.y, 0., 1.)); }'); };
+      sh.vertexShader = 'attribute vec2 pesos;\nvarying vec2 vPeso;\nvarying vec2 vXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPeso = pesos; vXZ = position.xz;');
+      sh.fragmentShader = 'varying vec2 vXZ;\nuniform sampler2D tTrilha;\nuniform sampler2D tAreia;\nuniform float repT;\nvarying vec2 vPeso;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (MUNDO === 'terra' ? 'if (abs(vXZ.x - (' + RVP.x.toFixed(3) + ')) < ' + (PISC.u - .01).toFixed(3) + ' && abs(vXZ.y - (' + RVP.z.toFixed(3) + ')) < ' + (PISC.v - .01).toFixed(3) + ') discard;\n' : '') + '{ vec2 uvT = vUv * repT; vec3 cT = pow(texture2D(tTrilha, uvT).rgb, vec3(2.2)) * 1.15; vec3 cA = pow(texture2D(tAreia, uvT * .8).rgb, vec3(2.2)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, cT, clamp(vPeso.x, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, cA, clamp(vPeso.y, 0., 1.)); }'); };
     m.customProgramCacheKey = () => 'chaoTerra'; m.needsUpdate = true; };
   g = L.load(GRAMA_IMG, t => { prep(t, repG, false); pronto(); }); tr = L.load(TRILHA_IMG, t => { prep(t, 1, false); pronto(); }); ar = L.load(AREIA_IMG, t => { prep(t, 1, false); pronto(); }); };
 const texGrama = (m, rep) => { new T3.TextureLoader().load(GRAMA_IMG, t => { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); m.map = t; m.color.setScalar(1.75); m.needsUpdate = true; }); };
@@ -428,12 +428,14 @@ const montarCena = () => {
 // piscina com deck, borda de pedra, cerca de ferro com portão de mola, quiosque de palha, espreguiçadeiras e guarda-sóis
 const RV_ACESSO = [[RVP.x - 24, RVP.z], [36, -16], [30, -10], [24, -2], [18, 6], [11, 13]];
 const naRVP = (x, z, m = 0) => Math.hypot((x - RVP.x) / 1.25, z - RVP.z) < RVP.r + m || RV_ACESSO.some((p, i) => i > 0 && segD(x, z, RV_ACESSO[i - 1], p) < 3.2 + m);
-const PISC = { u: 6, v: 3.25, fundo: .78 }; // piscina: meia largura, meia profundidade (em u/v) e fundo
+const PISC = { u: 6, v: 3.25, fundo: 2.1 }; // piscina: meia largura, meia largura (em u/v) e o fundo da parte funda
+// fundo de verdade: escadinha no lado oeste, parte rasa (1,1 m) e parte funda (2,1 m) a leste, paredes retas
 const piscinaFundo = (x, z) => {
   if (MUNDO !== 'terra') return 0; const u = x - RVP.x, v = z - RVP.z;
   if (Math.abs(u) >= PISC.u || Math.abs(v) >= PISC.v) return 0;
-  const du = PISC.u - Math.abs(u), dv = PISC.v - Math.abs(v);
-  return PISC.fundo * clamp(Math.min(du / (u < 0 ? 2.4 : 1.1), dv / .9), 0, 1); // lado oeste tem a rampa/escadinha
+  if (Math.abs(v) < 1.6 && u < -PISC.u + .7) return .25; // degrau 1
+  if (Math.abs(v) < 1.6 && u < -PISC.u + 1.4) return .6; // degrau 2
+  return 1.1 + (PISC.fundo - 1.1) * ease(clamp((u + 1) / 3.5, 0, 1));
 };
 const VEIC = {
   classA: { L: 10.2, H: 4.03, W: 2.5, b0: .3, b1: .93 },
@@ -462,6 +464,10 @@ const texParteRV = k => texParteRV.c[k] || (texParteRV.c[k] = canv(256, 256, (g,
   else { corpo('#ececE8'.toLowerCase()); g.fillStyle = '#26313c'; g.fillRect(60, 40, w - 120, 46); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(60, 40, w - 120, 46); g.fillStyle = '#3a3f45'; for (let y = 20; y < 200; y += 22) g.fillRect(w - 30, y, 18, 4); g.fillRect(w - 32, 20, 4, 190); g.fillRect(w - 14, 20, 4, 190); lant(140, 60); para(226); } }));
 texParteRV.c = {};
 // caixas internas de cada veículo: [início, fim] ao longo do comprimento (0 = traseira, 1 = frente) e [baixo, alto] da altura, frente e traseira
+// foto da frente e da traseira de cada peça (mesma ordem de PARTES_RV)
+const FOTOS_RV = { classA: [['rvFrente', 'rvTras']], classC: [['mhF', 'mhT'], ['mhG', null]], trailer: [['trF', 'trT']], pickup: [['puF', 'puT'], ['puV', 'puVT']] };
+// rodas 3D no lugar exato das rodas de cada foto lateral: [posição no comprimento (0 = traseira, 1 = frente), raio em m]
+const RODAS_RV = { classA: { y: .46, r: .5, x: [.325, .87] }, classC: { y: .39, r: .38, x: [.335, .9] }, trailer: { y: .34, r: .33, x: [.335, .44] }, pickup: { y: .42, r: .4, x: [.2, .87] } };
 const PARTES_RV = {
   classA: [[.005, .995, .2, .96, 'fA', 'tA']],
   classC: [[.0, .80, .24, .95, 'fC', 't'], [.80, .985, .24, .5, 'grade', null]],
@@ -477,8 +483,21 @@ const veiculo = (tipo, x, z, ang) => {
   const d = VEIC[tipo], g = new T3.Group(), y = hgt(x, z);
   ladoDuplo(tipo, d.L, d.H, d.W, g);
   const teto = mat(0xdedfdb, { roughness: .6 }), lat = mat(0xe4e4e0, { roughness: .5 });
-  PARTES_RV[tipo].forEach(([t0, t1, y0, y1, fr, tr]) => { const mF = fr ? new T3.MeshStandardMaterial({ map: texParteRV(fr), roughness: .35, metalness: .08 }) : lat, mT = tr ? new T3.MeshStandardMaterial({ map: texParteRV(tr), roughness: .45 }) : lat;
+  const fotoRV = k => k && IMG_REAL[k] && IMG_REAL[k].length > 200 ? new T3.MeshStandardMaterial({ map: texRV(k), roughness: .4, metalness: .06 }) : null; // fotos reais de frente e traseira enviadas pelo autor
+  const FOT = FOTOS_RV[tipo] || [];
+  PARTES_RV[tipo].forEach(([t0, t1, y0, y1, fr, tr], pi) => { const [kF, kT] = FOT[pi] || []; const mF = fotoRV(kF) || (fr ? new T3.MeshStandardMaterial({ map: texParteRV(fr), roughness: .35, metalness: .08 }) : lat), mT = fotoRV(kT) || (tr ? new T3.MeshStandardMaterial({ map: texParteRV(tr), roughness: .45 }) : lat);
     const b = malha(new T3.BoxGeometry(d.L * (t1 - t0), d.H * (y1 - y0), d.W - .32), [mF, mT, teto, lat, lat, lat], d.L * ((t0 + t1) / 2 - .5), d.H * (y0 + y1) / 2, 0, g); b.castShadow = true; });
+  { const R = RODAS_RV[tipo], pneu = mat(0x161616, { roughness: .9 }), aro = mat(0xc4c8cc, { metalness: .85, roughness: .25 }), chassi = mat(0x2a2b2e, { roughness: .8 });
+    const fundo = PARTES_RV[tipo].reduce((m, p) => Math.min(m, p[2]), 1) * d.H; // chassi escuro entre as rodas e a caixa
+    if (fundo > R.y + .05) malha(new T3.BoxGeometry(d.L * .86, fundo - R.y + .04, d.W - .6), chassi, 0, (fundo + R.y) / 2, 0, g);
+    if (tipo === 'trailer') { malha(new T3.BoxGeometry(.8, .12, .12), chassi, d.L * .45, .46, 0, g); malha(new T3.CylinderGeometry(.04, .04, .46, 8), chassi, d.L * .47, .23, 0, g); }
+    R.x.forEach(fx => [-1, 1].forEach(sz => { const w = new T3.Group(); w.position.set(d.L * (fx - .5), R.y, sz * (d.W / 2 - .16)); g.add(w);
+      const p = malha(new T3.CylinderGeometry(R.r, R.r, .26, 22), pneu, 0, 0, 0, w); p.rotation.x = Math.PI / 2;
+      const a = malha(new T3.CylinderGeometry(R.r * .6, R.r * .6, .02, 18), aro, 0, 0, sz * .13, w); a.rotation.x = Math.PI / 2; })); }
+  const ESP = { classA: [1, .5, .5], classC: [.82, .52, .42], pickup: [.70, .62, .32] }[tipo]; // retrovisores: posição no comprimento, altura e tamanho
+  if (ESP) { const cromo = mat(tipo === 'classA' ? 0xd8dde2 : 0x1d1e20, { metalness: tipo === 'classA' ? .9 : .2, roughness: tipo === 'classA' ? .15 : .5 }), preto = mat(0x1b1c1e, { roughness: .5 });
+    [-1, 1].forEach(sz => { const bx = d.L * (ESP[0] - .5) - .05, bz = sz * (d.W / 2 + .05); malha(new T3.BoxGeometry(.06, .06, .36), preto, bx, d.H * ESP[1] + .05, bz + sz * .14, g);
+      malha(new T3.BoxGeometry(.1, ESP[2], ESP[2] * .55), cromo, bx + .02, d.H * ESP[1], bz + sz * .32, g); }); }
   g.position.set(x, y, z); g.rotation.y = ang; scene.add(g);
   const n = Math.ceil(d.L / 1.8), cx = Math.cos(ang), cz = -Math.sin(ang);
   for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; colisores.push({ x: x + cx * t * d.L, z: z + cz * t * d.L, r: d.W / 2 }); }
@@ -491,19 +510,28 @@ const cartaz = (k, alt, o = {}) => { const ar = G2INFO[k] || 1, g = new T3.Group
   const m = o.aditivo ? new T3.MeshBasicMaterial({ map: texRV(k), transparent: true, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }) : new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .8 });
   const p = new T3.Mesh(new T3.PlaneGeometry(alt * ar, alt), m); p.position.y = alt / 2; p.receiveShadow = false; p.castShadow = !o.aditivo; if (al && !o.aditivo) sombraRecorte(p, al); g.add(p); g.userData.bb = p; BILL.push(g); return g; };
 const viraCartazes = () => { const cp = cam.position, v = viraCartazes.v || (viraCartazes.v = new T3.Vector3()); for (const g of BILL) { if (!g.visible || !g.parent) continue; g.getWorldPosition(v); g.userData.bb.rotation.y = Math.atan2(cp.x - v.x, cp.z - v.z) - (g.parent === scene ? g.rotation.y : 0); } };
+// altura do chão COMO ELE É DESENHADO (malha de 1,7 m): a estrada acompanha o desenho, não a fórmula
+const hMalha = (x, z) => { const sg = 340 / 200, fx = (x + 170) / sg, fz = (z + 170) / sg, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz, P = (i, k) => hgt(-170 + i * sg, -170 + k * sg);
+  const h00 = P(ix, iz), h10 = P(ix + 1, iz), h01 = P(ix, iz + 1), h11 = P(ix + 1, iz + 1);
+  return u + v <= 1 ? h00 + u * (h10 - h00) + v * (h01 - h00) : h11 + (1 - u) * (h01 - h11) + (1 - v) * (h10 - h11); };
+const hEstrada = (x, z) => Math.max(hgt(x, z), hMalha(x, z));
 // faixa que acompanha o terreno (estradas, linhas)
 const densifica = (pts, passo) => { const o = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo)); for (let k = 0; k < n; k++) o.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); } o.push(pts[pts.length - 1]); return o; };
 const faixa = (pts, larg, material, dy, rep, fechada) => {
-  const P = densifica(fechada ? [...pts, pts[0]] : pts, 1), pos = [], uv = [], idx = []; let s = 0;
+  const P = densifica(fechada ? [...pts, pts[0]] : pts, .5), pos = [], uv = [], idx = []; let s = 0; const CO = larg > 1 ? [-1, -.5, 0, .5, 1] : [-1, 0, 1], NC = CO.length;
   for (let i = 0; i < P.length; i++) {
     const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
     if (i > 0) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
-    [-1, 0, 1].forEach((k, j) => { const x = P[i][0] - tz * k * larg / 2, z = P[i][1] + tx * k * larg / 2; pos.push(x, hgt(x, z) + dy, z); uv.push(j * .5 * larg / rep, s / rep); });
-    if (i > 0) { const o = (i - 1) * 3; for (let q = 0; q < 2; q++) idx.push(o + q, o + q + 1, o + q + 3, o + q + 1, o + q + 4, o + q + 3); }
+    CO.forEach(k => { const x = P[i][0] - tz * k * larg / 2, z = P[i][1] + tx * k * larg / 2; pos.push(x, hEstrada(x, z) + dy, z); uv.push((k + 1) / 2 * larg / rep, s / rep); });
+    if (i > 0) { const o = (i - 1) * NC; for (let q = 0; q < NC - 1; q++) idx.push(o + q, o + q + 1, o + q + NC, o + q + 1, o + q + NC + 1, o + q + NC); }
   }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new T3.Mesh(geo, material); m.receiveShadow = true; scene.add(m); return m;
 };
+// o pé pisa EM CIMA do asfalto (a estrada fica 6 cm acima do chão): o chão do jogador sobe junto
+const asfaltoEm = (x, z) => { if (MUNDO !== 'terra') return 0; if (Math.abs(x - RVP.x) > 60 || Math.abs(z - RVP.z) > 60) return 0;
+  if (RV_ACESSO.some((p, i) => i > 0 && segD(x, z, RV_ACESSO[i - 1], p) < 2.5)) return hEstrada(x, z) + .07 - hgt(x, z);
+  const r = Math.hypot((x - RVP.x) / 24, (z - RVP.z) / 17); if (Math.abs(r - 1) * 20.5 < 3) return hEstrada(x, z) + .06 - hgt(x, z); return 0; };
 const texRep = (k, rx, ry) => { const t = texReal(k, rx, ry); return t; };
 const RVPORTAO = { trancado: false };
 const montarRVPark = () => {
@@ -542,14 +570,20 @@ const montarRVPark = () => {
     fog.position.set(gx, hgt(gx, gz), gz); scene.add(fog); colisores.push({ x: gx, z: gz, r: .7 });
     const d = VEIC[tipo], porta = [px - ox * (d.W / 2 + 1.1) + tx * d.L * .12, pz - oz * (d.W / 2 + 1.1) + tz * d.L * .12];
     const pneus = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [px + tx * d.L * .3 * a + ox * (d.W / 2 + .35) * b, pz + tz * d.L * .3 * a + oz * (d.W / 2 + .35) * b]);
-    RV_SITES.push({ tipo, pos: [px, pz], ang, porta, pneus, mesa: [fx, fz] });
+    RV_SITES.push({ tipo, pos: [px, pz], ang, porta, pneus, mesa: [fx, fz], ext: [ox, oz, tx, tz] });
   }
   // ---------- piscina ----------
-  const piso = new T3.Mesh(new T3.PlaneGeometry(20, 13), new T3.MeshStandardMaterial({ map: texRep('piso', 4, 2.6), roughness: .8, polygonOffset: true, polygonOffsetFactor: -3 }));
-  piso.rotation.x = -Math.PI / 2; piso.position.set(U(0), H + .03, V(0)); piso.receiveShadow = true; scene.add(piso);
-  const fundo = new T3.Mesh(new T3.PlaneGeometry(PISC.u * 2, PISC.v * 2), new T3.MeshStandardMaterial({ map: texRep('azulejo', 6, 3.25), roughness: .3, emissive: 0x0a4a66, emissiveIntensity: .25, polygonOffset: true, polygonOffsetFactor: -5 }));
-  fundo.rotation.x = -Math.PI / 2; fundo.position.set(U(0), H + .045, V(0)); scene.add(fundo);
-  const agP = new T3.Mesh(new T3.PlaneGeometry(PISC.u * 2, PISC.v * 2), aguaMat(0x2aa3cf, 3, .7)); agP.rotation.x = -Math.PI / 2; agP.position.set(U(0), H + .1, V(0)); agP.renderOrder = 2; scene.add(agP);
+  const pisoM = new T3.MeshStandardMaterial({ map: texRep('piso', 4, 2.6), roughness: .8, polygonOffset: true, polygonOffsetFactor: -3 });
+  [[0, -(PISC.v + (6.5 - PISC.v) / 2), 20, 6.5 - PISC.v], [0, PISC.v + (6.5 - PISC.v) / 2, 20, 6.5 - PISC.v], [-(PISC.u + (10 - PISC.u) / 2), 0, 10 - PISC.u, PISC.v * 2], [PISC.u + (10 - PISC.u) / 2, 0, 10 - PISC.u, PISC.v * 2]].forEach(([u, v, w, d]) => {
+    const pm = pisoM.clone(); pm.map = texRep('piso', w / 5, d / 5); const pz = new T3.Mesh(new T3.PlaneGeometry(w, d), pm); pz.rotation.x = -Math.PI / 2; pz.position.set(U(u), H + .03, V(v)); pz.receiveShadow = true; scene.add(pz); });
+  const azul = new T3.MeshStandardMaterial({ map: texRep('azulejo', 6, 3.25), roughness: .3, emissive: 0x0a4a66, emissiveIntensity: .25 });
+  { const NX = 72, NZ = 40, gF = new T3.PlaneGeometry(PISC.u * 2, PISC.v * 2, NX, NZ); gF.rotateX(-Math.PI / 2); const pa = gF.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const x = U(clamp(pa.getX(i), -PISC.u + .001, PISC.u - .001)), z = V(clamp(pa.getZ(i), -PISC.v + .001, PISC.v - .001)); pa.setY(i, -piscinaFundo(x, z)); }
+    gF.computeVertexNormals(); const fF = new T3.Mesh(gF, azul); fF.position.set(U(0), H, V(0)); fF.receiveShadow = true; scene.add(fF); }
+  const parM = new T3.MeshStandardMaterial({ map: texRep('azulejo', 6, 1.2), roughness: .3, emissive: 0x0a4a66, emissiveIntensity: .2 }), pH = PISC.fundo + .2;
+  [[0, -PISC.v, PISC.u * 2, 0], [0, PISC.v, PISC.u * 2, Math.PI], [-PISC.u, 0, PISC.v * 2, Math.PI / 2], [PISC.u, 0, PISC.v * 2, -Math.PI / 2]].forEach(([u, v, w, r]) => { const pw = new T3.Mesh(new T3.PlaneGeometry(w, pH), parM); pw.position.set(U(u), H + .02 - pH / 2, V(v)); pw.rotation.y = r; scene.add(pw); });
+  const agMat = aguaMat(0x2aa3cf, 3, .62); agMat.side = T3.DoubleSide; agMat.depthWrite = false;
+  const agP = new T3.Mesh(new T3.PlaneGeometry(PISC.u * 2, PISC.v * 2), agMat); agP.rotation.x = -Math.PI / 2; agP.position.set(U(0), H - .1, V(0)); agP.renderOrder = 2; scene.add(agP);
   const borda = matReal('borda', 4, 1, { roughness: .7 });
   [[0, -PISC.v - .2, PISC.u * 2 + .8, .4], [0, PISC.v + .2, PISC.u * 2 + .8, .4], [-PISC.u - .2, 0, .4, PISC.v * 2], [PISC.u + .2, 0, .4, PISC.v * 2]].forEach(([u, v, w, d]) => scene.add(malha(new T3.BoxGeometry(w, .1, d), borda, U(u), H + .08, V(v))));
   // corrimão da escadinha (lado oeste)
@@ -597,6 +631,7 @@ const montarRVPark = () => {
   [-1.4, 1.4].forEach(s => malha(new T3.CylinderGeometry(.1, .12, 2.8, 8), matReal('casca', 1, 2), s, 1.4, 0, placa));
   placa.position.set(px, hgt(px, pz), pz); placa.rotation.y = -1.1; scene.add(placa); colisores.push({ x: px, z: pz, r: .8 });
   try { montarRVMissoes(); } catch (e) { console.warn('RV missões', e); }
+  try { nadoMontar(); } catch (e) { console.warn('natação', e); }
 };
 
 // ================= A PASSAGEM SECRETA DA CAVERNA (surpresa para os jogadores) =================
@@ -717,8 +752,137 @@ const ceuTerra = ceuM => {
   const R = 560, alt = 2 * Math.PI * R / 3 / (G2INFO.montes || 7.6), mo = new T3.Mesh(new T3.CylinderGeometry(R, R, alt, 96, 1, true), new T3.MeshBasicMaterial({ map: tm, alphaMap: ta, alphaTest: .5, side: T3.BackSide, fog: false, color: 0xd9e2ea }));
   mo.position.y = alt / 2 - 38; segue(mo); scene.add(mo);
 };
+// ================= NATAÇÃO (piscina do RV Park) =================
+// JohnJohn nada de verdade: braçadas e pernadas na superfície, mergulho até o fundo (com fôlego), sai pela borda apoiando as mãos
+// ou pela escadinha, e sai pingando água até secar. Missão extra: o colar da Ana e o relógio do Carlos caíram na parte funda.
+const NADO = { st: 'fora', ar: 100, mol: 0, p: 0, fase: 0, sai: null, gotas: [], gotaT: 0, hud: null, veu: null, obj: {}, ultimo: 0 };
+const AGUA = () => RVP.h - .1;
+const dentroPisc = (x, z, m = 0) => MUNDO === 'terra' && Math.abs(x - RVP.x) < PISC.u - m && Math.abs(z - RVP.z) < PISC.v - m;
+const chaoPisc = (x, z) => hgt(x, z) - piscinaFundo(x, z);
+const profAgua = (x, z) => AGUA() - chaoPisc(x, z);
+const nadoQ = () => { const c = rvC(); if (!c.nado) c.nado = { aceito: 0, colar: 0, relogio: 0, premio: 0 }; return c.nado; };
+// não deixa o JohnJohn "subir" 2 m de parede: dentro da água ele sai pela escadinha ou pela borda (E)
+const piscinaPrende = (E, nx, nz) => {
+  if (MUNDO !== 'terra' || E !== J || !dentroPisc(E.x, E.z) || E.y > RVP.h - .65 || dentroPisc(nx, nz, .3)) return [nx, nz];
+  return [clamp(nx, RVP.x - PISC.u + .3, RVP.x + PISC.u - .3), clamp(nz, RVP.z - PISC.v + .3, RVP.z + PISC.v - .3)];
+};
+// ---- gotas (respingo ao cair e água escorrendo depois de sair) ----
+const gotaGeo = new T3.SphereGeometry(.028, 6, 4);
+const gotaMat = () => gotaMat.m || (gotaMat.m = new T3.MeshStandardMaterial({ color: 0xbfe9ff, roughness: .05, metalness: .1, transparent: true, opacity: .85 }));
+const gota = (x, y, z, vx, vy, vz) => { let g = NADO.gotas.find(o => !o.vivo); if (!g) { if (NADO.gotas.length > 90) return; g = { m: new T3.Mesh(gotaGeo, gotaMat()) }; g.m.castShadow = false; NADO.gotas.push(g); } if (!g.m.parent) scene.add(g.m);
+  g.vivo = true; g.m.visible = true; g.m.position.set(x, y, z); g.v = [vx, vy, vz]; g.m.scale.set(1, 1.6, 1); };
+const respingo = (x, z, n = 26) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, r = rnd() * 1.6; gota(x + Math.cos(a) * .3, AGUA() + .05, z + Math.sin(a) * .3, Math.cos(a) * r, 2.5 + rnd() * 3, Math.sin(a) * r); } som('bum'); };
+const gotasTick = dt => { for (const g of NADO.gotas) { if (!g.vivo) continue; g.v[1] -= 9.8 * dt; const p = g.m.position; p.x += g.v[0] * dt; p.y += g.v[1] * dt; p.z += g.v[2] * dt;
+    const piso = dentroPisc(p.x, p.z) ? AGUA() : chaoEm(p.x, p.z, p.y); if (p.y < piso) { g.vivo = false; g.m.visible = false; } } };
+// ---- objetos perdidos no fundo ----
+const nadoMontar = () => {
+  NADO.obj = {}; NADO.st = 'fora'; NADO.sai = null; NADO.gotas = []; NADO.mol = 0; if (MUNDO !== 'terra') return;
+  const ouro = mat(0xf2c341, { metalness: 1, roughness: .2, emissive: 0x6a4a00, emissiveIntensity: .4 });
+  const colar = new T3.Group(); { const c = malha(new T3.TorusGeometry(.16, .012, 6, 28), ouro, 0, .02, 0, colar); c.rotation.x = Math.PI / 2; c.scale.set(1, 1.25, 1);
+    malha(new T3.OctahedronGeometry(.045), mat(0xe8416a, { metalness: .3, roughness: .1, emissive: 0x7a0a2a, emissiveIntensity: .6 }), 0, .03, .2, colar); }
+  const relogio = new T3.Group(); { malha(new T3.CylinderGeometry(.06, .06, .025, 18), mat(0xcfd4da, { metalness: .9, roughness: .2 }), 0, .03, 0, relogio);
+    malha(new T3.CylinderGeometry(.048, .048, .027, 18), mat(0x0d1b2a, { emissive: 0x1d6fa5, emissiveIntensity: .5 }), 0, .033, 0, relogio);
+    [-1, 1].forEach(s => malha(new T3.BoxGeometry(.05, .012, .13), mat(0x2a2f36, { roughness: .6 }), 0, .02, s * .11, relogio)); }
+  [[colar, 'colar', 3.6, -1.6], [relogio, 'relogio', 4.9, 1.9]].forEach(([g, k, u, v]) => { const x = RVP.x + u, z = RVP.z + v; g.position.set(x, chaoPisc(x, z) + .01, z); g.rotation.y = u; scene.add(g); NADO.obj[k] = g; });
+  const q = nadoQ(); NADO.obj.colar.visible = !q.colar; NADO.obj.relogio.visible = !q.relogio;
+};
+// ---- movimento dentro da água ----
+const nadoEntra = () => { NADO.st = 'nada'; NADO.ar = 100; respingo(J.x, J.z); };
+const nadoSaiAgua = () => { if (NADO.st !== 'fora') { NADO.st = 'fora'; NADO.mol = 1; } };
+const nadoMove = (E, ang, alvoV, dt) => {
+  if (E !== J) return false;
+  if (MUNDO !== 'terra' || ctrlEnt() !== J) { if (NADO.st !== 'fora') { NADO.st = 'fora'; NADO.sai = null; } return false; }
+  if (NADO.st === 'sai') { nadoSubindo(dt); return true; }
+  const dentro = dentroPisc(J.x, J.z), pr = dentro ? profAgua(J.x, J.z) : 0;
+  if (NADO.st === 'fora') { if (dentro && J.y < AGUA() - .5) NADO.mol = 1; if (dentro && pr > 1.3 && J.y < AGUA() - .55) nadoEntra(); else return false; }
+  if (!dentro || pr < 1.15) { nadoSaiAgua(); return false; } // chegou na parte rasa: volta a andar
+  E.vel = lerp(E.vel, alvoV * (NADO.st === 'sub' ? .5 : .46), clamp(dt * 3, 0, 1));
+  if (ang !== null) { let df = ang - E.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2; E.face += df * clamp(dt * 5, 0, 1); }
+  if (E.vel > .01) { E.x = clamp(E.x + Math.sin(E.face) * E.vel * dt, RVP.x - PISC.u + .45, RVP.x + PISC.u - .45); E.z = clamp(E.z + Math.cos(E.face) * E.vel * dt, RVP.z - PISC.v + .45, RVP.z + PISC.v - .45); }
+  const fundo = chaoPisc(E.x, E.z), alvoY = NADO.st === 'sub' ? fundo + .1 : AGUA() - 1.3;
+  E.y = lerp(E.y, alvoY, clamp(dt * (NADO.st === 'sub' ? 1.5 : 2.5), 0, 1)); E.vy = 0; E.chao = true;
+  if (NADO.st === 'sub') { NADO.ar -= dt * 100 / 12; if (NADO.ar <= 0) { NADO.ar = 0; NADO.st = 'nada'; aviso('Sem fôlego! O JohnJohn volta para respirar.', 2.2); } }
+  else NADO.ar = Math.min(100, NADO.ar + dt * 40);
+  return true;
+};
+// sair pela borda: mãos na borda, braços empurram, joelho na borda e fica de pé
+const nadoBorda = () => { const u = J.x - RVP.x, v = J.z - RVP.z, du = PISC.u - Math.abs(u), dv = PISC.v - Math.abs(v);
+  if (Math.min(du, dv) > .95) return null; const lado = du < dv ? [Math.sign(u), 0] : [0, Math.sign(v)];
+  const ex = lado[0] ? RVP.x + lado[0] * PISC.u : J.x, ez = lado[1] ? RVP.z + lado[1] * PISC.v : J.z;
+  return { ex, ez, ang: Math.atan2(lado[0], lado[1]), tx: ex + lado[0] * .75, tz: ez + lado[1] * .75 }; };
+const nadoSaiBorda = () => { const b = nadoBorda(); if (!b) return; NADO.st = 'sai'; NADO.sai = { t: 0, b, x0: b.ex - Math.sin(b.ang) * .35, z0: b.ez - Math.cos(b.ang) * .35, y0: J.y }; J.face = b.ang; J.vel = 0; J.bloq = true; };
+const nadoSubindo = dt => { const s = NADO.sai; s.t += dt; const T = 1.7, k = Math.min(1, s.t / T), b = s.b, topo = chaoEm(b.tx, b.tz, RVP.h + 1);
+  if (k < .3) { const e = k / .3; J.x = lerp(J.x, s.x0, .2); J.z = lerp(J.z, s.z0, .2); J.y = lerp(s.y0, AGUA() - 1.05, e); }
+  else if (k < .7) { const e = ease((k - .3) / .4); J.x = lerp(s.x0, b.ex - Math.sin(b.ang) * .1, e); J.z = lerp(s.z0, b.ez - Math.cos(b.ang) * .1, e); J.y = lerp(AGUA() - 1.05, topo - .35, e); }
+  else { const e = ease((k - .7) / .3); J.x = lerp(b.ex - Math.sin(b.ang) * .1, b.tx, e); J.z = lerp(b.ez - Math.cos(b.ang) * .1, b.tz, e); J.y = lerp(topo - .35, topo, e); }
+  if (k >= 1) { NADO.st = 'fora'; NADO.sai = null; NADO.mol = 1; J.bloq = false; J.chao = true; J.vy = 0; J.y = topo; }
+};
+// ---- interações (E) ----
+const nadoPerto = E => {
+  if (MUNDO !== 'terra' || E !== J) return null; const q = nadoQ(), R = RVM.ent || {};
+  if (NADO.st === 'sub') { for (const k of ['colar', 'relogio']) { const g = NADO.obj[k]; if (g && g.visible && q.aceito && Math.hypot(J.x - g.position.x, J.z - g.position.z) < 1.1) return { rotulo: k === 'colar' ? 'Pegar o colar da Ana' : 'Pegar o relógio do Carlos', pos: [g.position.x, g.position.z], acao: () => { q[k] = 1; g.visible = false; som('ok'); aviso(k === 'colar' ? 'Achou o <b>colar de ouro</b> da Ana! Leve até ela.' : 'Achou o <b>relógio</b> do Carlos! Leve até ele.', 3); salvar(true); } }; }
+    return { rotulo: 'Subir para respirar', pos: [J.x, J.z], acao: () => { NADO.st = 'nada'; } }; }
+  if (NADO.st === 'nada') { const b = nadoBorda(); if (b) return { rotulo: 'Sair da piscina pela borda', pos: [b.ex, b.ez], acao: nadoSaiBorda };
+    return { rotulo: 'Mergulhar até o fundo', pos: [J.x, J.z], acao: () => { if (NADO.ar < 25) { aviso('Respire um pouco antes de mergulhar.', 2); return; } NADO.st = 'sub'; som('bum'); } }; }
+  if (dentroPisc(J.x, J.z) && J.y < RVP.h - .65) { const b = nadoBorda(); if (b) return { rotulo: 'Sair da piscina pela borda', pos: [b.ex, b.ez], acao: nadoSaiBorda }; }
+  if (!R.mae || !R.pai || (typeof rvAtivo === 'function' && rvAtivo() && rvM() && rvM().id === 'rv_bebe')) return null;
+  const pm = R.mae.position, pp = R.pai.position, dM = Math.hypot(J.x - pm.x, J.z - pm.z), dP = Math.hypot(J.x - pp.x, J.z - pp.z);
+  if (Math.min(dM, dP) > 2.4) return null;
+  if (!q.aceito) return { rotulo: 'Falar com a Ana e o Carlos', pos: [pm.x, pm.z], acao: () => dialogo([['Ana', 'Ai, menino… meu <b>colar de ouro</b> escorregou e caiu na <b>parte funda</b> da piscina!'], ['Carlos', 'E o meu <b>relógio</b> foi junto quando eu fui pegar. Lá tem mais de 2 metros… a gente não consegue.'], ['JohnJohn', 'Deixa comigo! Eu mergulho e trago os dois.'], ['Ana', 'Cuidado com o fôlego! No fundo, aperte <b>E</b> para pegar. Para subir, <b>Espaço</b>.']], () => { q.aceito = 1; salvar(true); }) };
+  if (q.colar === 1 && dM < 2.4) return { rotulo: 'Entregar o colar à Ana', pos: [pm.x, pm.z], acao: () => { q.colar = 2; som('ok'); dialogo([['Ana', 'MEU COLAR! Foi da minha avó… obrigada, de coração!']], nadoPremio); } };
+  if (q.relogio === 1 && dP < 2.4) return { rotulo: 'Entregar o relógio ao Carlos', pos: [pp.x, pp.z], acao: () => { q.relogio = 2; som('ok'); dialogo([['Carlos', 'Ainda funcionando! É à prova d\'água, mas eu não sou. Valeu, campeão!']], nadoPremio); } };
+  return null;
+};
+const nadoPremio = () => { const q = nadoQ(); if (q.colar === 2 && q.relogio === 2 && !q.premio) { q.premio = 1; C2().cereal += 3; som('ok');
+    dialogo([['Ana', 'Você é um mergulhador de verdade! Pegue isto: <b>3 caixas de Flocos Estelares</b> da nossa despensa.'], ['Carlos', 'E a <b>Medalha de Mergulhador</b> do RV Park. Poucos chegam lá no fundo.']], () => { aviso('🏅 Recompensa: <b>+3 Flocos Estelares</b> e a <b>Medalha de Mergulhador</b>!', 4); salvar(true); }); } else salvar(true); };
+// ---- pose do corpo (braçadas, pernadas, apoio na borda) ----
+const nadoPose = (dt, tempo) => {
+  const real = GLB[J.forma === 'A' ? 'jjA' : 'jjB'], r = real && real.rig; jj.rotation.order = 'YXZ';
+  if (NADO.st === 'fora') { NADO.p = lerp(NADO.p, 0, clamp(dt * 8, 0, 1)); jj.rotation.x = NADO.p; return; }
+  NADO.fase += dt * (2.2 + J.vel * 1.6); const f = NADO.fase, mov = clamp(J.vel / 1.8, 0, 1);
+  let alvoP = 0, yC = J.y;
+  if (NADO.st === 'nada') { alvoP = .25 + 1.15 * mov; yC = AGUA() - .2; }
+  else if (NADO.st === 'sub') { const desce = J.y - (chaoPisc(J.x, J.z) + .1); alvoP = desce > .3 ? 2.0 : 1.35; yC = J.y + .35; }
+  else if (NADO.st === 'sai') alvoP = 0;
+  NADO.p = lerp(NADO.p, alvoP, clamp(dt * 4, 0, 1)); const p = NADO.p, sp = Math.sin(p), cp = Math.cos(p);
+  if (NADO.st !== 'sai') { const meio = .75; jj.position.set(J.x - Math.sin(J.face) * sp * meio, (NADO.st === 'nada' && mov < .3 ? AGUA() - 1.25 : yC - cp * meio), J.z - Math.cos(J.face) * sp * meio); }
+  jj.rotation.x = p;
+  if (!r) return;
+  r.raiz.rotation.set(0, 0, 0); r.tronco.rotation.set(0, 0, 0);
+  if (NADO.st === 'sai') { const k = Math.min(1, NADO.sai.t / 1.7);
+    if (k < .3) { const e = k / .3; r.ombro[0].rotation.x = r.ombro[1].rotation.x = -2.7 * e; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.5 * e; r.coxa[0].rotation.x = Math.sin(f * 3) * .3; r.coxa[1].rotation.x = -Math.sin(f * 3) * .3; }
+    else if (k < .7) { const e = (k - .3) / .4; r.ombro[0].rotation.x = r.ombro[1].rotation.x = lerp(-2.7, -.15, e); r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.5 - Math.sin(e * Math.PI) * 1.1; r.tronco.rotation.x = .35 * Math.sin(e * Math.PI); r.coxa[0].rotation.x = r.coxa[1].rotation.x = -.3 * e; }
+    else { const e = (k - .7) / .3; r.ombro[0].rotation.x = r.ombro[1].rotation.x = -.15; r.coxa[0].rotation.x = -1.3 * Math.sin(e * Math.PI); r.canela[0].rotation.x = 1.6 * Math.sin(e * Math.PI); r.tronco.rotation.x = .3 * (1 - e); }
+    r.ombro[0].rotation.z = -.15; r.ombro[1].rotation.z = .15; return; }
+  if (NADO.st === 'nada' && mov < .3) { // boiando parado: braços remam de lado e pernas pedalam
+    r.ombro[0].rotation.z = -1.0 - Math.sin(f * 2) * .35; r.ombro[1].rotation.z = 1.0 + Math.sin(f * 2) * .35; r.ombro[0].rotation.x = r.ombro[1].rotation.x = -.3;
+    r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.5 - Math.cos(f * 2) * .25;
+    r.coxa[0].rotation.x = -.6 + Math.sin(f * 2.2) * .35; r.coxa[1].rotation.x = -.6 - Math.sin(f * 2.2) * .35; r.canela[0].rotation.x = 1.0 + Math.cos(f * 2.2) * .4; r.canela[1].rotation.x = 1.0 - Math.cos(f * 2.2) * .4; return; }
+  if (NADO.st === 'sub') { // nado de peito embaixo d'água
+    const c = (f * .8) % 1, ab = c < .5 ? c / .5 : 1 - (c - .5) / .5;
+    r.ombro[0].rotation.x = r.ombro[1].rotation.x = -2.9 + ab * 1.6; r.ombro[0].rotation.z = -.2 - ab * .9; r.ombro[1].rotation.z = .2 + ab * .9; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.2 - ab * .7;
+    r.coxa[0].rotation.x = r.coxa[1].rotation.x = -.5 * (1 - ab); r.coxa[0].rotation.z = -.35 * (1 - ab); r.coxa[1].rotation.z = .35 * (1 - ab); r.canela[0].rotation.x = r.canela[1].rotation.x = 1.3 * (1 - ab); return; }
+  // crawl na superfície: um braço passa por cima da cabeça enquanto o outro puxa a água; pernas batem rápido
+  [0, 1].forEach(i => { const a = (f + i * Math.PI) % (Math.PI * 2); r.ombro[i].rotation.x = -a; r.ombro[i].rotation.z = (i ? 1 : -1) * (.15 + .25 * Math.max(0, Math.sin(a))); r.antebraco[i].rotation.x = a < Math.PI ? -.25 : -.9 * Math.sin(a - Math.PI);
+    r.coxa[i].rotation.x = Math.sin(f * 3 + i * Math.PI) * .32; r.canela[i].rotation.x = .25 + Math.max(0, Math.sin(f * 3 + i * Math.PI + 1)) * .35; });
+  r.tronco.rotation.y = Math.sin(f) * .25;
+};
+// ---- por quadro: gotas, fôlego, véu azul embaixo d'água, roupa pingando até secar ----
+const nadoTick = dt => {
+  if (MUNDO !== 'terra') return; gotasTick(dt);
+  if (!NADO.hud && wrap) { NADO.hud = document.createElement('div'); NADO.hud.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:6px 14px;border-radius:10px;background:rgba(8,30,50,.72);border:1px solid #62d8ff;color:#bfefff;font:800 14px "Exo 2",sans-serif;display:none;z-index:4;pointer-events:none'; wrap.appendChild(NADO.hud);
+    NADO.veu = document.createElement('div'); NADO.veu.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(40,160,200,.28),rgba(6,60,90,.62));opacity:0;transition:opacity .25s;z-index:1'; wrap.appendChild(NADO.veu); }
+  if (NADO.hud) { const n = Math.round(NADO.ar / 10); NADO.hud.style.display = NADO.st === 'sub' || (NADO.st === 'nada' && NADO.ar < 99) ? 'block' : 'none'; NADO.hud.textContent = `🫧 Fôlego ${'▮'.repeat(n)}${'▯'.repeat(10 - n)}`; }
+  const baixo = cam && dentroPisc(cam.position.x, cam.position.z) && cam.position.y < AGUA(); if (NADO.veu) NADO.veu.style.opacity = baixo ? 1 : 0;
+  // bolhas saindo da boca no fundo
+  if (NADO.st === 'sub' && rnd() < dt * 6) gota(jj.position.x + Math.sin(J.face) * 1.2, J.y + .6, jj.position.z + Math.cos(J.face) * 1.2, 0, 1.2, 0);
+  // fora da água: escorre água pelo corpo e pinga no chão até secar (uns 14 s)
+  if (NADO.st === 'fora' && NADO.mol > 0) { NADO.mol = Math.max(0, NADO.mol - dt / 14); NADO.gotaT -= dt * (10 + 40 * NADO.mol) * NADO.mol;
+    while (NADO.gotaT < 0) { NADO.gotaT += 1; const a = rnd() * 6.28, rr = .12 + rnd() * .14, h = .2 + rnd() * 1.25; gota(J.x + Math.cos(a) * rr, J.y + h, J.z + Math.sin(a) * rr, 0, -.4, 0); } }
+};
+
 const montarCabanas = () => {
-  cabana(-16, -4, .5); cabana(15, -12, -.4); cabana(-2, -24, .05, 1.1);
+  PORTAS.length = 0; cabana(-16, -4, .5); cabana(15, -12, -.4); cabana(-2, -24, .05, 1.1); anim.push(portaAnim);
   // fogueira apagada e lenha
   const fg = new T3.Group(); for (let i = 0; i < 6; i++) { const l = malha(new T3.CylinderGeometry(.08, .1, 1, 6), mat(0x4a3020), 0, .3, 0, fg); l.rotation.z = 1.1; l.rotation.y = i; l.position.x = Math.cos(i) * .2; }
   for (let i = 0; i < 10; i++) malha(new T3.DodecahedronGeometry(.22), mat(0x777), Math.cos(i / 10 * 6.28) * .8, .1, Math.sin(i / 10 * 6.28) * .8, fg);
@@ -1411,6 +1575,8 @@ const procuraInteracao = () => {
   if (!perto && S.cap === 1 && S.m > MISSOES.findIndex(x => x.id === 'pip') && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.4) perto = { rotulo: 'Falar com o Pip', acao: () => dialogo([['Pip', ['Crunch! Ainda tem um pouco de Flocos Estelares. Quer?', 'Na minha terra, ninguém sabe fazer flocos assim. Vocês são gênios!', 'A pedra do morro cantou de novo à noite. Você ouviu?'][Math.floor(rnd() * 3)]]]), pos: [objs.pip.x, objs.pip.z] };
   if (!perto) { const rp = rvPerto(E); if (rp) perto = rp; }
   if (!perto) { const sp = secPerto(E); if (sp) perto = sp; }
+  if (!perto) { const pp = portaPerto(E); if (pp) perto = pp; }
+  if (!perto) { const np = nadoPerto(E); if (np) perto = np; }
   if (!perto && S.cap === 4 && C4().pip && !voo && C2().cereal === 0 && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.6) perto = { rotulo: 'Pedir Flocos Estelares ao Pip', acao: () => dialogo([['Pip', 'Mais flocos? Tá bom, tá bom… só uma caixa. Crunch.']], () => { C2().cereal += 1; aviso('Você ganhou <b>1 Flocos Estelares</b>.', 2.5); salvar(true); }), pos: [objs.pip.x, objs.pip.z] };
   if (!perto) perto = procuraExtras(E);
   const tq = wrap.classList.contains('toque'); const fala = ui.tDlg.style.display === 'block'; wrap.classList.toggle('falando', fala); if (fala || J.bloq) perto = null;
@@ -1533,15 +1699,16 @@ const k7Lugar = onde => {
 
 // ---------- telhados (dá para subir com o super salto) ----------
 const telhadoY = (b, x, z) => { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const lx = (x - b.x) * cs - (z - b.z) * sn, lz = (x - b.x) * sn + (z - b.z) * cs; const ex = 3.25 * b.s, ez = 2.67 * b.s; const f = Math.max(Math.abs(lx) / ex, Math.abs(lz) / ez); if (f > 1) return null; return b.base + b.s * (2.95 + 2.4 * (1 - f)); };
-const chaoEm = (x, z, y) => { let h = hgt(x, z) - piscinaFundo(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { let lx = x - b.x, lz = z - b.z; if (b.rot) { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const ax = lx * cs - lz * sn; lz = lx * sn + lz * cs; lx = ax; } if (Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2 && y >= b.topo - (b.degrau ? .62 : .45) && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
+const chaoEm = (x, z, y) => { let h = hgt(x, z) - piscinaFundo(x, z) + asfaltoEm(x, z); for (const b of caixas) { if (b.parede) continue; if (b.topo !== undefined) { let lx = x - b.x, lz = z - b.z; if (b.rot) { const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); const ax = lx * cs - lz * sn; lz = lx * sn + lz * cs; lx = ax; } if (Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2 && y >= b.topo - (b.degrau ? .62 : .45) && b.topo > h) h = b.topo; continue; } if (b.base === undefined) continue; const ty = telhadoY(b, x, z); if (ty !== null && y >= ty - .45 && ty > h) h = ty; } return h; };
 
 // ---------- movimento genérico (JohnJohn ou K7) ----------
 const moveEnt = (E, ang, alvoV, dt) => {
+  if (nadoMove(E, ang, alvoV, dt)) return;
   E.vel = lerp(E.vel, alvoV, clamp(dt * 10, 0, 1));
   if (ang !== null) { let df = ang - E.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2; E.face += df * clamp(dt * (E === K ? 7 : 12), 0, 1); }
   if (E.vel > .01) { const [nx, nz] = colide(E.x + Math.sin(E.face) * E.vel * dt, E.z + Math.cos(E.face) * E.vel * dt, E.y);
     if (E === K && k7Gigante() && cabinas.some(cb => { const [lx, lz] = mundo2loc(cb, nx, nz); return Math.abs(lx) < 3.6 && Math.abs(lz) < 3.1; })) { E.vel = 0; if (E === ctrlEnt() && msgT <= 0) aviso('O K7 é grande demais para entrar na cabana. Troque para o <b>JohnJohn</b> (C).', 2.5); }
-    else { E.x = nx; E.z = nz; } }
+    else { const pv = piscinaPrende(E, nx, nz); E.x = pv[0]; E.z = pv[1]; } }
   const ch = chaoEm(E.x, E.z, E.y); E.degrau = Math.max(0, (E.degrau || 0) - dt * 3); if (E.chao && E.vy <= 0 && ch > E.y + .03 && ch - E.y < .65) { E.degrau = 1; E.y = Math.min(ch, E.y + Math.max(dt * 3.2, (ch - E.y) * .35)); E.vy = 0; return; } E.vy -= (MUNDO === 'limite' ? 11 : 24) * dt; E.y += E.vy * dt; if (E.y <= ch) { if (!E.chao && E.vy < -6) som('passo'); E.y = ch; E.vy = 0; E.chao = true; } else if (E.y > ch + .05) E.chao = false;
 };
 // o K7 de verdade é um gigante (duas vezes o JohnJohn): não cabe nas cabanas
@@ -2019,8 +2186,8 @@ const RV_SITES = [];
 const montarRVMissoes = () => {
   const E = RVM.ent = {}, H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
   // família do bebê no quiosque (Ana, enfermeira, e Carlos, mecânico)
-  E.mae = cartaz('ana', 1.65); E.mae.position.set(U(5.8), H + .03, V(-2.6)); scene.add(E.mae); colisores.push({ x: U(5.8), z: V(-2.6), r: .3 });
-  E.pai = cartaz('carlos', 1.78); E.pai.position.set(U(6.6), H + .03, V(-1.9)); scene.add(E.pai); colisores.push({ x: U(6.6), z: V(-1.9), r: .3 });
+  E.mae = cartaz('ana', 1.65); E.mae.position.set(U(6.8), H + .03, V(-2.5)); scene.add(E.mae); colisores.push({ x: U(6.8), z: V(-2.5), r: .3 });
+  E.pai = cartaz('carlos', 1.78); E.pai.position.set(U(7.5), H + .03, V(-1.7)); scene.add(E.pai); colisores.push({ x: U(7.5), z: V(-1.7), r: .3 });
   E.bebe = cartaz('luna', .55); E.bebe.visible = false; scene.add(E.bebe);
   // família do trailer (Sofia e o pai)
   const s1 = RV_SITES[1]; if (s1) { const sx = s1.mesa[0] + 1.3, sz = s1.mesa[1] + 1, px = s1.mesa[0] - 1.3, pz = s1.mesa[1] + 1.1; E.sofia = cartaz('sofia', 1.2); E.sofia.position.set(sx, hgt(sx, sz), sz); scene.add(E.sofia); E.paiSofia = cartaz('paiSofia', 1.8); E.paiSofia.position.set(px, hgt(px, pz), pz); scene.add(E.paiSofia); colisores.push({ x: sx, z: sz, r: .25 }, { x: px, z: pz, r: .3 }); }
@@ -2035,9 +2202,9 @@ const montarRVMissoes = () => {
   // extintor no quiosque
   E.ext = extMalha(); E.ext.position.set(U(7.6), H + 1.02, V(-3.75)); scene.add(E.ext);
   // ferramentas no fundo da piscina + toalha
-  const TP = [[-4.6, -2.2], [4.8, 2.3], [3.2, -2.4], [-3.8, 2.1]]; E.tools = TP.map(([u, v], i) => { const g = ferrMalha([0x9aa3ad, 0xd4b13a, 0x707a85, 0x3a7ad4][i]); g.position.set(U(u), H + .065, V(v)); g.rotation.y = i * 1.3; scene.add(g); return { g, u, v }; });
+  const TP = [[-4.6, -2.2], [4.8, 2.3], [3.2, -2.4], [-3.8, 2.1]]; E.tools = TP.map(([u, v], i) => { const g = ferrMalha([0x9aa3ad, 0xd4b13a, 0x707a85, 0x3a7ad4][i]); g.position.set(U(u), H - piscinaFundo(U(u), V(v)) + .065, V(v)); g.rotation.y = i * 1.3; scene.add(g); return { g, u, v }; });
   E.toalha = malha(new T3.BoxGeometry(1.6, .02, .9), mat(0xffffff, { roughness: 1 }), U(-8.2), H + .05, V(-4.6)); scene.add(E.toalha); [0, 1, 2].forEach(k => scene.add(malha(new T3.BoxGeometry(1.6, .021, .12), mat(0x2aa3cf), U(-8.2), H + .052, V(-4.85 + k * .25))));
-  E.ralo = [U(0), V(0)]; scene.add(malha(new T3.CylinderGeometry(.45, .45, .02, 20), mat(0x1a1d20, { metalness: .6 }), U(0), H + .05, V(0)));
+  E.ralo = [U(0), V(0)]; scene.add(malha(new T3.CylinderGeometry(.45, .45, .02, 20), mat(0x1a1d20, { metalness: .6 }), U(0), H - piscinaFundo(U(0), V(0)) + .03, V(0)));
   // fogo na cabana grande (cabana C)
   const cb = CABS.find(c => c.id === 'C'); E.cab = cb; E.fogoP = [[0, 3.6], [-3.4, 0], [3.4, -.6]].map(([lx, lz]) => { const [x, z] = loc2mundo(cb, lx, lz); return [x, z]; });
   E.fogos = E.fogoP.map(([x, z]) => { const f = chamaMalha(); f.position.set(x, hgt(x, z), z); f.visible = false; scene.add(f); return f; });
@@ -2522,6 +2689,13 @@ const loc2mundo = (cb, lx, lz) => [cb.x + cb.s * (lx * Math.cos(cb.rot) + lz * M
 const mundo2loc = (cb, x, z) => { const dx = (x - cb.x) / cb.s, dz = (z - cb.z) / cb.s; return [dx * Math.cos(cb.rot) - dz * Math.sin(cb.rot), dx * Math.sin(cb.rot) + dz * Math.cos(cb.rot)]; };
 const bauMalha = () => { const b = new T3.Group(), mm = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .8 }); malha(new T3.BoxGeometry(.9, .48, .58), mm, 0, .24, 0, b); const tampa = new T3.Group(); tampa.position.set(0, .48, -.29); b.add(tampa); malha(new T3.BoxGeometry(.92, .12, .6), mm, 0, .06, .3, tampa); [-.36, .36].forEach(x => malha(new T3.BoxGeometry(.05, .5, .6), mat(0xb08d3c, { metalness: .6 }), x, .25, 0, b)); malha(new T3.BoxGeometry(.14, .14, .04), mat(0xd9b84a, { metalness: .7 }), 0, .42, .3, b); const l = luzPonto(0xffd58a, .6, 3); l.position.set(0, .8, .3); b.add(l); b.userData = { tampa, l }; return b; };
 const texLousa = (linhas) => canv(512, 320, (g, w, h) => { g.fillStyle = '#1f3a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7a5a34'; g.lineWidth = 18; g.strokeRect(0, 0, w, h); g.fillStyle = '#eef5e8'; g.font = '700 54px "Exo 2",sans-serif'; g.textAlign = 'center'; linhas.forEach((l, i) => g.fillText(l, w / 2, 110 + i * 90)); });
+const PORTAS = []; let CAMFIXA = null;
+const portaAnim = () => { for (const cb of PORTAS) { const p = cb.porta; if (!p || !p.piv.parent) continue; const alvo = p.aberta ? 1.45 : 0; if (Math.abs(p.a - alvo) > .002) { p.a += (alvo - p.a) * .16; if (Math.abs(p.a - alvo) < .01) p.a = alvo; p.piv.rotation.y = p.a; } } };
+const portaTroca = cb => { const p = cb.porta; if (!p.aberta) { p.aberta = true; p.cx.off = true; som('passo'); return; }
+  // não fecha a porta em cima de alguém
+  for (const e of [J, K]) { const dx = (e.x - cb.x) / cb.s, dz = (e.z - cb.z) / cb.s, lx = dx * Math.cos(cb.rot) - dz * Math.sin(cb.rot), lz = dx * Math.sin(cb.rot) + dz * Math.cos(cb.rot); if (lx > -1 && lx < 1 && lz > .7 && lz < 2.75) { aviso('Saia do vão da porta para fechar.', 1.8); return; } }
+  p.aberta = false; p.cx.off = false; som('bum'); };
+const portaPerto = E => { if (MUNDO !== 'terra') return null; let m = null, md = 2.3; for (const cb of PORTAS) { if (!cb.porta || !cb.porta.piv.parent) continue; const d = Math.hypot(E.x - cb.porta.pos[0], E.z - cb.porta.pos[1]); if (d < md * cb.s) { md = d / cb.s; m = cb; } } if (!m) return null; return { rotulo: m.porta.aberta ? 'Fechar a porta' : 'Abrir a porta', pos: m.porta.pos, acao: () => portaTroca(m) }; };
 const cabana = (x, z, rot, s = 1) => {
   const cb = CABS.find(c => c.x === x && c.z === z) || { id: '?', x, z, rot, s }; const base = hgt(x, z); cb.base = base;
   const g = new T3.Group(); const madeira = new T3.MeshStandardMaterial({ map: texMadeira(), roughness: .85, transparent: true });
@@ -2533,7 +2707,15 @@ const cabana = (x, z, rot, s = 1) => {
   malha(new T3.BoxGeometry(5.8, .08, 4.8), matReal('madeira', 2, 2, { color: 0xc9b29a, roughness: .9 }), 0, .04, 0, g); // piso
   const telhado = new T3.CylinderGeometry(.01, 4.6, 2.4, 4, 1); telhado.rotateY(Math.PI / 4); telhado.scale(1, 1, .82);
   const teto = malha(telhado, matReal('telhado', 3, 2, { roughness: .85, transparent: true }), 0, 4.15, 0, g);
-  const porta = malha(new T3.BoxGeometry(1.1, 2, .08), matReal('porta'), -.95, 1, 2.0, g); porta.rotation.y = -1.3; // porta aberta
+  const portaPiv = new T3.Group(); portaPiv.position.set(-.74, .08, 2.44); g.add(portaPiv); // dobradiça no batente esquerdo
+  malha(new T3.BoxGeometry(1.46, 2.14, .07), matReal('porta'), .73, 1.07, 0, portaPiv);
+  const latao = mat(0xc9a64a, { metalness: .85, roughness: .3 });
+  [.06, -.06].forEach(zz => malha(new T3.SphereGeometry(.045, 12, 10), latao, 1.3, 1.02, zz, portaPiv)); // maçaneta dos dois lados
+  [.35, 1.8].forEach(yy => malha(new T3.CylinderGeometry(.025, .025, .16, 8), latao, .01, yy, 0, portaPiv)); // dobradiças
+  [-1, 1].forEach(sx => malha(new T3.BoxGeometry(.08, 2.22, .16), madeira, sx * .77, 1.11, 2.44, paredes)); // batentes
+  const [pwx, pwz] = loc2mundo(cb, 0, 2.44); const pCx = { x: pwx, z: pwz, w: 1.5 * s, d: .16 * s, rot: -rot, base, s, parede: true, off: true }; caixas.push(pCx);
+  cb.porta = { piv: portaPiv, aberta: true, a: 1.45, cx: pCx, pos: [pwx, pwz] }; portaPiv.rotation.y = 1.45; // começa aberta para dentro
+  PORTAS.push(cb);
   const jan = new T3.MeshStandardMaterial({ map: texReal('janela'), emissive: 0xffffff, emissiveMap: texReal('janela'), emissiveIntensity: .35, roughness: .4 }); const janelas = [malha(new T3.BoxGeometry(1, .8, .1), jan, -1.9, 1.8, 2.52, paredes), malha(new T3.BoxGeometry(1, .8, .1), jan, 1.9, 1.8, 2.52, paredes)];
   const chamine = malha(new T3.BoxGeometry(.5, 1.6, .5), mat(0x6c6c6c), 1.8, 4.4, -.8, g);
   // varanda com base até o chão e degrau na frente (dá para subir: o joelho flexiona)
@@ -5138,7 +5320,7 @@ const tecla = (e, down) => {
   if (k === '1' && S.poderes.includes('pulso')) { INV().arma = 'pulso'; aviso('Arma: ⚡ Pulso de Energia', 1.4); }
   if (k === '2' && INV().armas.includes('onda')) { INV().arma = 'onda'; aviso('Arma: 💥 Onda de Choque', 1.4); }
 };
-const pula = () => { const E = ctrlEnt(); if (J.bloq || E.bloq) return;
+const pula = () => { const E = ctrlEnt(); if (J.bloq || E.bloq) return; if (E === J && NADO.st === 'sub') { NADO.st = 'nada'; return; } if (E === J && NADO.st !== 'fora') return;
   if (!E.chao) { if (E === J && S.poderes.includes('jato') && !J.jatoUsado) { J.jatoUsado = true; J.vy = 9.5; som('tiro'); for (let i = 0; i < 14; i++) faisca(J.x + (rnd() - .5) * .4, J.y + .8, J.z + (rnd() - .5) * .4, 0x9fd4ff, .5); } return; }
   if (E === J) J.jatoUsado = false;
   if (E === K) { const forte = K.energia >= 12; E.vy = forte ? (K.forca > 0 ? 19 : 17.5) : 10; if (forte) { K.energia -= 12; explosao(new T3.Vector3(K.x, K.y + .2, K.z), 0xffc83c, 14); } } else E.vy = 8.4;
@@ -5205,7 +5387,7 @@ const pulaIntro = () => {
 // ================= SIMULAÇÃO =================
 const colide = (nx, nz, ey = J.y) => {
   for (const c of colisores) { if ((c.topo !== undefined && ey > c.topo) || (c.base !== undefined && ey < c.base - 1.5)) continue; const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
-  for (const b of caixas) { if (b.teto) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
+  for (const b of caixas) { if (b.teto || b.off) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
     if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; const c2 = Math.cos(b.rot), s2 = Math.sin(b.rot); nx = b.x + lx * c2 - lz * s2; nz = b.z + lx * s2 + lz * c2; } }
   // tronco: só passa pulando
   const t = objs.tronco; if (t) { const cs = Math.cos(-t.rot), sn = Math.sin(-t.rot); const lx = (nx - t.x) * cs - (nz - t.z) * sn, lz = (nx - t.x) * sn + (nz - t.z) * cs;
@@ -5243,7 +5425,7 @@ const atualiza = dt => {
   u.cab.rotation.y = Math.sin(tempo * .6) * .1 * (1 - amp);
   if (J.vel > 3 && J.chao) { passoSom -= dt * J.vel; if (passoSom < 0) { passoSom = 1.8; som('passo'); } }
   jj.position.set(J.x, J.y + .04, J.z); jj.rotation.y = J.face;
-  animaModelos(dt);
+  animaModelos(dt); nadoPose(dt, tempo); nadoTick(dt);
   if (J.forma === 'B') { u.aura.rotation.z += dt * 1.5; u.aura.material.opacity = .18 + Math.sin(tempo * 3) * .07; }
   // K7 na mochila: às vezes vira a cabeça sozinho (mistério do Capítulo 2)
   const k7 = u.k7.userData; k7T -= dt;
@@ -5328,6 +5510,7 @@ const camAlvo = new T3.Vector3(), camPos = new T3.Vector3();
 const atualizaCamera = dt => {
   if (camViagem()) return;
   if (camVoo(dt)) return;
+  if (CAMFIXA) { cam.position.set(CAMFIXA[0], CAMFIXA[1], CAMFIXA[2]); cam.lookAt(CAMFIXA[3], CAMFIXA[4], CAMFIXA[5]); return; }
   if (camPouso(dt)) return;
   if (introOn) { // abertura: voo do céu até o JohnJohn
     introT += dt; const k = ease(clamp(introT / 6, 0, 1));
@@ -5437,7 +5620,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { secInfo: () => ({ s: JSON.parse(JSON.stringify(secS())), runas: SEC.ent.runas ? SEC.ent.runas.map(r => [r.x, r.z, r.s]) : null, placa: SEC.ent.placa, hatch: SEC.ent.hatch, caminho: SEC.caminho, dentro: secDentro(), J: [J.x, J.y, J.z], cereal: C2().cereal, loja: lojaDono()['terra:0'] || 0 }), secMv: (x, z) => { J.x = x; J.z = z; J.y = chaoEm(x, z, J.y + .3); J.vy = 0; }, secAcao: () => { const r = secPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvInfo: () => ({ id: (rvM() || {}).id, p: S.passo, m: S.m, cap: S.cap, c: JSON.parse(JSON.stringify(rvC())), sites: RV_SITES.map(s => ({ tipo: s.tipo, porta: s.porta, pneus: s.pneus, mesa: s.mesa })), ent: RVM.ent.mae ? { mae: [RVM.ent.mae.position.x, RVM.ent.mae.position.z], caixa: RVM.ent.caixa, urso: [RVM.ent.ursoS.x, RVM.ent.ursoS.z], ursoVis: RVM.ent.urso.visible, tools: RVM.ent.tools.map(t => [t.g.position.x, t.g.position.z]), toalha: [RVM.ent.toalha.position.x, RVM.ent.toalha.position.z], ext: [RVM.ent.ext.position.x, RVM.ent.ext.position.z], fogo: RVM.ent.fogoP, caixinha: [RVM.ent.caixinha.position.x, RVM.ent.caixinha.position.z], porta: loc2mundo(RVM.ent.cab, 0, 3.2) } : null, chave: RVM.chave, timer: RVM.timer, ar: RVM.ar, ctrl: controle, J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], hud: RVM.hud ? RVM.hud.textContent : '', obj: ui.tObjT.textContent }), rvAcao: () => { const r = rvPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvUrsoFim: () => { const u = RVM.ent.ursoS; if (u.alvo && u.fuga < 50) { u.x = u.alvo[0]; u.z = u.alvo[1]; u.fuga = 0; } u.cd = 5; }, rvPula: () => { if (RVM.segura) RVM.segura.t = .001; }, rvVento: () => rvVento(), rvYaw: y => { camS.yaw = y; }, rvFala: () => { let n = 0; while (ui.tDlg.style.display === 'block' && n < 40) { proxFala(); n++; } return n; }, colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { secInfo: () => ({ s: JSON.parse(JSON.stringify(secS())), runas: SEC.ent.runas ? SEC.ent.runas.map(r => [r.x, r.z, r.s]) : null, placa: SEC.ent.placa, hatch: SEC.ent.hatch, caminho: SEC.caminho, dentro: secDentro(), J: [J.x, J.y, J.z], cereal: C2().cereal, loja: lojaDono()['terra:0'] || 0 }), secMv: (x, z) => { J.x = x; J.z = z; J.y = chaoEm(x, z, J.y + .3); J.vy = 0; }, secAcao: () => { const r = secPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvInfo: () => ({ id: (rvM() || {}).id, p: S.passo, m: S.m, cap: S.cap, c: JSON.parse(JSON.stringify(rvC())), sites: RV_SITES.map(s => ({ tipo: s.tipo, porta: s.porta, pneus: s.pneus, mesa: s.mesa })), ent: RVM.ent.mae ? { mae: [RVM.ent.mae.position.x, RVM.ent.mae.position.z], caixa: RVM.ent.caixa, urso: [RVM.ent.ursoS.x, RVM.ent.ursoS.z], ursoVis: RVM.ent.urso.visible, tools: RVM.ent.tools.map(t => [t.g.position.x, t.g.position.z]), toalha: [RVM.ent.toalha.position.x, RVM.ent.toalha.position.z], ext: [RVM.ent.ext.position.x, RVM.ent.ext.position.z], fogo: RVM.ent.fogoP, caixinha: [RVM.ent.caixinha.position.x, RVM.ent.caixinha.position.z], porta: loc2mundo(RVM.ent.cab, 0, 3.2) } : null, chave: RVM.chave, timer: RVM.timer, ar: RVM.ar, ctrl: controle, J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], hud: RVM.hud ? RVM.hud.textContent : '', obj: ui.tObjT.textContent }), camFixa: a => { CAMFIXA = a; }, nadoInfo: () => ({ st: NADO.st, ar: NADO.ar, mol: NADO.mol, q: JSON.parse(JSON.stringify(nadoQ())), obj: Object.fromEntries(Object.entries(NADO.obj).map(([k, g]) => [k, [g.position.x, g.position.y, g.position.z, g.visible]])), J: [J.x, J.y, J.z], agua: AGUA(), perto: (() => { const r = nadoPerto(J); return r ? r.rotulo : null; })() }), nadoAcao: () => { const r = nadoPerto(J); if (r) { r.acao(); return r.rotulo; } return null; }, rvSitesT: () => RV_SITES.map(s => ({ tipo: s.tipo, pos: s.pos, ang: s.ang, ext: s.ext })), portaInfo: () => PORTAS.map(c => ({ id: c.id, aberta: c.porta.aberta, a: c.porta.a, pos: c.porta.pos })), portaAcao: () => { const r = portaPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvAcao: () => { const r = rvPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvUrsoFim: () => { const u = RVM.ent.ursoS; if (u.alvo && u.fuga < 50) { u.x = u.alvo[0]; u.z = u.alvo[1]; u.fuga = 0; } u.cd = 5; }, rvPula: () => { if (RVM.segura) RVM.segura.t = .001; }, rvVento: () => rvVento(), rvYaw: y => { camS.yaw = y; }, rvFala: () => { let n = 0; while (ui.tDlg.style.display === 'block' && n < 40) { proxFala(); n++; } return n; }, colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
