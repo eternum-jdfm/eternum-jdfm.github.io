@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.21.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.22.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 const TEXR = k => (window.ETERNUM_TEX && window.ETERNUM_TEX[k]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=';
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
@@ -465,7 +465,9 @@ const faixa = (pts, larg, material, dy, rep, fechada) => {
   const m = new T3.Mesh(geo, material); m.receiveShadow = true; scene.add(m); return m;
 };
 const texRep = (k, rx, ry) => { const t = texReal(k, rx, ry); return t; };
+const RVPORTAO = { trancado: false };
 const montarRVPark = () => {
+  RV_SITES.length = 0;
   const H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
   const asf = new T3.MeshStandardMaterial({ map: texRep('asfalto', 1, 1), roughness: .92, polygonOffset: true, polygonOffsetFactor: -2 });
   const conc = new T3.MeshStandardMaterial({ map: texRep('concreto', 3, 2), color: 0xb9b8b2, roughness: .85, polygonOffset: true, polygonOffsetFactor: -3 });
@@ -497,6 +499,9 @@ const montarRVPark = () => {
     for (let i = 0; i < 9; i++) malha(new T3.DodecahedronGeometry(.2), pedraM, Math.cos(i / 9 * 6.28) * .6, .1, Math.sin(i / 9 * 6.28) * .6, fog);
     [0, 1.1].forEach(a => { const l = malha(new T3.CylinderGeometry(.07, .07, .8, 6), cascaM, 0, .14, 0, fog); l.rotation.set(Math.PI / 2, 0, a); });
     fog.position.set(gx, hgt(gx, gz), gz); scene.add(fog); colisores.push({ x: gx, z: gz, r: .7 });
+    const d = VEIC[tipo], porta = [px - ox * (d.W / 2 + 1.1) + tx * d.L * .12, pz - oz * (d.W / 2 + 1.1) + tz * d.L * .12];
+    const pneus = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [px + tx * d.L * .3 * a + ox * (d.W / 2 + .35) * b, pz + tz * d.L * .3 * a + oz * (d.W / 2 + .35) * b]);
+    RV_SITES.push({ tipo, pos: [px, pz], ang, porta, pneus, mesa: [fx, fz] });
   }
   // ---------- piscina ----------
   const piso = new T3.Mesh(new T3.PlaneGeometry(20, 13), new T3.MeshStandardMaterial({ map: texRep('piso', 4, 2.6), roughness: .8, polygonOffset: true, polygonOffsetFactor: -3 }));
@@ -519,7 +524,7 @@ const montarRVPark = () => {
     for (let i = 0; i < n; i++) { const t = (i + .5) / n, u = lerp(a[0], b[0], t), v = lerp(a[1], b[1], t); m4.makeTranslation(U(u), H + ALT / 2 + .03, V(v)); barras.setMatrixAt(ib++, m4); }
     [.12, ALT - .02].forEach(y => { const r = malha(new T3.BoxGeometry(L, .05, .05), ferro, U((a[0] + b[0]) / 2), H + y + .03, V((a[1] + b[1]) / 2)); r.rotation.y = ang; scene.add(r); });
     for (let i = 0; i <= Math.ceil(L / 2.2); i++) { const t = i / Math.ceil(L / 2.2); scene.add(malha(new T3.BoxGeometry(.08, ALT + .12, .08), ferro, U(lerp(a[0], b[0], t)), H + (ALT + .12) / 2, V(lerp(a[1], b[1], t)))); }
-    const nc = Math.ceil(L / .5); for (let i = 0; i <= nc; i++) { const t = i / nc; colisores.push({ x: U(lerp(a[0], b[0], t)), z: V(lerp(a[1], b[1], t)), r: .18 }); }
+    const nc = Math.ceil(L / .5); for (let i = 0; i <= nc; i++) { const t = i / nc; colisores.push({ x: U(lerp(a[0], b[0], t)), z: V(lerp(a[1], b[1], t)), r: .18, topo: H + 1.3 }); }
   });
   barras.castShadow = true; barras.receiveShadow = true; scene.add(barras);
   const portao = new T3.Group(); portao.position.set(U(-FU), H + .03, V(-GATE / 2)); scene.add(portao);
@@ -527,7 +532,7 @@ const montarRVPark = () => {
   [.12, ALT - .02].forEach(y => malha(new T3.BoxGeometry(.05, .05, GATE), ferro, 0, y, GATE / 2, portao));
   malha(new T3.BoxGeometry(.12, .22, .1), ferro, 0, ALT * .75, GATE - .08, portao); // fechadura com mola
   let abre = 0;
-  anim.push(() => { const perto = [J, K].some(e => Math.hypot(e.x - U(-FU), e.z - V(0)) < 3.2); abre = lerp(abre, perto ? 1 : 0, .08); portao.rotation.y = -abre * 1.45; });
+  anim.push(() => { const perto = [J, K].some(e => Math.hypot(e.x - U(-FU), e.z - V(0)) < 3.2); abre = lerp(abre, perto && !RVPORTAO.trancado ? 1 : 0, .08); portao.rotation.y = -abre * 1.45; });
   // quiosque de palha (tiki bar)
   const kx = U(7.6), kz = V(-4.3), qui = new T3.Group(), mad = matReal('madeira', 1, 1);
   for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + .78, x = Math.cos(a) * 1.3, z = Math.sin(a) * 1.3; malha(new T3.CylinderGeometry(.09, .11, 2.5, 8), matReal('casca', 1, 2), x, 1.25, z, qui); colisores.push({ x: kx + x, z: kz + z, r: .2 }); }
@@ -551,6 +556,7 @@ const montarRVPark = () => {
   malha(new T3.BoxGeometry(3.2, 1.2, .12), new T3.MeshStandardMaterial({ map: tx, roughness: .8 }), 0, 2.1, 0, placa);
   [-1.4, 1.4].forEach(s => malha(new T3.CylinderGeometry(.1, .12, 2.8, 8), matReal('casca', 1, 2), s, 1.4, 0, placa));
   placa.position.set(px, hgt(px, pz), pz); placa.rotation.y = -1.1; scene.add(placa); colisores.push({ x: px, z: pz, r: .8 });
+  try { montarRVMissoes(); } catch (e) { console.warn('RV missões', e); }
 };
 
 const montarCabanas = () => {
@@ -1245,6 +1251,7 @@ const procuraInteracao = () => {
   if (S.cap >= 2 && C2().falha) { if (Math.hypot(J.x - PEDRA.x, J.z - PEDRA.z) < 4.2) perto = { rotulo: 'Recarregar as luvas do K7', acao: recarregaLuvas, pos: [PEDRA.x, PEDRA.z] }; }
   else if (!fimCap && p && p.usar && p.alvo && Math.hypot(E.x - p.alvo[0], E.z - p.alvo[1]) < p.raio) perto = { rotulo: p.rotulo, acao: usarPasso, pos: p.alvo };
   if (!perto && S.cap === 1 && S.m > MISSOES.findIndex(x => x.id === 'pip') && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.4) perto = { rotulo: 'Falar com o Pip', acao: () => dialogo([['Pip', ['Crunch! Ainda tem um pouco de Flocos Estelares. Quer?', 'Na minha terra, ninguém sabe fazer flocos assim. Vocês são gênios!', 'A pedra do morro cantou de novo à noite. Você ouviu?'][Math.floor(rnd() * 3)]]]), pos: [objs.pip.x, objs.pip.z] };
+  if (!perto) { const rp = rvPerto(E); if (rp) perto = rp; }
   if (!perto && S.cap === 4 && C4().pip && !voo && C2().cereal === 0 && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.6) perto = { rotulo: 'Pedir Flocos Estelares ao Pip', acao: () => dialogo([['Pip', 'Mais flocos? Tá bom, tá bom… só uma caixa. Crunch.']], () => { C2().cereal += 1; aviso('Você ganhou <b>1 Flocos Estelares</b>.', 2.5); salvar(true); }), pos: [objs.pip.x, objs.pip.z] };
   if (!perto) perto = procuraExtras(E);
   const tq = wrap.classList.contains('toque'); const fala = ui.tDlg.style.display === 'block'; wrap.classList.toggle('falando', fala); if (fala || J.bloq) perto = null;
@@ -1391,6 +1398,7 @@ const segue = (E, alvo, dt) => {
   if (E === K && alvo.y > E.y + 1.2 && E.chao && d < 4) { E.vy = 16; E.chao = false; } // o K7 pula atrás
 };
 const trocar = () => {
+  { const tv = rvTrava(); if (tv) { aviso(tv === 'K' ? 'Agora é a vez do <b>Macaco (K7)</b>!' : 'O JohnJohn está sozinho nesta missão. O K7 ficou esperando na piscina.', 2.5); return; } }
   if (!(S.cap >= 2 && C2().k7real && !C2().falha)) { if (S.cap >= 2 && C2().falha) aviso('As luvas do K7 estão sem energia. Leve-o até a pedra antiga.', 3); return; }
   if (J.bloq || trans) return;
   controle = controle === 'J' ? 'K' : 'J'; C2().ctrl = controle; const E = ctrlEnt(); camS.yaw = E.face + Math.PI;
@@ -1790,9 +1798,238 @@ const atualizaCap3 = dt => {
 // A nave é montada ao lado da pedra antiga (o coração dela) e evolui a cada peça conquistada.
 // Introduz a Moeda do Tempo: energia do tempo condensada, que some quando é usada.
 const C4 = () => S.c4 || (S.c4 = novoC4());
-const novoC4 = () => ({ etapa: 0, pip: false, revelado: false, modulo: false, moedas: [], gastas: 0, condutores: [0, 0, 0], voou: false, feito: false });
+const novoC4 = () => ({ rvv: 1, etapa: 0, pip: false, revelado: false, modulo: false, moedas: [], gastas: 0, condutores: [0, 0, 0], voou: false, feito: false });
 const MOEDAS = [[-58, 10], [20, -40], [72, 30], [-22, 84], [8, 104]];
+// ================= MISSÕES DO ETERNUM RV PARK (início do Capítulo 4) =================
+// JohnJohn e o Macaco (K7) se separam: bebê no motorhome, urso no acampamento, mergulho na piscina, fogo na cabana.
+// Cada missão devolve uma ferramenta para construir a nave. No fim, os dois se reencontram.
+const RVM = { sep: () => { const c = C4(); return !!(c.rv && c.rv.sep); }, ent: {}, hud: null, t: 0, timer: 0, timerOn: false, ocup: null, carrega: null, last: '', ar: 100, segura: null, msgT: 0 };
+const RV_FER = ['Chave inglesa', 'Torquímetro', 'Martelo de borracha', 'Chave de fenda', 'Serra de metal', 'Nível a laser', 'Maçarico de solda'];
+const rvC = () => { const c = C4(); return c.rv || (c.rv = { sep: 0, fer: [], tools: [0, 0, 0, 0], fogo: [0, 0, 0], jatos: 4, ext: 0, acertos: 0, quedas: 0 }); };
+const MISSOES_RV = [
+  { id: 'rv_chegada', nome: 'O ETERNUM RV Park', passos: [{ txt: 'Antes da nave, ferramentas! Siga a <b>estrada de asfalto</b> a leste das cabanas até a <b>placa do ETERNUM RV Park</b> e toque o sino', alvo: [36.5, -19.5] }] },
+  { id: 'rv_bebe', nome: 'Um choro no motorhome', passos: [
+    { txt: '👶 Um bebê chora em algum motorhome. <b>Siga o choro</b>: o medidor sobe quando você chega perto. Bata na porta certa (E)', alvo: null },
+    { txt: '🚨 Alarme de monóxido! A porta está trancada. Ache a <b>chave reserva</b>: campistas escondem em cima de um <b>pneu</b>. Cada pneu leva 2 s para olhar', alvo: null },
+    { txt: '🚪 Abra a porta e <b>tire o bebê</b> lá de dentro (E) antes que o alarme vença', alvo: null },
+    { txt: '🏊 Leve o bebê aos pais, no <b>quiosque da piscina</b>. Sem pular e sem correr com ela no colo!', alvo: null }] },
+  { id: 'rv_urso', nome: 'O urso do acampamento', passos: [
+    { txt: '🐻 Um urso-negro invadiu o acampamento! Pegue o <b>spray para ursos</b> na caixa do guarda-parque, ao lado da placa', alvo: null },
+    { txt: '🌬️ Afaste o urso para a <b>mata fechada</b>: chegue a menos de 6 m e borrife (E) <b>só com o vento nas suas costas</b> (seta 🌬️ no alto). Ele investe! 3 jatos certeiros', alvo: null }] },
+  { id: 'rv_piscina', nome: 'O mergulho do Macaco', passos: [
+    { txt: '🔒 Enquanto isso… o portão da piscina foi trancado. Com o <b>K7</b>, pule a <b>cerca</b> (super salto, Espaço)', alvo: null },
+    { txt: '🫧 Mergulhe e traga as <b>4 ferramentas</b> do fundo, <b>uma de cada vez</b>, até a toalha (E). O ar dura 7 s. Cuidado com o <b>ralo do filtro</b> no meio!', alvo: null },
+    { txt: '🧰 Tudo na toalha! Pule a cerca de volta com o K7', alvo: null }] },
+  { id: 'rv_cabana', nome: 'Fogo na cabana do Seu Walter', passos: [
+    { txt: '🔥 Fumaça na <b>cabana grande</b>! Pegue o <b>extintor</b> no quiosque da piscina', alvo: null },
+    { txt: '🧯 Apague os <b>3 focos de fogo</b> (segure E perto de cada um). A fumaça tira energia: não fique parado nela', alvo: null },
+    { txt: '👴 O Seu Walter está lá dentro! Entre na cabana e fale com ele', alvo: null },
+    { txt: '🎵 Ache a <b>caixinha de música</b> da Dona Helena dentro da cabana, no meio da fumaça', alvo: null },
+    { txt: '🚪 Ajude o Seu Walter a sair pela porta', alvo: null }] },
+  { id: 'rv_reencontro', nome: 'Juntos de novo', passos: [{ txt: '💛 Todas as ferramentas! Volte para o <b>K7</b> — ele está esperando perto da piscina', alvo: null }] },
+];
+const NRV = MISSOES_RV.length;
+// ---------- pessoas, bebê, urso, extintor, ferramentas ----------
+const pessoa = (roupa, alt = 1.7, cabelo = 0x3a2a1c, pele = 0xd9a77e) => {
+  const g = new T3.Group(), s = alt / 1.7, R = mat(roupa, { roughness: .8 }), P = mat(pele, { roughness: .6 }), C = mat(cabelo, { roughness: .9 }), J2 = mat(0x2d3a52, { roughness: .9 });
+  [-.11, .11].forEach(x => malha(new T3.BoxGeometry(.14, .8, .16), J2, x * s, .4 * s, 0, g));
+  malha(new T3.BoxGeometry(.42, .62, .24), R, 0, 1.12 * s, 0, g);
+  [-.27, .27].forEach(x => malha(new T3.BoxGeometry(.11, .6, .12), R, x * s, 1.12 * s, 0, g));
+  malha(new T3.SphereGeometry(.15, 14, 10), P, 0, 1.58 * s, 0, g); const cb = malha(new T3.SphereGeometry(.16, 14, 10, 0, Math.PI * 2, 0, 1.5), C, 0, 1.62 * s, -.01, g);
+  g.scale.setScalar(s > 1.2 ? 1 : 1); return g;
+};
+const bebeMalha = () => { const g = new T3.Group(); malha(new T3.SphereGeometry(.2, 12, 8), mat(0xf4c6d8, { roughness: 1 }), 0, 0, 0, g).scale.set(1, .8, 1.5); malha(new T3.SphereGeometry(.1, 12, 8), mat(0xe8b896), 0, .08, .25, g); return g; };
+const ursoMalha = () => {
+  const g = new T3.Group(), pelo = mat(0x1f1712, { roughness: 1 }), foc = mat(0x6b4a33, { roughness: .9 });
+  const corpo = malha(new T3.SphereGeometry(.75, 16, 12), pelo, 0, 1.0, 0, g); corpo.scale.set(.85, .8, 1.45);
+  malha(new T3.SphereGeometry(.42, 14, 10), pelo, 0, 1.25, .95, g); const f = malha(new T3.SphereGeometry(.2, 12, 8), foc, 0, 1.15, 1.32, g); f.scale.set(1, .8, 1.3);
+  [-.25, .25].forEach(x => malha(new T3.SphereGeometry(.11, 8, 6), pelo, x, 1.6, .9, g));
+  const pernas = [[-.38, .6], [.38, .6], [-.38, -.6], [.38, -.6]].map(([x, z]) => malha(new T3.CylinderGeometry(.16, .14, .8, 8), pelo, x, .4, z, g));
+  g.userData.pernas = pernas; return g;
+};
+const ferrMalha = cor => { const g = new T3.Group(); malha(new T3.BoxGeometry(.5, .08, .12), mat(cor, { metalness: .6, roughness: .3 }), 0, .04, 0, g); malha(new T3.BoxGeometry(.16, .1, .2), mat(0xd23a2a, { roughness: .6 }), -.2, .05, 0, g); const l = luzPonto ? luzPonto(0xffe8a0, .6, 3) : null; if (l) { l.position.y = .4; g.add(l); } return g; };
+const extMalha = () => { const g = new T3.Group(); malha(new T3.CylinderGeometry(.12, .12, .55, 12), mat(0xd01818, { roughness: .4 }), 0, .28, 0, g); malha(new T3.CylinderGeometry(.04, .04, .1, 6), mat(0x222222), 0, .6, 0, g); return g; };
+const chamaMalha = () => { const g = new T3.Group(); for (let i = 0; i < 4; i++) { const c = malha(new T3.ConeGeometry(.35 - i * .06, 1.1 - i * .15, 8), brilho(i % 2 ? 0xff9a1a : 0xff5a10, 2.2), (rnd() - .5) * .4, .5, (rnd() - .5) * .4, g); c.castShadow = false; } const l = luzPonto ? luzPonto(0xff7a20, 2.2, 7) : null; if (l) { l.position.y = 1; g.add(l); } return g; };
+const RV_SITES = [];
+const montarRVMissoes = () => {
+  const E = RVM.ent = {}, H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
+  // família do bebê no quiosque (Ana, enfermeira, e Carlos, mecânico)
+  E.mae = pessoa(0xd9617a, 1.65, 0x5a3418); E.mae.position.set(U(5.8), H + .03, V(-2.6)); E.mae.rotation.y = -2.2; scene.add(E.mae);
+  E.pai = pessoa(0x3f6fb0, 1.8, 0x1f1a16); E.pai.position.set(U(6.6), H + .03, V(-1.9)); E.pai.rotation.y = -2.4; scene.add(E.pai);
+  E.bebe = bebeMalha(); E.bebe.visible = false; scene.add(E.bebe);
+  // família do trailer (Sofia e o pai)
+  const s1 = RV_SITES[1]; if (s1) { E.sofia = pessoa(0xf2c94c, 1.15, 0x8a5a2a); E.sofia.position.set(s1.mesa[0] + 1.2, hgt(s1.mesa[0] + 1.2, s1.mesa[1]), s1.mesa[1] + 1); scene.add(E.sofia); }
+  // caixa do guarda-parque com o spray e a biruta (mostra o vento)
+  const cx = 39.5, cz = -21.8; E.caixa = [cx, cz]; const cg = new T3.Group();
+  malha(new T3.BoxGeometry(1.1, .8, .6), mat(0x2f5d3a, { roughness: .7 }), 0, .4, 0, cg); malha(new T3.BoxGeometry(1.15, .06, .65), mat(0xf0c419), 0, .82, 0, cg);
+  malha(new T3.CylinderGeometry(.04, .04, 3.2, 6), mat(0x9aa0a6, { metalness: .6 }), .8, 1.6, 0, cg);
+  E.biruta = new T3.Group(); const bc = malha(new T3.ConeGeometry(.22, 1.1, 10, 1, true), mat(0xff6a1a, { side: T3.DoubleSide }), 0, 0, .55, E.biruta); bc.rotation.x = -Math.PI / 2; E.biruta.position.set(.8, 3.15, 0); cg.add(E.biruta);
+  cg.position.set(cx, hgt(cx, cz), cz); scene.add(cg); colisores.push({ x: cx, z: cz, r: .6 });
+  // urso
+  E.urso = ursoMalha(); E.urso.visible = false; scene.add(E.urso); E.ursoS = { x: 0, z: 0, f: 0, inv: 0, cd: 4, fuga: 0 };
+  // extintor no quiosque
+  E.ext = extMalha(); E.ext.position.set(U(7.6), H + 1.02, V(-3.75)); scene.add(E.ext);
+  // ferramentas no fundo da piscina + toalha
+  const TP = [[-4.6, -2.2], [4.8, 2.3], [3.2, -2.4], [-3.8, 2.1]]; E.tools = TP.map(([u, v], i) => { const g = ferrMalha([0x9aa3ad, 0xd4b13a, 0x707a85, 0x3a7ad4][i]); g.position.set(U(u), H + .065, V(v)); g.rotation.y = i * 1.3; scene.add(g); return { g, u, v }; });
+  E.toalha = malha(new T3.BoxGeometry(1.6, .02, .9), mat(0xffffff, { roughness: 1 }), U(-8.2), H + .05, V(-4.6)); scene.add(E.toalha); [0, 1, 2].forEach(k => scene.add(malha(new T3.BoxGeometry(1.6, .021, .12), mat(0x2aa3cf), U(-8.2), H + .052, V(-4.85 + k * .25))));
+  E.ralo = [U(0), V(0)]; scene.add(malha(new T3.CylinderGeometry(.45, .45, .02, 20), mat(0x1a1d20, { metalness: .6 }), U(0), H + .05, V(0)));
+  // fogo na cabana grande (cabana C)
+  const cb = CABS.find(c => c.id === 'C'); E.cab = cb; E.fogoP = [[0, 3.6], [-3.4, 0], [3.4, -.6]].map(([lx, lz]) => { const [x, z] = loc2mundo(cb, lx, lz); return [x, z]; });
+  E.fogos = E.fogoP.map(([x, z]) => { const f = chamaMalha(); f.position.set(x, hgt(x, z), z); f.visible = false; scene.add(f); return f; });
+  E.walter = pessoa(0x8a7a6a, 1.65, 0xdcdcdc); const [wx, wz] = loc2mundo(cb, .8, -1); E.walter.position.set(wx, cb.base + .1, wz); E.walter.visible = false; scene.add(E.walter);
+  E.caixinha = (() => { const g = new T3.Group(); malha(new T3.BoxGeometry(.3, .18, .22), mat(0x7a3b1a, { roughness: .4 }), 0, .09, 0, g); malha(new T3.BoxGeometry(.32, .03, .24), mat(0xc9a227, { metalness: .6 }), 0, .19, 0, g); const [x, z] = loc2mundo(cb, -1.9, -1.8); g.position.set(x, cb.base + .95, z); g.visible = false; scene.add(g); return g; })();
+  E.cadeado = []; RVM.last = '';
+};
+// ---------- utilidades ----------
+const rvM = () => (S.cap === 4 ? LISTA()[S.m] : null);
+const rvAtivo = () => { const M = rvM(); return !!(M && M.id && M.id.startsWith('rv_') && MUNDO === 'terra'); };
+const rvHud = html => { if (!RVM.hud) { RVM.hud = document.createElement('div'); RVM.hud.style.cssText = 'position:absolute;left:50%;top:86px;transform:translateX(-50%);background:rgba(8,12,24,.72);color:#fff;padding:6px 14px;border-radius:12px;font:600 15px system-ui,sans-serif;z-index:30;pointer-events:none;white-space:nowrap;border:1px solid rgba(255,210,122,.35)'; (wrap || document.body).appendChild(RVM.hud); } RVM.hud.style.display = html ? 'block' : 'none'; if (html && RVM.hud.innerHTML !== html) RVM.hud.innerHTML = html; };
+const rvFalha = (msg, passo) => { RVM.timerOn = false; RVM.carrega = null; RVM.segura = null; J.bloq = false; som('bum'); titulo('MISSÃO FALHOU', 'Tente de novo', 2.2); aviso(msg, 5); S.passo = passo; RVM.last = ''; atualizaObjetivo(); salvar(true); };
+const rvSegura = (seg, rotulo, fim) => { RVM.segura = { t: seg, max: seg, rotulo, fim }; J.bloq = true; };
+const rvFer = nome => { const c = rvC(); if (!c.fer.includes(nome)) c.fer.push(nome); som('ok'); titulo('🧰 FERRAMENTA', nome.toUpperCase() + ` · ${c.fer.length}/${RV_FER.length}`, 2.4); };
+const rvVento = () => tempo * .035 + Math.sin(tempo * .27) * .7; // direção para onde o vento sopra
+const rvSeta = a => { const rel = a - (Math.PI + camS.yaw); let i = Math.round(-rel / (Math.PI / 4)); i = ((i % 8) + 8) % 8; return ['⬆️', '↗️', '➡️', '↘️', '⬇️', '↙️', '⬅️', '↖️'][i]; };
+const rvSeparados = () => rvAtivo() && RVM.sep();
+const rvTrava = () => { if (!rvAtivo()) return null; const M = rvM(); if (M.id === 'rv_piscina') return 'K'; if (['rv_bebe', 'rv_urso', 'rv_cabana'].includes(M.id)) return 'J'; return null; };
+const rvDentroCerca = E => Math.abs(E.x - RVP.x) < 10 && Math.abs(E.z - RVP.z) < 6.5;
+const rvPortao = tranca => { const E = RVM.ent; if (tranca && !E.cadeado.length) { for (let i = 0; i <= 4; i++) { const c = { x: RVP.x - 10, z: RVP.z - .75 + i * .375, r: .2, topo: RVP.h + 1.35 }; colisores.push(c); E.cadeado.push(c); } }
+  if (!tranca && E.cadeado.length) { colisores = colisores.filter(c => !E.cadeado.includes(c)); E.cadeado = []; } RVPORTAO.trancado = !!tranca; };
+// ---------- entrar em cada passo ----------
+const rvEntra = (id, p) => {
+  const E = RVM.ent, c = rvC();
+  E.urso.visible = id === 'rv_urso' && p === 1;
+  E.fogos.forEach((f, i) => f.visible = id === 'rv_cabana' && !c.fogo[i]);
+  E.walter.visible = id === 'rv_cabana' && p >= 2; E.caixinha.visible = id === 'rv_cabana' && p === 3;
+  if (id === 'rv_cabana' && p === 0) c.ext = 0; E.ext.visible = !c.ext;
+  E.tools.forEach((t, i) => t.g.visible = !c.tools[i] && !(RVM.carrega === 'tool' + i));
+  rvPortao(id === 'rv_piscina');
+  if (id === 'rv_bebe' && p === 1) { RVM.timer = 75; RVM.timerOn = true; RVM.chave = rnd() * 4 | 0; RVM.vistos = []; }
+  if (id === 'rv_bebe' && p === 0) { RVM.timerOn = false; E.bebe.visible = false; }
+  if (id === 'rv_urso' && p === 1) { const s = RV_SITES[1], u = E.ursoS; u.x = s.mesa[0] - 2; u.z = s.mesa[1] - 2; u.cd = 4; u.inv = 0; u.fuga = 0; c.acertos = 0; c.quedas = 0; }
+  if (id === 'rv_piscina' && p === 0) { controle = 'K'; C2().ctrl = 'K'; RVM.ar = 100; }
+  if (id === 'rv_cabana' && p === 0) { controle = 'J'; C2().ctrl = 'J'; RVM.timer = 95; RVM.timerOn = true; c.fogo = [0, 0, 0]; E.fogos.forEach(f => f.visible = true); }
+  if (id === 'rv_cabana' && p >= 2) RVM.timerOn = false;
+  if (id === 'rv_reencontro') { controle = 'J'; C2().ctrl = 'J'; }
+};
+// ---------- o que dá para fazer perto (tecla E) ----------
+const rvPerto = Ent => {
+  if (!rvAtivo() || RVM.segura) return null; const M = rvM(), p = S.passo, E = RVM.ent, c = rvC(), d = (x, z) => Math.hypot(Ent.x - x, Ent.z - z);
+  if (M.id === 'rv_chegada' && d(36.5, -19.5) < 4) return { rotulo: 'Tocar o sino da recepção', pos: [36.5, -19.5], acao: rvChegada };
+  if (M.id === 'rv_bebe' && Ent === J) {
+    const s = RV_SITES[5]; if (!s) return null;
+    if (p === 0 && d(s.porta[0], s.porta[1]) < 2.6) return { rotulo: 'Bater na porta do motorhome', pos: s.porta, acao: () => { som('bum'); dialogo([['JohnJohn', 'Oi? Tem alguém aí?! …Só o choro. E um apito: BIP-BIP-BIP.'], ['JohnJohn', 'É o alarme de MONÓXIDO DE CARBONO! O gerador está ligado com tudo fechado. Esse ar mata em minutos!'], ['JohnJohn', 'Trancado. Pensa, JohnJohn… quem tem motorhome sempre esconde uma chave reserva.']], avanca); } };
+    for (let i = 0; i < 2; i++) { const o = RV_SITES[[4, 6][i]]; if (p === 0 && o && d(o.porta[0], o.porta[1]) < 2.6) return { rotulo: 'Bater na porta', pos: o.porta, acao: () => aviso('Silêncio… o choro vem de <b>outro</b> motorhome.', 2.5) }; }
+    if (p === 1) for (let i = 0; i < 4; i++) { const w = s.pneus[i]; if (d(w[0], w[1]) < 1.7 && !RVM.vistos.includes(i)) return { rotulo: 'Procurar a chave em cima do pneu', pos: w, acao: () => rvSegura(2, 'Procurando…', () => { RVM.vistos.push(i); if (i === RVM.chave) { aviso('🔑 <b>A chave!</b> Estava em cima do pneu.', 2.5); avanca(); } else { aviso('Nada aqui… ⏱️ o tempo está correndo!', 2); } }) }; }
+    if (p === 2 && d(s.porta[0], s.porta[1]) < 2.6) return { rotulo: 'Abrir e tirar o bebê', pos: s.porta, acao: () => rvSegura(3, 'Entrando no motorhome cheio de fumaça…', () => { RVM.carrega = 'bebe'; E.bebe.visible = true; dialogo([['JohnJohn', 'Achei você, pequena. Shhh… tá tudo bem. Vamos sair daqui.'], ['JohnJohn', 'Ela está molinha… preciso achar os pais AGORA.']], () => { RVM.timer = Math.max(RVM.timer, 45); avanca(); }); }) };
+    if (p === 3 && d(E.mae.position.x, E.mae.position.z) < 2.8) return { rotulo: 'Entregar o bebê à mãe', pos: [E.mae.position.x, E.mae.position.z], acao: rvBebeSalvo };
+  }
+  if (M.id === 'rv_urso' && Ent === J) {
+    if (p === 0 && d(E.caixa[0], E.caixa[1]) < 2.4) return { rotulo: 'Pegar o spray para ursos (4 jatos)', pos: E.caixa, acao: () => { c.jatos = 4; som('ok'); aviso('🧴 Spray com <b>4 jatos</b>. Olhe a biruta laranja: o vento tem que estar nas suas costas!', 4); avanca(); } };
+    if (p === 1 && E.urso.visible && d(E.ursoS.x, E.ursoS.z) < 6 && !E.ursoS.fuga) return { rotulo: `Borrifar o spray (${c.jatos} jatos)`, pos: [E.ursoS.x, E.ursoS.z], acao: rvBorrifa };
+    if (p === 1 && c.jatos <= 0 && d(E.caixa[0], E.caixa[1]) < 2.4) return { rotulo: 'Recarregar o spray', pos: E.caixa, acao: () => { c.jatos = 4; som('ok'); aviso('🧴 Spray recarregado.', 2); } };
+  }
+  if (M.id === 'rv_piscina' && Ent === K && p === 1) {
+    if (!RVM.carrega) for (let i = 0; i < 4; i++) { const t = E.tools[i]; if (!c.tools[i] && d(t.g.position.x, t.g.position.z) < 1.4) return { rotulo: 'Pegar a ferramenta no fundo', pos: [t.g.position.x, t.g.position.z], acao: () => { RVM.carrega = 'tool' + i; t.g.visible = false; som('ok'); aviso('Agora leve até a <b>toalha</b>, rápido! 🫧', 2); } }; }
+    if (RVM.carrega && d(E.toalha.position.x, E.toalha.position.z) < 1.8) return { rotulo: 'Deixar a ferramenta na toalha', pos: [E.toalha.position.x, E.toalha.position.z], acao: () => { const i = +RVM.carrega.slice(4); c.tools[i] = 1; RVM.carrega = null; rvFer(RV_FER[2 + i]); const ft = ferrMalha(0x9aa3ad); ft.position.set(E.toalha.position.x - .5 + i * .33, RVP.h + .07, E.toalha.position.z); ft.rotation.y = 1.57; scene.add(ft); if (c.tools.every(Boolean)) avanca(); else salvar(true); } };
+  }
+  if (M.id === 'rv_cabana' && Ent === J) {
+    const cb = E.cab, [px, pz] = loc2mundo(cb, 0, 3.2);
+    if (p === 0 && d(E.ext.position.x, E.ext.position.z) < 2.2) return { rotulo: 'Pegar o extintor', pos: [E.ext.position.x, E.ext.position.z], acao: () => { E.ext.visible = false; c.ext = 3; som('ok'); aviso('🧯 Extintor com <b>3 cargas</b>. Um jato por foco. Corre!', 3); avanca(); } };
+    if (p === 1) for (let i = 0; i < 3; i++) { const [x, z] = E.fogoP[i]; if (!c.fogo[i] && d(x, z) < 2.6) return { rotulo: 'Apagar o fogo (segure)', pos: [x, z], acao: () => rvSegura(2.2, 'Apagando…', () => { c.fogo[i] = 1; E.fogos[i].visible = false; explosao(new T3.Vector3(x, hgt(x, z) + 1, z), 0xeeeeee, 30); som('ok'); if (c.fogo.every(Boolean)) { aviso('Fogo apagado! Mas… alguém tosse lá dentro!', 3); avanca(); } }) }; }
+    if (p === 2 && d(px, pz) < 3) return { rotulo: 'Entrar e falar com o Seu Walter', pos: [px, pz], acao: () => dialogo([['Seu Walter', '(tossindo) Menino?! Eu não saio daqui. Não sem a caixinha de música da minha Helena.'], ['JohnJohn', 'Seu Walter, a fumaça está muito forte! A gente precisa sair!'], ['Seu Walter', 'Quarenta anos de casados. Ela tocava aquela música todo domingo… é tudo o que me sobrou dela.'], ['JohnJohn', '…Fica abaixado, perto da porta. Eu acho a caixinha.']], avanca) };
+    if (p === 3 && d(E.caixinha.position.x, E.caixinha.position.z) < 1.8) return { rotulo: 'Pegar a caixinha de música', pos: [E.caixinha.position.x, E.caixinha.position.z], acao: () => rvSegura(1.5, 'Abrindo a gaveta…', () => { E.caixinha.visible = false; som('ok'); aviso('🎵 A caixinha de música! Agora tire o Seu Walter daqui.', 3); avanca(); }) };
+    if (p === 4 && d(px, pz) < 3) return { rotulo: 'Ajudar o Seu Walter a sair', pos: [px, pz], acao: rvWalterSalvo };
+  }
+  if (M.id === 'rv_reencontro' && d(K.x, K.z) < 3.5 && Ent === J) return { rotulo: 'Abraçar o K7', pos: [K.x, K.z], acao: rvReencontro };
+  return null;
+};
+// ---------- cenas ----------
+const rvChegada = () => dialogo([
+  ['Dona Rosa (rádio)', 'Bem-vindos ao ETERNUM RV Park! Aqui é a Dona Rosa, da recepção… e vocês chegaram numa hora difícil.'],
+  ['Dona Rosa (rádio)', 'A tempestade de ontem derrubou a oficina. As ferramentas do parque se espalharam por todo canto.'],
+  ['JohnJohn', 'Ferramentas? É exatamente o que a gente precisa para montar a nave!'],
+  ['Dona Rosa (rádio)', 'Então ajudem quem precisa e as ferramentas aparecem. Espera… vocês estão ouvindo isso? Um choro!'],
+  ['JohnJohn', 'K7, você é grande demais para entrar num motorhome. Fica perto da piscina, de olho em tudo. Eu volto já.'],
+  ['K7', 'Uuh… (o K7 abaixa a cabeça, mas obedece. Ele nunca tinha ficado longe do JohnJohn.)'],
+], () => { const c = rvC(); c.sep = 1; K.x = RVP.x - 12.5; K.z = RVP.z + 3; K.y = chaoEm(K.x, K.z, 99); K.face = -Math.PI / 2; controle = 'J'; C2().ctrl = 'J'; avanca(); });
+const rvBebeSalvo = () => { const E = RVM.ent; RVM.timerOn = false; RVM.carrega = null; E.bebe.visible = true; E.bebe.position.set(E.mae.position.x, E.mae.position.y + 1.1, E.mae.position.z + .25);
+  dialogo([['Ana', 'A LUNA! Meu Deus, a Luna!! (ela abraça a bebê e cai de joelhos chorando)'], ['Ana', 'Eu sou enfermeira… ela está respirando. Está respirando! O gerador… a gente achou que tinha desligado.'],
+    ['Carlos', 'Garoto… você entrou num motorhome cheio de veneno pela nossa filha. Eu não tenho como pagar isso.'], ['JohnJohn', 'Eu só segui o choro. Qualquer um faria.'],
+    ['Carlos', 'Não, nem qualquer um faria. Eu sou mecânico. Toma a minha chave inglesa: as outras peças da oficina estão espalhadas — duas caíram no fundo da piscina com a tempestade.'],
+    ['JohnJohn', 'Na piscina? O K7 está lá…'],
+  ], () => { rvFer(RV_FER[0]); avanca(); setTimeout(() => { if (rvAtivo()) dialogo([['Sofia', 'SOCORRO! UM URSO! UM URSO PEGOU O MEU URSINHO!'], ['JohnJohn', 'Lá no trailer! Preciso do spray do guarda-parque, perto da placa. Não dá para enfrentar um urso de mãos vazias.']]); }, 1200); }); };
+const rvBorrifa = () => { const E = RVM.ent, u = E.ursoS, c = rvC(); if (c.jatos <= 0) { aviso('🧴 O spray acabou! Volte à caixa do guarda-parque para recarregar.', 3); return; }
+  c.jatos--; const a = rvVento(), wx = Math.sin(a), wz = Math.cos(a), dx = u.x - J.x, dz = u.z - J.z, dd = Math.hypot(dx, dz) || 1, cos = (dx * wx + dz * wz) / dd;
+  explosao(new T3.Vector3(J.x + dx / dd * 1.5, J.y + 1.2, J.z + dz / dd * 1.5), 0xff8a5a, 26); som('bum');
+  if (cos > .55) { c.acertos++; u.fuga = 1.6; u.cd = 3.5; const ox = u.x - RVP.x, oz = u.z - RVP.z, ol = Math.hypot(ox, oz) || 1; u.alvo = [u.x + ox / ol * 10, u.z + oz / ol * 10];
+    if (c.acertos >= 3) { aviso('🐻 O urso fugiu para a <b>mata fechada</b>!', 3); u.fuga = 99; u.alvo = [u.x + ox / ol * 40, u.z + oz / ol * 40]; setTimeout(rvUrsoVencido, 2800); } else aviso(`🎯 Acertou! O urso recuou. Mais <b>${3 - c.acertos}</b>.`, 2.2); }
+  else { J.energia = Math.max(0, J.energia - 30); aviso('😵 O vento jogou o spray na sua cara! Fique com o vento <b>nas costas</b>.', 3); u.cd = Math.min(u.cd, .8); } };
+const rvUrsoVencido = () => { if (!rvAtivo() || rvM().id !== 'rv_urso') return; RVM.ent.urso.visible = false;
+  dialogo([['Sofia', '(ela corre até o JohnJohn, com o ursinho de pelúcia rasgado na mão) Você salvou o Biscoito!'], ['JohnJohn', 'O Biscoito é corajoso. Eu também tenho um amigo de pelúcia… Um dia ele virou um macaco de verdade.'],
+    ['Sofia', 'Mentira!'], ['JohnJohn', 'Juro. E agora ele está sozinho na piscina, me esperando.'], ['Pai da Sofia', 'Moço, leva o meu torquímetro. Foi do meu avô. Ele ia gostar de ver isso numa nave.']],
+  () => { rvFer(RV_FER[1]); avanca(); setTimeout(() => { if (rvAtivo()) { titulo('ENQUANTO ISSO…', 'na piscina', 2.6); dialogo([['K7', '(o K7 vê, pela grade, algo brilhando no fundo da água. O portão está trancado com cadeado.)'], ['K7', 'UUH! UUH! (ele mede a cerca com os olhos e dá dois passos para trás)']]); } }, 900); }); };
+const rvWalterSalvo = () => { const E = RVM.ent, cb = E.cab, [x, z] = loc2mundo(cb, 0, 5.4); E.walter.position.set(x, hgt(x, z), z); RVM.timerOn = false;
+  try { temaToca(.45, 14); } catch (e) {}
+  dialogo([['Seu Walter', '(ele abre a caixinha. Uma melodia pequena toca no meio do parque inteiro em silêncio.)'], ['Seu Walter', 'Helena… ele trouxe a nossa música de volta.'],
+    ['Seu Walter', 'Garoto, eu montei esse parque com as minhas mãos. A oficina era minha. Leva o maçarico de solda. E leva isso: nunca deixa ninguém pra trás.'],
+    ['JohnJohn', 'Eu não vou deixar. Falando nisso… tem um macaco me esperando.']], () => { rvFer(RV_FER[6]); avanca(); }); };
+const rvReencontro = () => { J.bloq = true; K.face = Math.atan2(J.x - K.x, J.z - K.z); J.face = Math.atan2(K.x - J.x, K.z - J.z);
+  dialogo([['K7', '(o K7 vem correndo de quatro, derruba o JohnJohn no chão e não solta mais)'], ['JohnJohn', 'Eu sei, eu sei! Também senti a sua falta, seu macaco molhado!'],
+    ['JohnJohn', 'Você pulou a cerca? Mergulhou? Trouxe QUATRO ferramentas? K7… você é o melhor parceiro do universo.'], ['K7', 'UUH! (ele mostra, orgulhoso, a toalha cheia de ferramentas)'],
+    ['JohnJohn', 'Sete ferramentas. Um bebê, um urso, uma cabana em chamas… e a gente nunca mais se separa. Combinado?'], ['K7', '(o K7 bate a mão gigante na mão do JohnJohn. Combinado.)']],
+  () => { const c = rvC(); c.sep = 0; c.feito = 1; const fim = () => { titulo('RV PARK', 'Missões completas · 7 ferramentas', 3); avanca(); }; try { vitoriaF(fim); } catch (e) { fim(); } }); };
+// ---------- a cada quadro ----------
+const atualizaRV = dt => {
+  if (!rvAtivo()) { if (RVM.hud && RVM.hud.style.display !== 'none') rvHud(''); return; }
+  const M = rvM(), p = S.passo, E = RVM.ent, c = rvC(), chave = M.id + ':' + p;
+  if (!E.mae) return;
+  if (chave !== RVM.last) { RVM.last = chave; rvEntra(M.id, p); }
+  // segurar E
+  if (RVM.segura) { RVM.segura.t -= dt; const f = 1 - RVM.segura.t / RVM.segura.max; aviso(`${RVM.segura.rotulo} ${'▮'.repeat(Math.round(f * 10))}${'▯'.repeat(10 - Math.round(f * 10))}`, .3); if (RVM.segura.t <= 0) { const fn = RVM.segura.fim; RVM.segura = null; J.bloq = false; fn(); } }
+  // separados: quem não está no controle fica parado esperando
+  if (RVM.sep()) { const outro = ctrlEnt() === J ? K : J; moveEnt(outro, null, 0, dt); }
+  if (RVM.timerOn) { RVM.timer -= dt; if (RVM.timer <= 0) { if (M.id === 'rv_bebe') { E.bebe.visible = false; return rvFalha('⏰ O alarme venceu… respire fundo e tente de novo. A chave muda de pneu.', 1); } if (M.id === 'rv_cabana') return rvFalha('⏰ O fogo tomou a cabana. Tente de novo, mais rápido.', 0); } }
+  const hud = []; if (RVM.timerOn) hud.push(`⏱️ ${Math.ceil(RVM.timer)} s`);
+  // 👶 bebê
+  if (M.id === 'rv_bebe') { const s = RV_SITES[5];
+    if (p === 0 && s) { const d = Math.hypot(J.x - s.porta[0], J.z - s.porta[1]), n = clamp(Math.round(10 - d / 7), 0, 10); hud.push(`👶 Choro ${'▮'.repeat(n)}${'▯'.repeat(10 - n)}`); }
+    if (RVM.carrega === 'bebe') { E.bebe.position.set(J.x + Math.sin(J.face) * .35, J.y + 1.05, J.z + Math.cos(J.face) * .35); E.bebe.rotation.y = J.face; if (!J.chao && J.vy > 4) { E.bebe.visible = false; return rvFalha('Nunca pule com um bebê no colo! Tente de novo.', 2); } }
+    if (p >= 1) hud.push('🚨 BIP-BIP-BIP');
+  }
+  // 🐻 urso
+  if (M.id === 'rv_urso') { const u = E.ursoS, a = rvVento(); E.biruta.rotation.y = a; hud.push(`🌬️ vento ${rvSeta(a)}`); hud.push(`🧴 ${c.jatos}`);
+    if (p === 1 && E.urso.visible) { hud.push(`🎯 ${c.acertos}/3 · 💥 ${c.quedas}/3`);
+      u.cd -= dt; u.fuga = Math.max(0, u.fuga - dt); const dx = J.x - u.x, dz = J.z - u.z, dd = Math.hypot(dx, dz) || 1; let vel = 0, ang = u.f;
+      if (u.alvo && u.fuga > 0) { const ax = u.alvo[0] - u.x, az = u.alvo[1] - u.z; ang = Math.atan2(ax, az); vel = Math.hypot(ax, az) > .5 ? 6 : 0; }
+      else if (u.inv > 0) { u.inv -= dt; ang = Math.atan2(dx, dz); vel = 9.5; if (dd < 1.5) { u.inv = 0; u.cd = 3.5; c.quedas++; J.energia = Math.max(0, J.energia - 35); som('bum'); explosao(new T3.Vector3(J.x, J.y + 1, J.z), 0x6b4a33, 20); J.x -= dx / dd * -3; J.z -= dz / dd * -3; aviso('💥 O urso te derrubou!', 2); if (c.quedas >= 3) { u.alvo = null; return rvFalha('🐻 O urso te derrubou 3 vezes. Use o vento e a distância!', 1); } } if (u.inv <= 0) u.cd = 3.2; }
+      else if (dd < 14) { ang = Math.atan2(dx, dz); vel = dd > 4 ? 1.6 : 0; if (u.cd <= 0) { u.inv = 1.4; som('bum'); aviso('🐻 <b>ELE VAI INVESTIR!</b> Saia da frente!', 1.2); } }
+      u.f = ang; u.x += Math.sin(ang) * vel * dt; u.z += Math.cos(ang) * vel * dt;
+      E.urso.position.set(u.x, hgt(u.x, u.z), u.z); E.urso.rotation.y = u.f; const t = tempo * (vel > 0 ? vel * 1.6 : 0); E.urso.userData.pernas.forEach((pp, i) => pp.rotation.x = Math.sin(t + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .5);
+      M.passos[1].alvo = [u.x, u.z]; }
+    if (p === 0) M.passos[0].alvo = E.caixa; }
+  // 🫧 piscina
+  if (M.id === 'rv_piscina') { M.passos[0].alvo = [RVP.x - 10, RVP.z]; M.passos[2].alvo = [RVP.x - 13, RVP.z];
+    if (p === 0 && rvDentroCerca(K) && K.chao) { aviso('🐒 O K7 pulou a cerca!', 2); avanca(); }
+    if (p === 1) { const fundo = piscinaFundo(K.x, K.z) > .4; RVM.ar = clamp(RVM.ar + (fundo ? -100 / 7 : 60) * dt, 0, 100); hud.push(`🫧 Ar ${'▮'.repeat(Math.round(RVM.ar / 10))}${'▯'.repeat(10 - Math.round(RVM.ar / 10))}`); hud.push(`🧰 ${c.tools.filter(Boolean).length}/4`);
+      const rd = Math.hypot(K.x - E.ralo[0], K.z - E.ralo[1]); if (fundo && rd < 2.6 && rd > .2) { K.x += (E.ralo[0] - K.x) / rd * 1.9 * dt; K.z += (E.ralo[1] - K.z) / rd * 1.9 * dt; RVM.ar -= 12 * dt; hud.push('🌀 RALO PUXANDO!'); }
+      if (RVM.ar <= 0) { RVM.ar = 100; K.vida = Math.max(1, K.vida - 25); som('bum'); if (RVM.carrega) { const i = +RVM.carrega.slice(4); E.tools[i].g.visible = true; RVM.carrega = null; } K.x = RVP.x - 8; K.z = RVP.z - 4.6; K.y = chaoEm(K.x, K.z, 99); aviso('😵 O K7 ficou sem ar e soltou a ferramenta! Planeje um caminho mais curto.', 3.5); }
+      if (RVM.carrega) M.passos[1].alvo = [E.toalha.position.x, E.toalha.position.z]; else { const i = c.tools.findIndex(v => !v); M.passos[1].alvo = i >= 0 ? [E.tools[i].g.position.x, E.tools[i].g.position.z] : null; } }
+    if (p === 2 && !rvDentroCerca(K) && K.chao) { RVM.carrega = null; dialogo([['K7', '(o K7 enrola as 4 ferramentas na toalha e sai pingando, procurando o JohnJohn pelo parque)']], avanca); } }
+  // 🔥 cabana
+  if (M.id === 'rv_cabana') { const [px, pz] = loc2mundo(E.cab, 0, 3.2);
+    M.passos[0].alvo = [E.ext.position.x, E.ext.position.z]; M.passos[2].alvo = M.passos[4].alvo = [px, pz]; M.passos[3].alvo = [E.caixinha.position.x, E.caixinha.position.z];
+    if (p === 1) { const i = c.fogo.findIndex(v => !v); M.passos[1].alvo = i >= 0 ? E.fogoP[i] : null; hud.push(`🔥 ${c.fogo.filter(v => !v).length} focos`); }
+    E.fogos.forEach((f, i) => { if (f.visible) { f.scale.setScalar(1 + Math.sin(tempo * 9 + i) * .12); if (Math.hypot(J.x - E.fogoP[i][0], J.z - E.fogoP[i][1]) < 3.6) { J.energia = Math.max(0, J.energia - 24 * dt); hud.push('😮‍💨 FUMAÇA'); } } });
+    if (p === 3) { J.energia = Math.max(0, J.energia - 30 * dt); hud.push('😮‍💨 FUMAÇA DENTRO DA CABANA'); }
+    if (J.energia <= 0) { J.energia = 60; return rvFalha('😵 Você desmaiou com a fumaça. Não fique parado nela!', p >= 2 ? 2 : 0); }
+    hud.push(`⚡ ${Math.round(J.energia)}`); }
+  if (M.id === 'rv_reencontro') { M.passos[0].alvo = [K.x, K.z]; }
+  if (M.id !== 'rv_chegada') hud.push(`🧰 ${c.fer.length}/${RV_FER.length}`);
+  rvHud(hud.join('  ·  '));
+};
+
 const MISSOES4 = [
+  ...MISSOES_RV,
   { id: 'estaleiro', nome: 'O coração da nave', passos: [{ txt: 'Leve as peças até o lado da <b>pedra antiga</b>, no morro leste: ela é o coração da nave', alvo: [NAVE.x, NAVE.z], raio: 4.5, usar: true, rotulo: 'Montar as peças da nave' }] },
   { id: 'pip4', nome: 'Um engenheiro de outro mundo', passos: [{ txt: 'Recrute o <b>Pip</b>, no lago: ele entende de naves', alvo: [-46, 46], raio: 2.6, usar: true, rotulo: 'Chamar o Pip para a equipe' }] },
   { id: 'navegacao', nome: 'O módulo enterrado', passos: [
@@ -1847,6 +2084,7 @@ const etapaNave = () => { if (!nave) return; const e = C4().etapa, p = nave.g.us
 const chamasNave = (on, k = 1) => { const u = nave.g.userData; u.chamas.forEach((c, i) => { c.visible = on; c.scale.set(1, (.8 + Math.random() * .4) * k, 1); }); u.luz.intensity = on ? 4 * k : 0; };
 const criaCap4 = () => {
   const c4 = C4();
+  if (S.cap === 4 && c4.rvv === undefined) { if (S.m > 0 || c4.etapa > 0) S.m += NRV; c4.rvv = 1; } // saves antigos: o RV Park entra antes do estaleiro
   if (!nave) { // plataforma e andaimes do estaleiro + a nave
     const base = hgt(NAVE.x, NAVE.z), g = new T3.Group(); g.position.set(NAVE.x, base, NAVE.z); g.rotation.y = -.6; scene.add(g);
     const pad = new T3.Group(); pad.position.set(NAVE.x, base, NAVE.z); scene.add(pad);
@@ -1998,7 +2236,8 @@ const iniciaCap4 = () => {
   titulo('CAPÍTULO 4', 'A Construção da Primeira Nave', 3.6);
   setTimeout(() => dialogo([
     ['JohnJohn', 'Núcleo, estrutura, energia… e o Pip disse que a pedra antiga é o coração da nave.'],
-    ['JohnJohn', 'Então é lá, no morro leste, que a gente vai construir. Bora, K7!'],
+    ['JohnJohn', 'Então é lá, no morro leste, que a gente vai construir. Mas sem ferramentas não dá para montar nada.'],
+    ['JohnJohn', 'Tem um parque de motorhomes a leste das cabanas: o ETERNUM RV Park. Lá deve ter uma oficina. Bora, K7!'],
   ], () => { atualizaObjetivo(); iniciaMissao(); }), 900);
 };
 
@@ -4617,7 +4856,7 @@ const lojaLugar = () => { if (FW.includes(MUNDO)) { const c = capF(MUNDO); retur
 const lojaPoder = h => h.dano * h.raio / Math.sqrt(h.rec);
 const LOJA_MINMAX = (() => { let mn = 1e9, mx = 0; Object.values(TEMAS_LOJA).forEach(L => L.forEach(([, , , d, r, a]) => { [.6, 2].forEach(nv => { const p = lojaPoder({ dano: Math.round(d * nv) || 1, raio: a, rec: r }); mn = Math.min(mn, p); mx = Math.max(mx, p); }); })); return [mn, mx]; })();
 const lojaItens = () => { const L = lojaLugar(); return TEMAS_LOJA[L.tema].map(([q, ic, nome, d, rec, raio], i) => { const dano = Math.max(1, Math.round(d * Math.min(2, L.nivel))); const h = { id: L.id + ':' + i, q, ic, nome, dano, rec, raio, lugar: L };
-  h.preco = Math.max(5, Math.min(30, Math.round(5 + (lojaPoder(h) - LOJA_MINMAX[0]) / (LOJA_MINMAX[1] - LOJA_MINMAX[0]) * 25))); h.usd = Math.round(h.preco / 5 * 2) / 2 - .01; return h; }); };
+  h.preco = Math.max(5, Math.min(30, Math.round((5 + (lojaPoder(h) - LOJA_MINMAX[0]) / (LOJA_MINMAX[1] - LOJA_MINMAX[0]) * 25) / 5) * 5)); h.usd = h.preco / 5 - .01; return h; }); };
 // preço em dólar (faixas de loja: US$ 0,99 a US$ 5,99, aproximadamente R$ 5 a R$ 30)
 const usd = h => 'US$ ' + h.usd.toFixed(2).replace('.', ',');
 const LOJA = { cd: {}, dono: null };
@@ -4641,7 +4880,23 @@ const portaoPais = h => { const a = 6 + (Math.random() * 4 | 0), b = 6 + (Math.r
   let v = ''; const vis = () => $('ppV').textContent = v || ' ';
   ui.tCardC.querySelectorAll('[data-pp]').forEach(bt => bt.onclick = () => { const n = bt.dataset.pp; if (n === 'Apagar') v = v.slice(0, -1); else if (n === 'OK') { if (+v === a * b) pagamento(h); else { $('ppM').textContent = 'Resposta errada. Chame um adulto.'; v = ''; } } else if (v.length < 3) v += n; vis(); });
   $('ppX').onclick = abreLoja; vis(); };
-const pagamento = h => {
+// ===== PAGAMENTO: Mercado Pago (reais: Pix, cartão de crédito e débito) e Stripe (dólar: cartão internacional) =====
+// Links de pagamento criados pelo autor nos painéis do Mercado Pago e da Stripe (um por faixa de preço). Vazio = "em configuração".
+// Link não é senha nem chave: pode ficar no código. Depois do pagamento, cada link deve voltar para: https://eternum-jdfm.github.io/?pago=ok
+const PAG_LINKS = { mp: { 5: '', 10: '', 15: '', 20: '', 25: '', 30: '' }, st: { 5: '', 10: '', 15: '', 20: '', 25: '', 30: '' } };
+const pagRetorno = () => { try { if (/[?&]pago=ok/.test(location.search)) { const id = localStorage.getItem('eternum_pend'); if (id) { lojaDono()[id] = 1; lojaSalva(); localStorage.removeItem('eternum_pend'); setTimeout(() => { try { aviso('✅ Pagamento confirmado! A habilidade já está liberada na lojinha (U).', 5); } catch (e) {} }, 4000); } } } catch (e) {} };
+pagRetorno();
+const pagamento = h => { const mp = PAG_LINKS.mp[h.preco], st = PAG_LINKS.st[h.preco], brl = 'R$ ' + h.preco + ',00';
+  cartao(`<div class="cap">💳 PAGAMENTO ÚNICO · SEM ASSINATURA · SEM CRIAR CONTA</div><h2>${h.ic} ${h.nome}</h2>
+  <p>Escolha como pagar:</p>
+  <button class="t-btn" id="pgMP" ${mp ? '' : 'disabled style="opacity:.55"'}>🇧🇷 Pagar em reais · <b>${brl}</b><br><small>Mercado Pago · Pix, cartão de crédito ou débito${mp ? '' : ' · em configuração'}</small></button>
+  <button class="t-btn" id="pgST" ${st ? '' : 'disabled style="opacity:.55"'} style="background:#7a73ff;color:#fff">🌎 Pay in dollars · <b>${usd(h)}</b><br><small>Stripe · credit or debit card${st ? '' : ' · coming soon'}</small></button>
+  <p style="color:#aab;font-size:12.5px">O pagamento abre numa página segura do Mercado Pago ou da Stripe. Os dados do cartão nunca passam pelo jogo. Depois de pagar, volte ao jogo: a habilidade é liberada sozinha.</p>
+  ${LOJA_TESTE ? '<button class="t-btn" id="pgT">🧪 Modo teste: liberar sem pagar</button>' : ''}<button class="t-btn g" id="pgX">Voltar à loja</button>`);
+  const vai = link => { try { localStorage.setItem('eternum_pend', h.id); } catch (e) {} window.open(link, '_blank', 'noopener'); };
+  if (mp) $('pgMP').onclick = () => vai(mp); if (st) $('pgST').onclick = () => vai(st);
+  $('pgX').onclick = abreLoja; if (LOJA_TESTE) $('pgT').onclick = () => { lojaDono()[h.id] = 1; lojaSalva(); som('ok'); abreLoja(); }; };
+const pagamentoAntigo = h => {
   cartao(`<div class="cap">💳 PAGAMENTO · PAGAMENTO ÚNICO, SEM ASSINATURA</div><h2>${h.ic} ${h.nome}</h2><p>Valor: <b>${usd(h)}</b> · pagamento único.</p>
   <p style="color:#ffd27a">O pagamento ainda está sendo configurado. Em breve: cartão de crédito, débito ou Pix, direto, sem precisar criar conta.</p>
   ${LOJA_TESTE ? '<button class="t-btn" id="pgT">🧪 Modo teste: liberar sem pagar</button>' : ''}<button class="t-btn g" id="pgX">Voltar à loja</button>`);
@@ -4784,7 +5039,7 @@ const pulaIntro = () => {
 
 // ================= SIMULAÇÃO =================
 const colide = (nx, nz, ey = J.y) => {
-  for (const c of colisores) { const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
+  for (const c of colisores) { if (c.topo !== undefined && ey > c.topo) continue; const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
   for (const b of caixas) { if (b.teto) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
     if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; const c2 = Math.cos(b.rot), s2 = Math.sin(b.rot); nx = b.x + lx * c2 - lz * s2; nz = b.z + lx * s2 + lz * c2; } }
   // tronco: só passa pulando
@@ -4808,7 +5063,7 @@ const atualiza = dt => {
   const mag = Math.min(1, Math.hypot(mx, mz));
   const vMax = CE === K ? (corre ? 9.4 : 4.8) * (K.forca > 0 ? 1.2 : 1) : (corre ? 8.2 : 4.3) * (J.forma === 'B' ? 1.12 : 1);
   if (!cena) moveEnt(CE, mag > .05 ? Math.atan2(mx, mz) + camS.yaw : null, mag * vMax, dt);
-  if (S.cap >= 2 && k7Mundo.g.visible && !cena && !C2().falha && !escala) segue(CE === K ? J : K, CE, dt);
+  if (S.cap >= 2 && k7Mundo.g.visible && !cena && !C2().falha && !escala && !rvSeparados()) segue(CE === K ? J : K, CE, dt);
   if (!J.bloq) J.energia = Math.min(100, J.energia + dt * (DIFICIL() ? 10 : 14));
   ui.tBarI.style.width = J.energia * 2 + 'px';
   // animação de andar
@@ -4874,7 +5129,7 @@ const atualiza = dt => {
   if (objs.farol.visible) { objs.farol.userData.anel.scale.setScalar(1 + Math.sin(tempo * 3) * .12); objs.farol.userData.f.material.opacity = .14 + Math.sin(tempo * 2) * .06; }
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap >= 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
-  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); lojaTick(dt); atualizaViagem(dt);
+  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaRV(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); lojaTick(dt); atualizaViagem(dt);
   const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra') || (S.cap === 5 && C5().feito && MUNDO === 'oryn') || (S.cap === 6 && C6().feito && MUNDO === 'vectra') || (S.cap === 7 && C7().feito && MUNDO === 'umbra') || (S.cap === 8 && C8().feito && MUNDO === 'aurelia') || (S.cap === 9 && C9().feito && MUNDO === 'cronos') || (S.cap === 10 && C10().feito && MUNDO === 'limite') || (S.cap === 11 && C11().feito && MUNDO === 'quietus') || (S.cap === 12 && C12().feito && MUNDO === 'colosso') || (S.cap === 13 && C13().feito && MUNDO === 'nihil') || (S.cap === 14 && C14().feito && MUNDO === 'forja') || (S.cap === 15 && C15().feito && MUNDO === 'trono') || (S.cap >= 16 && S.cap < ULT_F && CFw(FW[S.cap - 16]).feito && MUNDO === FW[S.cap - 16])) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
   if (proxCap) { const tx = (S.cap >= 15 ? '▶ Começar a Fase ' : '▶ Começar o Capítulo ') + (S.cap + 1); if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
   atualizaExtras(dt);
@@ -5017,7 +5272,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { rvInfo: () => ({ id: (rvM() || {}).id, p: S.passo, m: S.m, cap: S.cap, c: JSON.parse(JSON.stringify(rvC())), sites: RV_SITES.map(s => ({ tipo: s.tipo, porta: s.porta, pneus: s.pneus, mesa: s.mesa })), ent: RVM.ent.mae ? { mae: [RVM.ent.mae.position.x, RVM.ent.mae.position.z], caixa: RVM.ent.caixa, urso: [RVM.ent.ursoS.x, RVM.ent.ursoS.z], ursoVis: RVM.ent.urso.visible, tools: RVM.ent.tools.map(t => [t.g.position.x, t.g.position.z]), toalha: [RVM.ent.toalha.position.x, RVM.ent.toalha.position.z], ext: [RVM.ent.ext.position.x, RVM.ent.ext.position.z], fogo: RVM.ent.fogoP, caixinha: [RVM.ent.caixinha.position.x, RVM.ent.caixinha.position.z], porta: loc2mundo(RVM.ent.cab, 0, 3.2) } : null, chave: RVM.chave, timer: RVM.timer, ar: RVM.ar, ctrl: controle, J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], hud: RVM.hud ? RVM.hud.textContent : '', obj: ui.tObjT.textContent }), rvAcao: () => { const r = rvPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvUrsoFim: () => { const u = RVM.ent.ursoS; if (u.alvo && u.fuga < 50) { u.x = u.alvo[0]; u.z = u.alvo[1]; u.fuga = 0; } u.cd = 5; }, rvPula: () => { if (RVM.segura) RVM.segura.t = .001; }, rvVento: () => rvVento(), rvYaw: y => { camS.yaw = y; }, rvFala: () => { let n = 0; while (ui.tDlg.style.display === 'block' && n < 40) { proxFala(); n++; } return n; }, colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
