@@ -525,7 +525,7 @@ const veiculo = (tipo, x, z, ang) => {
   return g;
 };
 // ---- recortes que sempre viram para a câmera (pessoas, postes, guarda-sóis, extintor) ----
-const G2INFO = {"ana": 0.4473, "carlos": 0.3574, "sofia": 0.3359, "paiSofia": 0.3555, "walter": 0.3574, "luna": 0.5938, "extintor": 0.4727, "poste": 0.1895, "guardasol": 1.0199, "urso": 1.8713, "espreg": 2.0447, "caixaGP": 0.8269, "fogo": 0.862, "montes": 7.6418};
+const G2INFO = {"ana": 0.4473, "carlos": 0.3574, "sofia": 0.291, "paiSofia": 0.3555, "walter": 0.3574, "luna": 0.5938, "extintor": 0.4727, "poste": 0.1895, "guardasol": 1.0199, "urso": 1.8713, "espreg": 2.0447, "caixaGP": 0.8269, "fogo": 0.862, "montes": 7.6418};
 const BILL = [];
 const cartaz = (k, alt, o = {}) => { const ar = G2INFO[k] || 1, g = new T3.Group(), al = IMG_REAL[k + '_a'] ? texRV(k + '_a') : null;
   const m = o.aditivo ? new T3.MeshBasicMaterial({ map: texRV(k), transparent: true, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }) : new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .8 });
@@ -533,18 +533,20 @@ const cartaz = (k, alt, o = {}) => { const ar = G2INFO[k] || 1, g = new T3.Group
 // ---- recortes "vivos": olhos que piscam e acompanham o JohnJohn, mãos que mexem, menina ninando o ursinho ----
 // as posições (olhos, mãos, cintura) são medidas na própria imagem, em frações da largura (u) e da altura (v)
 const VIVO_CFG = {
-  sofia: { olhos: [[.36, .845], [.62, .845]], ro: [.065, .022], ninar: 1, maos: [[.25, .6], [.62, .58]], rm: [.16, .07] },
-  paiSofia: { olhos: [[.42, .878], [.555, .878]], ro: [.034, .011], ninar: 0, maos: [[.06, .45], [.9, .45]], rm: [.1, .06] },
+  sofia: { olhos: [[.40, .897], [.585, .897]], ro: [.034, .009], ninar: 1, maos: [[.62, .672], [.40, .62]], rm: [.12, .05] },
+  ana: { olhos: [[.448, .892], [.55, .892]], ro: [.028, .008], ninar: 0, maos: [[.05, .47], [.95, .47]], rm: [.08, .06], alvo: 'pai' },
+  carlos: { olhos: [[.437, .919], [.553, .919]], ro: [.03, .008], ninar: 0, maos: [[.07, .45], [.92, .45]], rm: [.09, .06] },
+  paiSofia: { olhos: [[.453, .922], [.563, .922]], ro: [.025, .007], ninar: 0, maos: [[.06, .46], [.92, .46]], rm: [.1, .09] },
 };
 const vivoCartaz = (g, k) => { const C = VIVO_CFG[k], p = g.userData.bb; if (!C || !p) return g; const alt = p.geometry.parameters.height, larg = p.geometry.parameters.width;
   p.geometry.dispose(); p.geometry = new T3.PlaneGeometry(larg, alt, 10, 30);
-  const U = { uT: { value: 0 }, uPerto: { value: 0 }, uOlhar: { value: 0 }, uPisca: { value: 0 } }; g.userData.vivo = { U, k, pisca: 2 + rnd() * 3, perto: 0, olhar: 0 };
+  const U = { uT: { value: 0 }, uPerto: { value: 0 }, uOlhar: { value: 0 }, uPisca: { value: 0 }, uIncl: { value: 0 } }; g.userData.vivo = { U, k, pisca: 2 + rnd() * 3, perto: 0, olhar: 0 };
   const v2 = a => `vec2(${a[0].toFixed(3)}, ${a[1].toFixed(3)})`;
   const m = p.material; m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'uniform float uT; uniform float uPerto;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uT; uniform float uPerto; uniform float uIncl;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { float A = ${alt.toFixed(3)};
-        ${C.ninar ? `float s = sin(uT * 1.6); transformed.x += s * (.035 + .03 * uPerto) * A * smoothstep(.4, .8, uv.y) - s * .012 * A * (1. - smoothstep(.0, .45, uv.y)); transformed.y += abs(s) * .006 * A * smoothstep(.4, .8, uv.y);` : `transformed.y += sin(uT * 1.4) * .004 * A * smoothstep(.45, .8, uv.y);`}
-        ${C.maos.map((h, i) => `{ vec2 d = (uv - ${v2(h)}) / vec2(${C.rm[0].toFixed(3)}, ${C.rm[1].toFixed(3)}); float w = 1. - smoothstep(.0, 1., length(d)); transformed.y += sin(uT * 1.7 + ${(i * 2.1).toFixed(2)}) * .018 * A * uPerto * w; transformed.x += cos(uT * 1.3 + ${(i * 1.7).toFixed(2)}) * .01 * A * uPerto * w; }`).join('\n')}
+        ${C.ninar ? `float s = sin(uT * 1.6); transformed.x += s * (.035 + .03 * uPerto) * A * smoothstep(.4, .8, uv.y) - s * .012 * A * (1. - smoothstep(.0, .45, uv.y)); transformed.y += abs(s) * .006 * A * smoothstep(.4, .8, uv.y);` : `transformed.y += sin(uT * 1.4) * .004 * A * smoothstep(.45, .8, uv.y); transformed.x += uIncl * .06 * A * smoothstep(.45, .97, uv.y) * (1. + .15 * sin(uT * 2.3));`}
+        ${C.maos.map((h, i) => `{ vec2 d = (uv - ${v2(h)}) / vec2(${C.rm[0].toFixed(3)}, ${C.rm[1].toFixed(3)}); float w = 1. - smoothstep(.0, 1., length(d)); transformed.y += (.5 + .5 * sin(uT * 2.2 + ${(i * 2.1).toFixed(2)})) * .04 * A * uPerto * w; transformed.x += sin(uT * 1.6 + ${(i * 1.7).toFixed(2)}) * .014 * A * uPerto * w; }`).join('\n')}
       }`);
     sh.fragmentShader = 'uniform float uOlhar; uniform float uPisca;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
       vec2 uvO = vUv; float tampa = 0.;
@@ -555,9 +557,12 @@ const vivoCartaz = (g, k) => { const C = VIVO_CFG[k], p = g.userData.bb; if (!C 
   m.customProgramCacheKey = () => 'vivo_' + k; m.needsUpdate = true; return g; };
 const vivoTick = (g, v) => { const V = g.userData.vivo, U = V.U, dt = 1 / 60, t = performance.now() / 1000;
   const dJ = Math.hypot(J.x - v.x, J.z - v.z); V.perto += ((dJ < 6 ? 1 : 0) - V.perto) * .04; U.uPerto.value = V.perto; U.uT.value = t;
+  const C = VIVO_CFG[V.k], al = C.alvo === 'pai' && typeof RVM !== 'undefined' && RVM.ent && RVM.ent.pai ? RVM.ent.pai.position : null; // a Ana conversa com o marido quando o JohnJohn chega
   // olhar: para que lado da imagem o JohnJohn está (direita/esquerda de quem olha a foto)
   const r = g.userData.bb.rotation.y + (g.parent === scene ? g.rotation.y : 0), rx = Math.cos(r), rz = -Math.sin(r), lado = clamp(((J.x - v.x) * rx + (J.z - v.z) * rz) / 2.5, -1, 1);
-  V.olhar += ((dJ < 8 ? lado : 0) - V.olhar) * .06; U.uOlhar.value = V.olhar;
+  let alvoOlhar = dJ < 8 ? lado : 0, incl = 0;
+  if (al) { const la = clamp(((al.x - v.x) * rx + (al.z - v.z) * rz) * 1.5, -1, 1); if (dJ < 6) { alvoOlhar = la; incl = la * .9; } }
+  V.olhar += (alvoOlhar - V.olhar) * .06; U.uOlhar.value = V.olhar; V.incl = (V.incl || 0) + (incl - (V.incl || 0)) * .04; U.uIncl.value = V.incl;
   V.pisca -= dt * (1 + V.perto); if (V.pisca < 0) { V.pisca = 2.2 + rnd() * 3.5; V.piscaT = .16; } if (V.piscaT > 0) { V.piscaT -= dt; U.uPisca.value = Math.sin(clamp(1 - V.piscaT / .16, 0, 1) * Math.PI); } else U.uPisca.value = 0; };
 const viraCartazes = () => { const cp = cam.position, v = viraCartazes.v || (viraCartazes.v = new T3.Vector3()); for (const g of BILL) { if (!g.visible || !g.parent) continue; g.getWorldPosition(v); g.userData.bb.rotation.y = Math.atan2(cp.x - v.x, cp.z - v.z) - (g.parent === scene ? g.rotation.y : 0); if (g.userData.vivo) vivoTick(g, v);
     if (g.userData.fogo) { // chama viva: cresce, encolhe e balança devagar, cada fogueira no seu ritmo
@@ -2242,8 +2247,8 @@ const RV_SITES = [];
 const montarRVMissoes = () => {
   const E = RVM.ent = {}, H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
   // família do bebê no quiosque (Ana, enfermeira, e Carlos, mecânico)
-  E.mae = cartaz('ana', 1.65); E.mae.position.set(U(6.8), H + .03, V(-2.5)); scene.add(E.mae); colisores.push({ x: U(6.8), z: V(-2.5), r: .3 });
-  E.pai = cartaz('carlos', 1.78); E.pai.position.set(U(7.5), H + .03, V(-1.7)); scene.add(E.pai); colisores.push({ x: U(7.5), z: V(-1.7), r: .3 });
+  E.mae = vivoCartaz(cartaz('ana', 1.65), 'ana'); E.mae.position.set(U(6.8), H + .03, V(-2.5)); scene.add(E.mae); colisores.push({ x: U(6.8), z: V(-2.5), r: .3 });
+  E.pai = vivoCartaz(cartaz('carlos', 1.78), 'carlos'); E.pai.position.set(U(7.5), H + .03, V(-1.7)); scene.add(E.pai); colisores.push({ x: U(7.5), z: V(-1.7), r: .3 });
   E.bebe = cartaz('luna', .55); E.bebe.visible = false; scene.add(E.bebe);
   // família do trailer (Sofia e o pai)
   const s1 = RV_SITES[1]; if (s1) { const sx = s1.mesa[0] + 1.3, sz = s1.mesa[1] + 1, px = s1.mesa[0] - 1.3, pz = s1.mesa[1] + 1.1; E.sofia = vivoCartaz(cartaz('sofia', 1.2), 'sofia'); E.sofia.position.set(sx, hgt(sx, sz), sz); scene.add(E.sofia); E.paiSofia = vivoCartaz(cartaz('paiSofia', 1.8), 'paiSofia'); E.paiSofia.position.set(px, hgt(px, pz), pz); scene.add(E.paiSofia); colisores.push({ x: sx, z: sz, r: .25 }, { x: px, z: pz, r: .3 }); }
