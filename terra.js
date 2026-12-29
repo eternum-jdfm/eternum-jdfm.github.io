@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.22.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.24.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 const TEXR = k => (window.ETERNUM_TEX && window.ETERNUM_TEX[k]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=';
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
@@ -73,6 +73,7 @@ const texPelo = (a, b) => canv(256, 256, (g, w, h) => {
 });
 // texturas reais do Gemini enviadas pelo autor: G-X5 madeira, G-X6 tecido, G-X7 vime, G-X8 casca, G-X9 pedra
 const IMG_REAL = { madeira: TEXR('t0'), tecido: TEXR('t1'), vime: TEXR('t2'), casca: TEXR('t3'), pedra: TEXR('t4') };
+Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26')});
 Object.assign(IMG_REAL, { dente: TEXR('t5'), dente_a: TEXR('t6') });
 Object.assign(IMG_REAL, {"asfalto": TEXR('t7'), "concreto": TEXR('t8'), "janela": TEXR('t9'), "porta": TEXR('t10'), "pinheiro": TEXR('t11'), "folhas": TEXR('t12'), "telhado": TEXR('t13'), "azulejo": TEXR('t14'), "piso": TEXR('t15'), "borda": TEXR('t16'), "palha": TEXR('t17'), "classA": TEXR('t18'), "classA_a": TEXR('t19'), "classC": TEXR('t20'), "classC_a": TEXR('t21'), "trailer": TEXR('t22'), "trailer_a": TEXR('t23'), "pickup": TEXR('t24'), "pickup_a": TEXR('t25')});
 const texReal = (k, rx = 1, ry = 1) => { const t = new T3.TextureLoader().load(IMG_REAL[k]); t.encoding = T3.sRGBEncoding; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
@@ -337,10 +338,11 @@ const montarCena = () => {
     uniforms: { sol: { value: new T3.Vector3(.55, .38, -.74).normalize() } },
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform vec3 sol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(' + (FF ? DF.ceu[0] + ',' + DF.ceu[1] : NI ? 'vec3(.16,.06,.18),vec3(.02,.0,.05)' : FO ? 'vec3(.55,.18,.06),vec3(.08,.02,.02)' : TN ? 'vec3(.35,.12,.45),vec3(.03,.0,.08)' : OR ? 'vec3(.96,.68,.55),vec3(.40,.24,.52)' : VE ? 'vec3(.62,.68,.92),vec3(.06,.08,.24)' : UM ? 'vec3(.10,.07,.16),vec3(.02,.01,.05)' : AU ? 'vec3(.98,.78,.55),vec3(.22,.20,.48)' : CR ? 'vec3(.98,.88,.66),vec3(.26,.38,.74)' : LI ? 'vec3(.30,.12,.08),vec3(.02,.01,.05)' : QU ? 'vec3(.80,.88,.98),vec3(.36,.50,.80)' : CO ? 'vec3(.92,.9,.7),vec3(.38,.62,.92)' : 'vec3(.80,.86,.92),vec3(.30,.52,.86)') + ',pow(h,.55));float s=max(dot(vP,sol),0.);c+=vec3(1.,.82,.55)*pow(s,40.)*.9+vec3(1.,.7,.45)*pow(s,6.)*.25;c=mix(c,' + (FF ? DF.hor : NI ? 'vec3(.22,.08,.2)' : FO ? 'vec3(.6,.25,.1)' : TN ? 'vec3(.4,.15,.5)' : OR ? 'vec3(.92,.64,.52)' : VE ? 'vec3(.55,.62,.85)' : UM ? 'vec3(.08,.06,.13)' : AU ? 'vec3(.95,.72,.52)' : CR ? 'vec3(.9,.82,.6)' : LI ? 'vec3(.25,.1,.08)' : QU ? 'vec3(.88,.94,1.0)' : CO ? 'vec3(.85,.88,.68)' : 'vec3(.74,.82,.9)') + ',pow(1.-h,8.)*.6);gl_FragColor=vec4(c,1.);}' });
-  scene.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), ceuMat));
+  const ceuM = new T3.Mesh(new T3.SphereGeometry(700, 32, 16), ceuMat); scene.add(ceuM);
   // reflexo do céu em todos os materiais (metal, vidro, água e o resto, de leve)
   try { const pm = new T3.PMREMGenerator(renderer), es = new T3.Scene(), cm = ceuMat.clone(); cm.fragmentShader = ceuMat.fragmentShader.replace(/}\s*$/, '\n#include <encodings_fragment>\n}'); es.add(new T3.Mesh(new T3.SphereGeometry(700, 32, 16), cm)); scene.environment = pm.fromScene(es, 0, .1, 900).texture; pm.dispose(); cm.dispose(); } catch (e) {}
   hemi = new T3.HemisphereLight(FF ? DF.hemi : NI ? 0x6a4a9a : FO ? 0xffa070 : TN ? 0xb48cff : OR ? 0xffd2c0 : VE ? 0xcfd8ff : UM ? 0x6a6aa8 : AU ? 0xffe0c0 : CR ? 0xfff0d0 : LI ? 0xffb0a0 : QU ? 0xe8f4ff : CO ? 0xfff0c0 : 0xcfe6ff, FF ? DF.chaoH : NI ? 0x0a0812 : FO ? 0x2a1008 : TN ? 0x100818 : OR ? 0x3a2050 : VE ? 0x202838 : UM ? 0x0a0812 : 0x3a4a22, (UM || NI) ? .5 : .9); scene.add(hemi); if (scene.environment) hemi.intensity *= .6; // o reflexo do céu já ilumina
+  if (MUNDO === 'terra' && IMG_REAL.ceu360) try { ceuTerra(ceuM); } catch (e) {}
   sol = new T3.DirectionalLight(FF ? DF.sol : NI ? 0xb08aff : FO ? 0xff9a5a : TN ? 0xd0a0ff : OR ? 0xffc9a0 : VE ? 0xe0e8ff : UM ? 0x9fb0ff : AU ? 0xffd0a0 : CR ? 0xfff0d8 : LI ? 0xff9060 : QU ? 0xffffff : CO ? 0xfff0c8 : 0xfff0d8, FF ? DF.solI : (UM || NI) ? .7 : TN ? 1.3 : 2.1); sol.position.set(55, 38, -74); sol.castShadow = true;
   sol.shadow.mapSize.set(LEVE ? 1024 : 2048, LEVE ? 1024 : 2048); const sc = sol.shadow.camera; sc.left = sc.bottom = -38; sc.right = sc.top = 38; sc.near = 1; sc.far = 220; sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
   scene.add(sol); scene.add(sol.target);
@@ -441,25 +443,63 @@ const VEIC = {
 };
 const RVTEX = {};
 const texRV = k => RVTEX[k] || (RVTEX[k] = (() => { const t = new T3.TextureLoader().load(IMG_REAL[k]); if (!k.endsWith('_a')) t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; })());
+// ---- frente e traseira (para-brisa, faróis, grade, lanternas): as fotos são só de lado ----
+const texParteRV = k => texParteRV.c[k] || (texParteRV.c[k] = canv(256, 256, (g, w, h) => {
+  const corpo = c => { g.fillStyle = c; g.fillRect(0, 0, w, h); };
+  const vid = (x0, y0, x1, y1, raio) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#13202b'); gr.addColorStop(1, '#3d5468'); g.fillStyle = gr; g.beginPath(); g.moveTo(x0 + raio, y0); g.lineTo(x1 - raio, y0); g.quadraticCurveTo(x1, y0, x1, y0 + raio); g.lineTo(x1, y1); g.lineTo(x0, y1); g.lineTo(x0, y0 + raio); g.quadraticCurveTo(x0, y0, x0 + raio, y0); g.fill(); g.strokeStyle = '#0b0b0b'; g.lineWidth = 6; g.stroke(); g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(x0 + 20, y1 - 6); g.lineTo(x0 + 60, y0 + 6); g.lineTo(x0 + 90, y0 + 6); g.lineTo(x0 + 50, y1 - 6); g.fill(); };
+  const farois = y => [[18, y], [w - 74, y]].forEach(([x, yy]) => { const gr = g.createRadialGradient(x + 28, yy + 12, 2, x + 28, yy + 12, 30); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#a9bccb'); g.fillStyle = gr; g.fillRect(x, yy, 56, 24); g.strokeStyle = '#3a3f45'; g.lineWidth = 4; g.strokeRect(x, yy, 56, 24); g.fillStyle = '#ffa526'; g.fillRect(x < w / 2 ? x : x + 40, yy + 28, 16, 8); });
+  const grade = (y0, y1) => { g.fillStyle = '#1f2226'; g.fillRect(84, y0, w - 168, y1 - y0); g.fillStyle = '#b9c0c7'; for (let y = y0 + 5; y < y1 - 2; y += 9) g.fillRect(88, y, w - 176, 3); g.strokeStyle = '#d0d5da'; g.lineWidth = 4; g.strokeRect(84, y0, w - 168, y1 - y0); };
+  const lant = (y, hh) => { g.fillStyle = '#b3121b'; g.fillRect(10, y, 30, hh); g.fillRect(w - 40, y, 30, hh); g.fillStyle = '#ffa526'; g.fillRect(10, y + hh, 30, 10); g.fillRect(w - 40, y + hh, 30, 10); };
+  const para = y => { g.fillStyle = '#2b2e33'; g.fillRect(0, y, w, h - y); g.fillStyle = '#ececec'; g.fillRect(98, y + 6, 60, 20); g.fillStyle = '#222'; g.font = 'bold 14px sans-serif'; g.textAlign = 'center'; g.fillText('ETERNUM', 128, y + 21); };
+  if (k === 'fA') { corpo('#e9e7e1'); vid(12, 14, w - 12, 150, 26); g.fillStyle = '#8b9097'; g.fillRect(0, 154, w, 12); farois(176); grade(172, 220); para(230); }
+  else if (k === 'fC') { corpo('#efefeb'); g.fillStyle = '#26313c'; g.fillRect(64, 30, w - 128, 40); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(64, 30, w - 128, 40); g.fillStyle = '#c9ccd0'; g.fillRect(0, 118, w, 6); vid(14, 132, w - 14, 250, 14); }
+  else if (k === 'fT') { corpo('#e8e8e4'); for (let y = 0; y < h; y += 11) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(0, y, w, 3); } g.fillStyle = '#26313c'; g.fillRect(40, 46, w - 80, 56); g.strokeStyle = '#111'; g.lineWidth = 5; g.strokeRect(40, 46, w - 80, 56); g.fillStyle = '#1e2124'; g.fillRect(60, 176, w - 120, 58); g.fillStyle = '#ffa526'; g.fillRect(16, 150, 16, 12); g.fillRect(w - 32, 150, 16, 12); }
+  else if (k === 'grade') { corpo('#f1f1ed'); farois(40); grade(38, 120); para(150); }
+  else if (k === 'parabrisa') { corpo('#f1f1ed'); vid(10, 10, w - 10, h - 30, 18); }
+  else if (k === 'vidroT') { corpo('#f1f1ed'); vid(26, 30, w - 26, h - 40, 10); }
+  else if (k === 'tP') { corpo('#f1f1ed'); g.fillStyle = '#d9d9d4'; g.fillRect(20, 30, w - 40, 6); lant(30, 110); g.fillStyle = '#9aa0a6'; g.fillRect(96, 70, 64, 10); para(170); }
+  else if (k === 'tA') { corpo('#9aa0a6'); g.fillStyle = '#26313c'; g.fillRect(50, 36, w - 100, 52); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(50, 36, w - 100, 52); g.fillStyle = '#3a3f45'; for (let y = 20; y < 200; y += 22) g.fillRect(w - 30, y, 18, 4); g.fillRect(w - 32, 20, 4, 190); g.fillRect(w - 14, 20, 4, 190); lant(140, 60); para(226); }
+  else { corpo('#ececE8'.toLowerCase()); g.fillStyle = '#26313c'; g.fillRect(60, 40, w - 120, 46); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(60, 40, w - 120, 46); g.fillStyle = '#3a3f45'; for (let y = 20; y < 200; y += 22) g.fillRect(w - 30, y, 18, 4); g.fillRect(w - 32, 20, 4, 190); g.fillRect(w - 14, 20, 4, 190); lant(140, 60); para(226); } }));
+texParteRV.c = {};
+// caixas internas de cada veículo: [início, fim] ao longo do comprimento (0 = traseira, 1 = frente) e [baixo, alto] da altura, frente e traseira
+const PARTES_RV = {
+  classA: [[.005, .995, .2, .96, 'fA', 'tA']],
+  classC: [[.0, .80, .24, .95, 'fC', 't'], [.80, .985, .24, .5, 'grade', null]],
+  trailer: [[.02, .90, .28, .97, 'fT', 't']],
+  pickup: [[.01, .99, .22, .6, 'grade', 'tP'], [.33, .70, .6, .95, 'parabrisa', 'vidroT']],
+};
+// sombra com o recorte certo (sem isso a sombra de um recorte vira um retângulo)
+const sombraRecorte = (m, alpha) => { m.customDepthMaterial = new T3.MeshDepthMaterial({ depthPacking: T3.RGBADepthPacking, alphaMap: alpha, alphaTest: .5 }); };
+// duas faces laterais (foto de lado), uma espelhada, sem brigar com o miolo (z-fighting = "tremer")
+const ladoDuplo = (k, L, H, W, g) => { const al = IMG_REAL[k + '_a'] ? texRV(k + '_a') : null, lado = new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .45, metalness: .05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  [1, -1].forEach(s => { const p = malha(new T3.PlaneGeometry(L, H), lado, 0, H / 2, s * W / 2, g); p.scale.x = s; if (al) sombraRecorte(p, al); }); };
 const veiculo = (tipo, x, z, ang) => {
   const d = VEIC[tipo], g = new T3.Group(), y = hgt(x, z);
-  const lado = new T3.MeshStandardMaterial({ map: texRV(tipo), alphaMap: texRV(tipo + '_a'), alphaTest: .5, side: T3.DoubleSide, roughness: .42, metalness: .08 });
-  [1, -1].forEach(s => { const p = malha(new T3.PlaneGeometry(d.L, d.H), lado, 0, d.H / 2, s * d.W / 2, g); p.scale.x = s; p.castShadow = false; });
-  const corpo = malha(new T3.BoxGeometry(d.L * .9, d.H * (d.b1 - d.b0), d.W - .08), mat(0xeeeeea, { roughness: .45 }), 0, d.H * (d.b0 + d.b1) / 2, 0, g);
-  if (tipo === 'trailer') corpo.position.x = -d.L * .03;
+  ladoDuplo(tipo, d.L, d.H, d.W, g);
+  const teto = mat(0xdedfdb, { roughness: .6 }), lat = mat(0xe4e4e0, { roughness: .5 });
+  PARTES_RV[tipo].forEach(([t0, t1, y0, y1, fr, tr]) => { const mF = fr ? new T3.MeshStandardMaterial({ map: texParteRV(fr), roughness: .35, metalness: .08 }) : lat, mT = tr ? new T3.MeshStandardMaterial({ map: texParteRV(tr), roughness: .45 }) : lat;
+    const b = malha(new T3.BoxGeometry(d.L * (t1 - t0), d.H * (y1 - y0), d.W - .32), [mF, mT, teto, lat, lat, lat], d.L * ((t0 + t1) / 2 - .5), d.H * (y0 + y1) / 2, 0, g); b.castShadow = true; });
   g.position.set(x, y, z); g.rotation.y = ang; scene.add(g);
   const n = Math.ceil(d.L / 1.8), cx = Math.cos(ang), cz = -Math.sin(ang);
   for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; colisores.push({ x: x + cx * t * d.L, z: z + cz * t * d.L, r: d.W / 2 }); }
   return g;
 };
+// ---- recortes que sempre viram para a câmera (pessoas, postes, guarda-sóis, extintor) ----
+const G2INFO = {"ana": 0.4473, "carlos": 0.3574, "sofia": 0.3359, "paiSofia": 0.3555, "walter": 0.3574, "luna": 0.5938, "extintor": 0.4727, "poste": 0.1895, "guardasol": 1.0199, "urso": 1.8713, "espreg": 2.0447, "caixaGP": 0.8269, "fogo": 0.862, "montes": 7.6418};
+const BILL = [];
+const cartaz = (k, alt, o = {}) => { const ar = G2INFO[k] || 1, g = new T3.Group(), al = IMG_REAL[k + '_a'] ? texRV(k + '_a') : null;
+  const m = o.aditivo ? new T3.MeshBasicMaterial({ map: texRV(k), transparent: true, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }) : new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .8 });
+  const p = new T3.Mesh(new T3.PlaneGeometry(alt * ar, alt), m); p.position.y = alt / 2; p.receiveShadow = false; p.castShadow = !o.aditivo; if (al && !o.aditivo) sombraRecorte(p, al); g.add(p); g.userData.bb = p; BILL.push(g); return g; };
+const viraCartazes = () => { const cp = cam.position, v = viraCartazes.v || (viraCartazes.v = new T3.Vector3()); for (const g of BILL) { if (!g.visible || !g.parent) continue; g.getWorldPosition(v); g.userData.bb.rotation.y = Math.atan2(cp.x - v.x, cp.z - v.z) - (g.parent === scene ? g.rotation.y : 0); } };
 // faixa que acompanha o terreno (estradas, linhas)
+const densifica = (pts, passo) => { const o = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo)); for (let k = 0; k < n; k++) o.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); } o.push(pts[pts.length - 1]); return o; };
 const faixa = (pts, larg, material, dy, rep, fechada) => {
-  const P = fechada ? [...pts, pts[0]] : pts, pos = [], uv = [], idx = []; let s = 0;
+  const P = densifica(fechada ? [...pts, pts[0]] : pts, 1), pos = [], uv = [], idx = []; let s = 0;
   for (let i = 0; i < P.length; i++) {
     const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
     if (i > 0) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
-    [-1, 1].forEach((k, j) => { const x = P[i][0] - tz * k * larg / 2, z = P[i][1] + tx * k * larg / 2; pos.push(x, hgt(x, z) + dy, z); uv.push(j * larg / rep, s / rep); });
-    if (i > 0) { const o = (i - 1) * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+    [-1, 0, 1].forEach((k, j) => { const x = P[i][0] - tz * k * larg / 2, z = P[i][1] + tx * k * larg / 2; pos.push(x, hgt(x, z) + dy, z); uv.push(j * .5 * larg / rep, s / rep); });
+    if (i > 0) { const o = (i - 1) * 3; for (let q = 0; q < 2; q++) idx.push(o + q, o + q + 1, o + q + 3, o + q + 1, o + q + 4, o + q + 3); }
   }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new T3.Mesh(geo, material); m.receiveShadow = true; scene.add(m); return m;
@@ -467,16 +507,16 @@ const faixa = (pts, larg, material, dy, rep, fechada) => {
 const texRep = (k, rx, ry) => { const t = texReal(k, rx, ry); return t; };
 const RVPORTAO = { trancado: false };
 const montarRVPark = () => {
-  RV_SITES.length = 0;
+  RV_SITES.length = 0; BILL.length = 0; anim.push(viraCartazes);
   const H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
-  const asf = new T3.MeshStandardMaterial({ map: texRep('asfalto', 1, 1), roughness: .92, polygonOffset: true, polygonOffsetFactor: -2 });
-  const conc = new T3.MeshStandardMaterial({ map: texRep('concreto', 3, 2), color: 0xb9b8b2, roughness: .85, polygonOffset: true, polygonOffsetFactor: -3 });
+  const asf = new T3.MeshStandardMaterial({ map: texRep('asfalto', 1, 1), roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  const conc = new T3.MeshStandardMaterial({ map: texRep('concreto', 3, 2), color: 0xb9b8b2, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   // estrada em anel e acesso até a trilha das cabanas
   const A = 24, B = 17, anel = []; for (let i = 0; i < 64; i++) { const t = i / 64 * Math.PI * 2; anel.push([U(Math.cos(t) * A), V(Math.sin(t) * B)]); }
   faixa(anel, 6, asf, .06, 4, true);
   faixa(RV_ACESSO, 5, asf, .07, 4, false);
   // faixa central tracejada amarela
-  const tinta = new T3.MeshStandardMaterial({ color: 0xe8c547, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4 });
+  const tinta = new T3.MeshStandardMaterial({ color: 0xe8c547, roughness: .7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
   for (let i = 0; i < 64; i += 2) { const t0 = i / 64 * Math.PI * 2, t1 = (i + .9) / 64 * Math.PI * 2; faixa([[U(Math.cos(t0) * A), V(Math.sin(t0) * B)], [U(Math.cos(t1) * A), V(Math.sin(t1) * B)]], .14, tinta, .075, 1, false); }
   // vagas: Classe A, trailer + caminhonete, Classe C (F-250), alternados
   const ciclo = ['classA', 'trailer', 'classC'], pedraM = matReal('pedra', 1, 1), cascaM = matReal('casca', 1, 1);
@@ -487,7 +527,7 @@ const montarRVPark = () => {
     const ang = Math.atan2(-tz, tx), px = U(ex * A) + ox * 7.2, pz = V(ez * B) + oz * 7.2;
     const tipo = ciclo[k % 3], larg = tipo === 'trailer' ? 9.4 : 6, desl = (larg - 6) / 2;
     const pg = new T3.Group(), pad = malha(new T3.PlaneGeometry(13, larg), conc, 0, 0, 0, pg); pad.rotation.x = -Math.PI / 2; pad.castShadow = false;
-    pg.position.set(px + ox * desl, H + .05, pz + oz * desl); pg.rotation.y = ang; scene.add(pg);
+    pg.position.set(px + ox * desl, H + .035, pz + oz * desl); pg.rotation.y = ang; scene.add(pg);
     veiculo(tipo, px, pz, ang);
     if (tipo === 'trailer') veiculo('pickup', px + ox * 3.5 + tx * 1.2, pz + oz * 3.5 + tz * 1.2, ang);
     // mesa de piquenique e fogueira de pedras ao lado da vaga
@@ -498,6 +538,7 @@ const montarRVPark = () => {
     const gx = fx + tx * 3.6, gz = fz + tz * 3.6, fog = new T3.Group();
     for (let i = 0; i < 9; i++) malha(new T3.DodecahedronGeometry(.2), pedraM, Math.cos(i / 9 * 6.28) * .6, .1, Math.sin(i / 9 * 6.28) * .6, fog);
     [0, 1.1].forEach(a => { const l = malha(new T3.CylinderGeometry(.07, .07, .8, 6), cascaM, 0, .14, 0, fog); l.rotation.set(Math.PI / 2, 0, a); });
+    const ch = cartaz('fogo', .9, { aditivo: true }); ch.position.y = .05; fog.add(ch); ch.userData.fogo = 1;
     fog.position.set(gx, hgt(gx, gz), gz); scene.add(fog); colisores.push({ x: gx, z: gz, r: .7 });
     const d = VEIC[tipo], porta = [px - ox * (d.W / 2 + 1.1) + tx * d.L * .12, pz - oz * (d.W / 2 + 1.1) + tz * d.L * .12];
     const pneus = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [px + tx * d.L * .3 * a + ox * (d.W / 2 + .35) * b, pz + tz * d.L * .3 * a + oz * (d.W / 2 + .35) * b]);
@@ -539,17 +580,16 @@ const montarRVPark = () => {
   const teto = malha(new T3.ConeGeometry(2.2, 1.4, 12, 1), matReal('palha', 5, 1, { roughness: 1 }), 0, 3.15, 0, qui);
   malha(new T3.BoxGeometry(1.9, .95, .5), mad, 0, .48, .55, qui); malha(new T3.BoxGeometry(2.1, .07, .7), mad, 0, .98, .55, qui);
   qui.position.set(kx, H + .03, kz); scene.add(qui); colisores.push({ x: kx, z: kz + .55, r: .9 });
-  // espreguiçadeiras e guarda-sóis de tecido azul
-  const lona = matReal('tecido', 2, 2, { side: T3.DoubleSide, roughness: 1 }), branco = mat(0xf1ede4, { roughness: .6 });
+  // espreguiçadeiras (foto de lado nas duas faces + assento) e guarda-sóis
+  const branco = mat(0xf3f1ec, { roughness: .6 });
   for (let i = 0; i < 4; i++) {
     const x = U(-4.5 + i * 3), z = V(4.9), e = new T3.Group();
-    malha(new T3.BoxGeometry(.65, .08, 1.3), branco, 0, .32, .15, e); const enc = malha(new T3.BoxGeometry(.65, .08, .7), branco, 0, .55, -.65, e); enc.rotation.x = -.7;
-    [[-.28, .7], [.28, .7], [-.28, -.4], [.28, -.4]].forEach(([a, b]) => malha(new T3.BoxGeometry(.05, .3, .05), branco, a, .15, b, e));
-    e.position.set(x, H + .03, z); scene.add(e); colisores.push({ x, z, r: .55 });
-    if (i % 2 === 0) { const gs = new T3.Group(); malha(new T3.CylinderGeometry(.03, .03, 2.3, 6), branco, 0, 1.15, 0, gs); malha(new T3.ConeGeometry(1.4, .45, 10, 1, true), lona, 0, 2.3, 0, gs); gs.position.set(x + 1.5, H + .03, z + .3); scene.add(gs); }
+    ladoDuplo('espreg', 1.95, 1.95 / (G2INFO.espreg || 2.04), .66, e); malha(new T3.BoxGeometry(1.2, .07, .5), branco, .25, .44, 0, e);
+    e.position.set(x, H + .03, z); e.rotation.y = Math.PI / 2; scene.add(e); colisores.push({ x, z, r: .55 });
+    if (i % 2 === 0) { const gs = cartaz('guardasol', 2.7); gs.position.set(x + 1.5, H + .03, z + .2); scene.add(gs); colisores.push({ x: x + 1.5, z: z + .2, r: .15 }); }
   }
   // postes de luz em volta do anel
-  for (let i = 0; i < 6; i++) { const t = i / 6 * 6.28 + .26, x = U(Math.cos(t) * (A - 4.2)), z = V(Math.sin(t) * (B - 4.2)); scene.add(malha(new T3.CylinderGeometry(.06, .09, 4, 8), mat(0x2a2d31, { metalness: .5 }), x, H + 2, z)); scene.add(malha(new T3.SphereGeometry(.22, 10, 8), brilho(0xffe2a8, 1.1), x, H + 4.05, z)); colisores.push({ x, z, r: .2 }); }
+  for (let i = 0; i < 6; i++) { const t = i / 6 * 6.28 + .26, x = U(Math.cos(t) * (A - 4.2)), z = V(Math.sin(t) * (B - 4.2)), p = cartaz('poste', 4.4); p.position.set(x, H, z); scene.add(p); colisores.push({ x, z, r: .2 }); }
   // placa de boas-vindas na entrada
   const px = 36.5, pz = -19.5, placa = new T3.Group();
   const tx = canv(512, 192, (g, w, h) => { g.fillStyle = '#5b3a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2d1c10'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#f6e3b4'; g.textAlign = 'center'; g.font = 'bold 64px Georgia, serif'; g.fillText('ETERNUM', w / 2, 78); g.font = 'bold 40px Georgia, serif'; g.fillText('RV PARK · Bem-vindos!', w / 2, 140); });
@@ -559,6 +599,124 @@ const montarRVPark = () => {
   try { montarRVMissoes(); } catch (e) { console.warn('RV missões', e); }
 };
 
+// ================= A PASSAGEM SECRETA DA CAVERNA (surpresa para os jogadores) =================
+// Atrás da cúpula de pedra há 3 runas escondidas. Acendê-las na ordem do enigma (Sol, Lua, Estrela) faz a pedra rolar
+// e abre uma escada. Lá embaixo fica a Câmara dos Relojoeiros: piso da memória que desaba, baú, estátua dourada do K7,
+// mural com uma mensagem do criador e um presente de verdade (uma habilidade da lojinha liberada de graça).
+const SEC = { y: 260, ent: {}, ordem: [], abrindo: 0, mostra: 0, cai: 0, msgT: 0 };
+const secS = () => S.secreto || (S.secreto = { aberta: 0, bau: 0, estatua: 0, presente: 0, cruzou: 0 });
+const SEC_RUNAS = [['☀️', 'Sol', Math.PI + .75], ['🌙', 'Lua', Math.PI], ['⭐', 'Estrela', Math.PI - .75]]; // posições atrás da cúpula
+const texRunaSec = (s, aceso) => canv(128, 128, (g, w, h) => { g.fillStyle = aceso ? '#2a2310' : '#3c3a35'; g.fillRect(0, 0, w, h); g.font = '72px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = aceso ? 1 : .28; if (aceso) { g.shadowColor = '#ffd27a'; g.shadowBlur = 24; } g.fillText(s, w / 2, h / 2 + 4); });
+const texMural = () => canv(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a1d12'); gr.addColorStop(1, '#120c07'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#c9a227'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28); emblema(g, w / 2, 150, 90, '#1c1408', '#f2c230');
+  g.fillStyle = '#ffe9b0'; g.textAlign = 'center'; g.font = 'bold 44px Georgia, serif'; g.fillText('CÂMARA DOS RELOJOEIROS', w / 2, 300);
+  g.font = 'italic 28px Georgia, serif'; g.fillText('“Quem chega até aqui não segue mapas. Segue a curiosidade.”', w / 2, 360);
+  g.font = '24px Georgia, serif'; g.fillStyle = '#d9c08a'; g.fillText('Você é um dos poucos. Obrigado por explorar o ETERNUM.', w / 2, 410); g.font = 'italic 22px Georgia, serif'; g.fillText('— João Daniel F. Moura', w / 2, 455); });
+const texEnigma = () => canv(512, 256, (g, w, h) => { g.fillStyle = '#4a4740'; g.fillRect(0, 0, w, h); g.globalAlpha = .25; for (let i = 0; i < 300; i++) { g.fillStyle = rnd() < .5 ? '#2a2824' : '#6a665e'; g.fillRect(rnd() * w, rnd() * h, 3, 3); } g.globalAlpha = 1;
+  g.fillStyle = '#e8dcc0'; g.textAlign = 'center'; g.font = 'bold 26px Georgia, serif'; g.fillText('Três luzes dormem atrás de mim.', w / 2, 70); g.font = '24px Georgia, serif'; g.fillText('Acorde-as como passa o dia:', w / 2, 120); g.fillText('o que nasce, o que vigia, o que guia.', w / 2, 160); g.font = 'italic 18px Georgia, serif'; g.fillStyle = '#b9ab8a'; g.fillText('(toque as runas na ordem certa)', w / 2, 210); });
+const montarSecreto = () => {
+  const E = SEC.ent = {}, cb = hgt(CAV.x, CAV.z);
+  // plaquinha do enigma, ao lado da porta da caverna
+  const px = CAV.x + 4.6, pz = CAV.z + CAV.r + 1.2, pl = new T3.Group(); malha(new T3.BoxGeometry(1.5, .9, .14), matReal('pedra', 1, 1), 0, .75, 0, pl); const ft = malha(new T3.PlaneGeometry(1.4, .7), new T3.MeshStandardMaterial({ map: texEnigma(), roughness: .9 }), 0, .78, .08, pl); ft.castShadow = false;
+  pl.position.set(px, hgt(px, pz), pz); pl.rotation.y = -.3; scene.add(pl); E.placa = [px, pz]; colisores.push({ x: px, z: pz, r: .6 });
+  // runas nas pedras atrás da cúpula
+  E.runas = SEC_RUNAS.map(([s, nome, a], i) => { const x = CAV.x + Math.sin(a) * (CAV.r + 2.6), z = CAV.z + Math.cos(a) * (CAV.r + 2.6), g = new T3.Group();
+    malha(new T3.BoxGeometry(1, 1.5, .7), matReal('pedra', 1, 1), 0, .75, 0, g); const m = new T3.MeshStandardMaterial({ map: texRunaSec(s, false), emissive: 0xffd27a, emissiveIntensity: 0, roughness: .8 }); const pf = malha(new T3.PlaneGeometry(.7, .7), m, 0, .95, .36, g); pf.castShadow = false;
+    g.position.set(x, hgt(x, z), z); g.rotation.y = a; scene.add(g); colisores.push({ x, z, r: .7 }); return { x, z, s, nome, m, aceso: false }; });
+  // a pedra que rola e a escada escondida
+  const hx = CAV.x, hz = CAV.z - CAV.r - 5.2; E.hatch = [hx, hz];
+  E.buraco = new T3.Group(); const bur = malha(new T3.CircleGeometry(1.1, 24), new T3.MeshBasicMaterial({ color: 0x050403 }), 0, .04, 0, E.buraco); bur.rotation.x = -Math.PI / 2; bur.castShadow = false;
+  const anel = malha(new T3.TorusGeometry(1.15, .07, 8, 32), brilho(0xffd27a, 1.6), 0, .06, 0, E.buraco); anel.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 4; i++) { const d = malha(new T3.BoxGeometry(1.2, .08, .3), matReal('pedra', 1, 1), 0, -.15 - i * .18, .6 - i * .32, E.buraco); d.castShadow = false; }
+  E.buraco.position.set(hx, hgt(hx, hz), hz); E.buraco.visible = false; scene.add(E.buraco);
+  E.pedra = malha(new T3.DodecahedronGeometry(1.25, 0), matReal('pedra', 1, 1, { flatShading: true }), hx, hgt(hx, hz) + .8, hz); scene.add(E.pedra); E.pedraCol = { x: hx, z: hz, r: 1.2 }; colisores.push(E.pedraCol);
+  // ---- a câmara (bem alto no céu, fechada; ninguém vê de baixo por causa da névoa) ----
+  const Y = SEC.y, C = new T3.Group(); C.position.set(hx, Y, hz); scene.add(C); E.C = C; const W = 7, D = 13;
+  const pedraM = matReal('pedra', 4, 6, { roughness: .95 }), madM = matReal('madeira', 2, 2);
+  malha(new T3.BoxGeometry(W * 2, .4, D * 2), pedraM, 0, -.2, 0, C).castShadow = false;
+  caixas.push({ x: hx, z: hz, w: W * 2, d: D * 2, rot: 0, topo: Y });
+  // paredes e teto só aparecem por dentro: a câmera atrás do JohnJohn nunca fica presa atrás de uma parede
+  const teto = malha(new T3.PlaneGeometry(W * 2, D * 2), pedraM, 0, 5.2, 0, C); teto.rotation.x = Math.PI / 2; teto.castShadow = false;
+  const col = (x, z, w, d) => { const n = Math.ceil(Math.max(w, d) / .5); for (let i = 0; i <= n; i++) { const t = i / n - .5; colisores.push({ x: hx + x + (w > d ? t * w : 0), z: hz + z + (w > d ? 0 : t * d), r: .35, base: Y }); } };
+  const parede = (x, z, comp, ry) => { const m = malha(new T3.PlaneGeometry(comp, 5.2), pedraM, x, 2.6, z, C); m.rotation.y = ry; m.castShadow = false; m.receiveShadow = false; };
+  parede(-W, 0, D * 2, Math.PI / 2); parede(W, 0, D * 2, -Math.PI / 2); parede(0, -D, W * 2, 0); parede(0, D, W * 2, Math.PI);
+  col(-W, 0, .4, D * 2); col(W, 0, .4, D * 2); col(0, -D, W * 2, .4); col(0, D, W * 2, .4);
+  [-3.2, 3.2].forEach(x => { const m = malha(new T3.BoxGeometry(.4, 1.1, 12), pedraM, x, .55, 1, C); m.castShadow = false; col(x, 1, .4, 12); }); // mureta do corredor do piso da memória
+  // tochas
+  [[-6.6, 9], [6.6, 9], [-6.6, -9], [6.6, -9], [-2.9, 4], [2.9, -3]].forEach(([x, z]) => { malha(new T3.CylinderGeometry(.06, .08, .7, 6), mat(0x3a2a1a), x, 2.4, z, C); const f = malha(new T3.ConeGeometry(.16, .4, 8), brilho(0xff9a2a, 2.4), x, 2.95, z, C); f.castShadow = false; });
+  // piso da memória: 3 colunas × 6 fileiras; só um caminho aguenta
+  E.ladrilhos = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) { const m = new T3.MeshStandardMaterial({ color: 0x6d6a62, roughness: .7, emissive: 0x62d8ff, emissiveIntensity: 0 }); const t = malha(new T3.BoxGeometry(1.86, .12, 1.86), m, (c - 1) * 2, .06, 6 - r * 2, C); t.castShadow = false; E.ladrilhos.push({ r, c, m, t }); }
+  E.lampada = malha(new T3.SphereGeometry(.28, 16, 12), brilho(0x62d8ff, 1.4), 0, 1.3, 9.6, C); malha(new T3.CylinderGeometry(.08, .12, 1.1, 8), mat(0x2a2d31), 0, .55, 9.6, C);
+  // tesouros
+  E.bau = new T3.Group(); malha(new T3.BoxGeometry(1.2, .7, .8), madM, 0, .35, 0, E.bau); const tampa = malha(new T3.BoxGeometry(1.24, .22, .84), madM, 0, .8, 0, E.bau); malha(new T3.BoxGeometry(1.26, .12, .1), mat(0xc9a227, { metalness: .7 }), 0, .62, .41, E.bau); E.bau.tampa = tampa; E.bau.position.set(-4.6, 0, -9.5); C.add(E.bau);
+  E.estatua = new T3.Group(); const ouro = mat(0xd4af37, { metalness: .85, roughness: .25 }); malha(new T3.CylinderGeometry(.7, .8, .6, 16), pedraM, 0, .3, 0, E.estatua);
+  malha(new T3.SphereGeometry(.55, 16, 12), ouro, 0, 1.25, 0, E.estatua).scale.set(1, 1.15, .9); malha(new T3.SphereGeometry(.38, 16, 12), ouro, 0, 2.05, .05, E.estatua); [-1, 1].forEach(s => { malha(new T3.SphereGeometry(.13, 10, 8), ouro, s * .36, 2.2, 0, E.estatua); const b = malha(new T3.CylinderGeometry(.11, .09, .9, 8), ouro, s * .62, 1.1, .1, E.estatua); b.rotation.z = s * .4; });
+  E.estatua.position.set(0, 0, -10.6); C.add(E.estatua);
+  E.altar = new T3.Group(); malha(new T3.BoxGeometry(1, 1, 1), pedraM, 0, .5, 0, E.altar); E.orbe = malha(new T3.IcosahedronGeometry(.3, 1), brilho(0x7be36a, 1.8), 0, 1.4, 0, E.altar); E.altar.position.set(4.6, 0, -9.5); C.add(E.altar);
+  const mural = malha(new T3.PlaneGeometry(6.4, 3.2), new T3.MeshStandardMaterial({ map: texMural(), roughness: .9, emissive: 0x2a1d12, emissiveIntensity: .4 }), 0, 2.4, -D + .25, C); mural.castShadow = false;
+  [[-4.6, -9.5], [0, -10.6], [4.6, -9.5]].forEach(([x, z]) => colisores.push({ x: hx + x, z: hz + z, r: .8, base: Y }));
+  // o caminho certo muda a cada visita
+  SEC.caminho = []; let c = rnd() * 3 | 0; for (let r = 0; r < 6; r++) { if (r) c = clamp(c + (rnd() * 3 | 0) - 1, 0, 2); SEC.caminho.push(c); }
+  secAtualizaVisual();
+};
+const secAtualizaVisual = () => { const E = SEC.ent, s = secS(); if (!E.runas) return; E.runas.forEach(r => { r.m.map = texRunaSec(r.s, s.aberta || r.aceso); r.m.emissiveIntensity = (s.aberta || r.aceso) ? .6 : 0; r.m.needsUpdate = true; });
+  E.buraco.visible = !!s.aberta; if (s.aberta) { E.pedra.position.x = E.hatch[0] + 2.6; E.pedraCol.x = E.hatch[0] + 2.6; }
+  if (s.bau) E.bau.tampa.rotation.x = -1.1; E.orbe.visible = !s.presente; };
+const secDentro = () => MUNDO === 'terra' && SEC.ent.C && J.y > SEC.y - 5;
+const secVai = (desce) => { const E = SEC.ent; som('trans'); try { ui.tFlash.style.transition = 'none'; ui.tFlash.style.opacity = 1; setTimeout(() => { ui.tFlash.style.transition = 'opacity 1.2s'; ui.tFlash.style.opacity = 0; }, 60); } catch (e) {}
+  const [hx, hz] = E.hatch; if (desce) { J.x = hx; J.z = hz + 11.6; J.y = SEC.y + .05; K.x = hx + 1.5; K.z = hz + 12; K.y = SEC.y + .05; J.face = K.face = Math.PI; }
+  else { J.x = hx - 2; J.z = hz + 2.2; J.y = hgt(J.x, J.z); K.x = hx - 3.5; K.z = hz + 2.5; K.y = hgt(K.x, K.z); }
+  J.vy = K.vy = 0; camS.yaw = J.face + Math.PI; };
+const secPerto = Ent => {
+  if (MUNDO !== 'terra' || !SEC.ent.runas) return null; const E = SEC.ent, s = secS(), d = (x, z) => Math.hypot(Ent.x - x, Ent.z - z);
+  if (!secDentro()) {
+    if (d(E.placa[0], E.placa[1]) < 2.2) return { rotulo: 'Ler a pedra com o enigma', pos: E.placa, acao: () => dialogo([['Pedra antiga', '“Três luzes dormem atrás de mim. Acorde-as como passa o dia: o que nasce, o que vigia, o que guia.”'], ['JohnJohn', 'Atrás da cúpula… o que nasce de manhã, o que vigia de noite e o que guia os viajantes. Hmm.']]) };
+    if (!s.aberta) for (const r of E.runas) if (!r.aceso && d(r.x, r.z) < 2) return { rotulo: `Tocar a runa ${r.s}`, pos: [r.x, r.z], acao: () => secRuna(r) };
+    if (s.aberta && Ent === J && d(E.hatch[0], E.hatch[1]) < 2.2) return { rotulo: 'Descer pela passagem secreta', pos: E.hatch, acao: () => { secVai(true); if (!s.cruzou) dialogo([['JohnJohn', 'Uau… uma sala inteira escondida aqui embaixo! Tochas acesas… alguém esteve aqui.'], ['K7', '(o K7 cheira o chão e recua: o piso da frente faz “crec”)'], ['JohnJohn', 'O piso parece frágil. Aquela luz azul no pedestal… será que mostra por onde pisar?']]); } };
+    return null; }
+  const [hx, hz] = E.hatch, Y = SEC.y;
+  if (d(hx, hz + 9.6) < 1.8) return { rotulo: 'Tocar a luz da memória', pos: [hx, hz + 9.6], acao: () => { SEC.mostra = 0.01; som('ping'); aviso('Memorize o caminho que acende… ele some rápido!', 2.5); } };
+  if (d(hx, hz + 12.2) < 1.6) return { rotulo: 'Subir para a superfície', pos: [hx, hz + 12.2], acao: () => secVai(false) };
+  if (!s.bau && d(hx - 4.6, hz - 9.5) < 1.9) return { rotulo: 'Abrir o baú dos relojoeiros', pos: [hx - 4.6, hz - 9.5], acao: () => { s.bau = 1; C2().cereal += 3; secAtualizaVisual(); som('ok'); explosao(new T3.Vector3(hx - 4.6, Y + 1, hz - 9.5), 0xffd27a, 30); titulo('🗝️ BAÚ SECRETO', '3 Flocos Estelares + o título EXPLORADOR SECRETO', 3); salvar(true); } };
+  if (d(hx, hz - 10.6) < 2) return { rotulo: 'Tocar a estátua dourada do K7', pos: [hx, hz - 10.6], acao: () => { s.estatua = 1; try { douradoF(); temaToca(.55, 20); } catch (e) {} dialogo([['JohnJohn', 'Uma estátua dourada… do K7?! Quem fez isso já conhecia você, parceiro.'], ['K7', '(o K7 imita a pose da estátua, todo orgulhoso)'], ['JohnJohn', 'Na base está escrito: “O primeiro guardião do tempo.”']], () => salvar(true)); } };
+  if (!s.presente && d(hx + 4.6, hz - 9.5) < 1.9) return { rotulo: 'Pegar o presente do orbe verde', pos: [hx + 4.6, hz - 9.5], acao: secPresente };
+  return null;
+};
+const secRuna = r => { const E = SEC.ent, s = secS(), certo = SEC_RUNAS[SEC.ordem.length][0];
+  if (r.s !== certo) { SEC.ordem = []; E.runas.forEach(x => x.aceso = false); secAtualizaVisual(); som('bum'); aviso('As runas se apagaram… a ordem não era essa. <i>“o que nasce, o que vigia, o que guia”</i>', 3.5); return; }
+  r.aceso = true; SEC.ordem.push(r.s); som('ping'); secAtualizaVisual();
+  if (SEC.ordem.length === 3) { s.aberta = 1; SEC.abrindo = 1.6; som('trans'); titulo('PASSAGEM SECRETA', 'A pedra atrás da cúpula se moveu…', 3); salvar(true); } };
+const secPresente = () => { const s = secS(); s.presente = 1; secAtualizaVisual(); som('ok'); try { douradoF(); } catch (e) {}
+  let nome = ''; try { const L = TEMAS_LOJA.natureza[0]; nome = L[1] + ' ' + L[2]; lojaDono()['terra:0'] = 1; lojaSalva(); } catch (e) {}
+  dialogo([['JohnJohn', 'O orbe virou luz e entrou nas minhas mãos…'], ['JohnJohn', `Ganhei uma habilidade nova: <b>${nome}</b>! Ela já está liberada na lojinha da Terra (tecla 7).`]], () => { titulo('🎁 PRESENTE DOS RELOJOEIROS', nome, 3); salvar(true); }); };
+const atualizaSec = dt => {
+  if (MUNDO !== 'terra' || !SEC.ent.runas) return; const E = SEC.ent, s = secS();
+  // runas brilham de leve só para quem chega bem perto
+  E.runas.forEach(r => { if (!r.aceso && !s.aberta) r.m.emissiveIntensity = Math.hypot(J.x - r.x, J.z - r.z) < 5 ? .15 + Math.sin(tempo * 4) * .1 : 0; });
+  if (SEC.abrindo > 0) { SEC.abrindo -= dt; const f = clamp(1 - SEC.abrindo / 1.6, 0, 1); E.pedra.position.x = E.hatch[0] + f * 2.6; E.pedra.rotation.z = -f * 2.2; E.pedraCol.x = E.pedra.position.x; if (SEC.abrindo <= 0) { E.buraco.visible = true; explosao(new T3.Vector3(E.hatch[0], hgt(E.hatch[0], E.hatch[1]) + .5, E.hatch[1]), 0xffd27a, 24); } }
+  if (!secDentro()) return;
+  camS.dist = Math.min(camS.dist, 5.5); E.orbe.rotation.y += dt * 1.5; E.estatua.rotation.y = Math.sin(tempo * .4) * .15;
+  // luz da memória: acende o caminho, uma pedra de cada vez
+  E.ladrilhos.forEach(t => t.m.emissiveIntensity = 0);
+  if (SEC.mostra > 0) { SEC.mostra += dt; const k = Math.floor(SEC.mostra / .55); if (k < 6) E.ladrilhos.forEach(t => { if (t.r <= k && SEC.caminho[t.r] === t.c && t.r > k - 2) t.m.emissiveIntensity = 1.4; }); else SEC.mostra = 0; }
+  // o piso cede fora do caminho
+  if (SEC.cai > 0) { SEC.cai -= dt; return; }
+  const [hx, hz] = E.hatch, lu = J.x - hx, lv = J.z - hz, r = Math.round((6 - lv) / 2), c = Math.round(lu / 2) + 1;
+  if (J.chao && Math.abs(lu) < 3 && lv < 7 && lv > -5 && r >= 0 && r < 6 && c >= 0 && c < 3) {
+    if (SEC.caminho[r] !== c) { const t = E.ladrilhos[r * 3 + c]; t.t.position.y = -3; setTimeout(() => { t.t.position.y = .06; }, 1800); som('bum'); SEC.cai = 1; J.energia = Math.max(5, J.energia - 25); J.x = hx; J.z = hz + 9; J.y = SEC.y + .05; J.vy = 0; aviso('💥 CREC! O piso desabou e você voltou para a entrada. Toque a luz azul e decore o caminho.', 3.5); }
+    else if (r === 5 && !s.cruzou) { s.cruzou = 1; som('ok'); aviso('Você atravessou o piso da memória! 🗝️', 3); salvar(true); } }
+};
+
+// céu de verdade (panorama 360 do autor) e a cordilheira no horizonte, só na Terra; os dois acompanham a câmera
+const ceuTerra = ceuM => {
+  const t = new T3.TextureLoader().load(IMG_REAL.ceu360); t.encoding = T3.sRGBEncoding; t.anisotropy = 4;
+  ceuM.material = new T3.MeshBasicMaterial({ map: t, side: T3.BackSide, depthWrite: false, fog: false }); ceuM.rotation.y = .3;
+  const segue = m => { m.onBeforeRender = (r, s, c) => { m.position.x = c.position.x; m.position.z = c.position.z; m.updateMatrixWorld(); }; };
+  segue(ceuM);
+  const tm = new T3.TextureLoader().load(IMG_REAL.montes), ta = new T3.TextureLoader().load(IMG_REAL.montes_a); tm.encoding = T3.sRGBEncoding; [tm, ta].forEach(x => { x.wrapS = T3.RepeatWrapping; x.repeat.set(3, 1); });
+  const R = 560, alt = 2 * Math.PI * R / 3 / (G2INFO.montes || 7.6), mo = new T3.Mesh(new T3.CylinderGeometry(R, R, alt, 96, 1, true), new T3.MeshBasicMaterial({ map: tm, alphaMap: ta, alphaTest: .5, side: T3.BackSide, fog: false, color: 0xd9e2ea }));
+  mo.position.y = alt / 2 - 38; segue(mo); scene.add(mo);
+};
 const montarCabanas = () => {
   cabana(-16, -4, .5); cabana(15, -12, -.4); cabana(-2, -24, .05, 1.1);
   // fogueira apagada e lenha
@@ -1252,6 +1410,7 @@ const procuraInteracao = () => {
   else if (!fimCap && p && p.usar && p.alvo && Math.hypot(E.x - p.alvo[0], E.z - p.alvo[1]) < p.raio) perto = { rotulo: p.rotulo, acao: usarPasso, pos: p.alvo };
   if (!perto && S.cap === 1 && S.m > MISSOES.findIndex(x => x.id === 'pip') && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.4) perto = { rotulo: 'Falar com o Pip', acao: () => dialogo([['Pip', ['Crunch! Ainda tem um pouco de Flocos Estelares. Quer?', 'Na minha terra, ninguém sabe fazer flocos assim. Vocês são gênios!', 'A pedra do morro cantou de novo à noite. Você ouviu?'][Math.floor(rnd() * 3)]]]), pos: [objs.pip.x, objs.pip.z] };
   if (!perto) { const rp = rvPerto(E); if (rp) perto = rp; }
+  if (!perto) { const sp = secPerto(E); if (sp) perto = sp; }
   if (!perto && S.cap === 4 && C4().pip && !voo && C2().cereal === 0 && Math.hypot(J.x - objs.pip.x, J.z - objs.pip.z) < 2.6) perto = { rotulo: 'Pedir Flocos Estelares ao Pip', acao: () => dialogo([['Pip', 'Mais flocos? Tá bom, tá bom… só uma caixa. Crunch.']], () => { C2().cereal += 1; aviso('Você ganhou <b>1 Flocos Estelares</b>.', 2.5); salvar(true); }), pos: [objs.pip.x, objs.pip.z] };
   if (!perto) perto = procuraExtras(E);
   const tq = wrap.classList.contains('toque'); const fala = ui.tDlg.style.display === 'block'; wrap.classList.toggle('falando', fala); if (fala || J.bloq) perto = null;
@@ -1676,6 +1835,7 @@ const montarRegiao3 = () => {
   [[-3.6, -3], [3.6, -3]].forEach(([x, z], i) => { malha(new T3.CylinderGeometry(.6, .6, .2, 16), metalE, x, .1, z, cv); const vid = malha(new T3.CylinderGeometry(.55, .55, i ? 1.1 : 2.2, 16, 1, true), new T3.MeshStandardMaterial({ color: 0x9fdcff, transparent: true, opacity: .25, roughness: .1, side: T3.DoubleSide }), x, i ? .65 : 1.2, z, cv); colisores.push({ x: CAV.x + x, z: CAV.z + z, r: .7 }); });
   const l1 = luzPonto(0x9fdcff, 1.6, 11); l1.position.set(0, 4, -1); cv.add(l1);
   objs.c3 = { ru, holo, bl, alv, cabo, nuc, term, tela, cv, l1, base };
+  try { montarSecreto(); } catch (e) { console.warn('secreto', e); }
 };
 const telaTerminal = linhas => { objs.c3.tela.material.map = texTela(linhas); objs.c3.tela.material.needsUpdate = true; };
 const criaCap3 = () => {
@@ -1839,7 +1999,7 @@ const pessoa = (roupa, alt = 1.7, cabelo = 0x3a2a1c, pele = 0xd9a77e) => {
   g.scale.setScalar(s > 1.2 ? 1 : 1); return g;
 };
 const bebeMalha = () => { const g = new T3.Group(); malha(new T3.SphereGeometry(.2, 12, 8), mat(0xf4c6d8, { roughness: 1 }), 0, 0, 0, g).scale.set(1, .8, 1.5); malha(new T3.SphereGeometry(.1, 12, 8), mat(0xe8b896), 0, .08, .25, g); return g; };
-const ursoMalha = () => {
+const ursoMalhaAntigo = () => {
   const g = new T3.Group(), pelo = mat(0x1f1712, { roughness: 1 }), foc = mat(0x6b4a33, { roughness: .9 });
   const corpo = malha(new T3.SphereGeometry(.75, 16, 12), pelo, 0, 1.0, 0, g); corpo.scale.set(.85, .8, 1.45);
   malha(new T3.SphereGeometry(.42, 14, 10), pelo, 0, 1.25, .95, g); const f = malha(new T3.SphereGeometry(.2, 12, 8), foc, 0, 1.15, 1.32, g); f.scale.set(1, .8, 1.3);
@@ -1848,23 +2008,28 @@ const ursoMalha = () => {
   g.userData.pernas = pernas; return g;
 };
 const ferrMalha = cor => { const g = new T3.Group(); malha(new T3.BoxGeometry(.5, .08, .12), mat(cor, { metalness: .6, roughness: .3 }), 0, .04, 0, g); malha(new T3.BoxGeometry(.16, .1, .2), mat(0xd23a2a, { roughness: .6 }), -.2, .05, 0, g); const l = luzPonto ? luzPonto(0xffe8a0, .6, 3) : null; if (l) { l.position.y = .4; g.add(l); } return g; };
-const extMalha = () => { const g = new T3.Group(); malha(new T3.CylinderGeometry(.12, .12, .55, 12), mat(0xd01818, { roughness: .4 }), 0, .28, 0, g); malha(new T3.CylinderGeometry(.04, .04, .1, 6), mat(0x222222), 0, .6, 0, g); return g; };
-const chamaMalha = () => { const g = new T3.Group(); for (let i = 0; i < 4; i++) { const c = malha(new T3.ConeGeometry(.35 - i * .06, 1.1 - i * .15, 8), brilho(i % 2 ? 0xff9a1a : 0xff5a10, 2.2), (rnd() - .5) * .4, .5, (rnd() - .5) * .4, g); c.castShadow = false; } const l = luzPonto ? luzPonto(0xff7a20, 2.2, 7) : null; if (l) { l.position.y = 1; g.add(l); } return g; };
+const extMalhaAntigo = () => { const g = new T3.Group(); malha(new T3.CylinderGeometry(.12, .12, .55, 12), mat(0xd01818, { roughness: .4 }), 0, .28, 0, g); malha(new T3.CylinderGeometry(.04, .04, .1, 6), mat(0x222222), 0, .6, 0, g); return g; };
+const chamaMalhaAntigo = () => { const g = new T3.Group(); for (let i = 0; i < 4; i++) { const c = malha(new T3.ConeGeometry(.35 - i * .06, 1.1 - i * .15, 8), brilho(i % 2 ? 0xff9a1a : 0xff5a10, 2.2), (rnd() - .5) * .4, .5, (rnd() - .5) * .4, g); c.castShadow = false; } const l = luzPonto ? luzPonto(0xff7a20, 2.2, 7) : null; if (l) { l.position.y = 1; g.add(l); } return g; };
+const ursoMalha = () => { const g = new T3.Group(), dentro = new T3.Group(); dentro.rotation.y = -Math.PI / 2; g.add(dentro); const L = 1.95, H = L / (G2INFO.urso || 1.87);
+  ladoDuplo('urso', L, H, .62, dentro); const c = malha(new T3.SphereGeometry(.5, 14, 10), mat(0x16110d, { roughness: 1 }), -.05, H * .58, 0, dentro); c.scale.set(1.55, .78, .52);
+  g.userData.pernas = []; g.userData.dentro = dentro; return g; };
+const extMalha = () => cartaz('extintor', .62);
+const chamaMalha = () => { const g = new T3.Group(); [0, 1.4].forEach((a, i) => { const c = cartaz('fogo', 1.7 - i * .4, { aditivo: true }); c.position.set(i * .3, 0, i * .2); g.add(c); }); return g; };
 const RV_SITES = [];
 const montarRVMissoes = () => {
   const E = RVM.ent = {}, H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
   // família do bebê no quiosque (Ana, enfermeira, e Carlos, mecânico)
-  E.mae = pessoa(0xd9617a, 1.65, 0x5a3418); E.mae.position.set(U(5.8), H + .03, V(-2.6)); E.mae.rotation.y = -2.2; scene.add(E.mae);
-  E.pai = pessoa(0x3f6fb0, 1.8, 0x1f1a16); E.pai.position.set(U(6.6), H + .03, V(-1.9)); E.pai.rotation.y = -2.4; scene.add(E.pai);
-  E.bebe = bebeMalha(); E.bebe.visible = false; scene.add(E.bebe);
+  E.mae = cartaz('ana', 1.65); E.mae.position.set(U(5.8), H + .03, V(-2.6)); scene.add(E.mae); colisores.push({ x: U(5.8), z: V(-2.6), r: .3 });
+  E.pai = cartaz('carlos', 1.78); E.pai.position.set(U(6.6), H + .03, V(-1.9)); scene.add(E.pai); colisores.push({ x: U(6.6), z: V(-1.9), r: .3 });
+  E.bebe = cartaz('luna', .55); E.bebe.visible = false; scene.add(E.bebe);
   // família do trailer (Sofia e o pai)
-  const s1 = RV_SITES[1]; if (s1) { E.sofia = pessoa(0xf2c94c, 1.15, 0x8a5a2a); E.sofia.position.set(s1.mesa[0] + 1.2, hgt(s1.mesa[0] + 1.2, s1.mesa[1]), s1.mesa[1] + 1); scene.add(E.sofia); }
+  const s1 = RV_SITES[1]; if (s1) { const sx = s1.mesa[0] + 1.3, sz = s1.mesa[1] + 1, px = s1.mesa[0] - 1.3, pz = s1.mesa[1] + 1.1; E.sofia = cartaz('sofia', 1.2); E.sofia.position.set(sx, hgt(sx, sz), sz); scene.add(E.sofia); E.paiSofia = cartaz('paiSofia', 1.8); E.paiSofia.position.set(px, hgt(px, pz), pz); scene.add(E.paiSofia); colisores.push({ x: sx, z: sz, r: .25 }, { x: px, z: pz, r: .3 }); }
   // caixa do guarda-parque com o spray e a biruta (mostra o vento)
   const cx = 39.5, cz = -21.8; E.caixa = [cx, cz]; const cg = new T3.Group();
-  malha(new T3.BoxGeometry(1.1, .8, .6), mat(0x2f5d3a, { roughness: .7 }), 0, .4, 0, cg); malha(new T3.BoxGeometry(1.15, .06, .65), mat(0xf0c419), 0, .82, 0, cg);
+  const verde = mat(0x2f5a36, { roughness: .6, metalness: .3 }), frenteGP = new T3.MeshStandardMaterial({ map: texRV('caixaGP'), roughness: .6, metalness: .2 }); malha(new T3.CylinderGeometry(.09, .1, 1.1, 8), matReal('casca', 1, 1), 0, .55, -.1, cg); malha(new T3.BoxGeometry(.8, .97, .42), [verde, verde, mat(0xe8c21a, { roughness: .5 }), verde, frenteGP, verde], 0, 1.55, 0, cg); malha(new T3.CylinderGeometry(.09, .1, .35, 8), matReal('casca', 1, 1), 0, 2.2, -.1, cg);
   malha(new T3.CylinderGeometry(.04, .04, 3.2, 6), mat(0x9aa0a6, { metalness: .6 }), .8, 1.6, 0, cg);
   E.biruta = new T3.Group(); const bc = malha(new T3.ConeGeometry(.22, 1.1, 10, 1, true), mat(0xff6a1a, { side: T3.DoubleSide }), 0, 0, .55, E.biruta); bc.rotation.x = -Math.PI / 2; E.biruta.position.set(.8, 3.15, 0); cg.add(E.biruta);
-  cg.position.set(cx, hgt(cx, cz), cz); scene.add(cg); colisores.push({ x: cx, z: cz, r: .6 });
+  cg.position.set(cx, hgt(cx, cz), cz); cg.rotation.y = Math.PI / 2; scene.add(cg); colisores.push({ x: cx, z: cz, r: .6 });
   // urso
   E.urso = ursoMalha(); E.urso.visible = false; scene.add(E.urso); E.ursoS = { x: 0, z: 0, f: 0, inv: 0, cd: 4, fuga: 0 };
   // extintor no quiosque
@@ -1876,7 +2041,7 @@ const montarRVMissoes = () => {
   // fogo na cabana grande (cabana C)
   const cb = CABS.find(c => c.id === 'C'); E.cab = cb; E.fogoP = [[0, 3.6], [-3.4, 0], [3.4, -.6]].map(([lx, lz]) => { const [x, z] = loc2mundo(cb, lx, lz); return [x, z]; });
   E.fogos = E.fogoP.map(([x, z]) => { const f = chamaMalha(); f.position.set(x, hgt(x, z), z); f.visible = false; scene.add(f); return f; });
-  E.walter = pessoa(0x8a7a6a, 1.65, 0xdcdcdc); const [wx, wz] = loc2mundo(cb, .8, -1); E.walter.position.set(wx, cb.base + .1, wz); E.walter.visible = false; scene.add(E.walter);
+  E.walter = cartaz('walter', 1.65); const [wx, wz] = loc2mundo(cb, .8, -1); E.walter.position.set(wx, cb.base + .1, wz); E.walter.visible = false; scene.add(E.walter);
   E.caixinha = (() => { const g = new T3.Group(); malha(new T3.BoxGeometry(.3, .18, .22), mat(0x7a3b1a, { roughness: .4 }), 0, .09, 0, g); malha(new T3.BoxGeometry(.32, .03, .24), mat(0xc9a227, { metalness: .6 }), 0, .19, 0, g); const [x, z] = loc2mundo(cb, -1.9, -1.8); g.position.set(x, cb.base + .95, z); g.visible = false; scene.add(g); return g; })();
   E.cadeado = []; RVM.last = '';
 };
@@ -1952,7 +2117,7 @@ const rvChegada = () => dialogo([
   ['JohnJohn', 'K7, você é grande demais para entrar num motorhome. Fica perto da piscina, de olho em tudo. Eu volto já.'],
   ['K7', 'Uuh… (o K7 abaixa a cabeça, mas obedece. Ele nunca tinha ficado longe do JohnJohn.)'],
 ], () => { const c = rvC(); c.sep = 1; K.x = RVP.x - 12.5; K.z = RVP.z + 3; K.y = chaoEm(K.x, K.z, 99); K.face = -Math.PI / 2; controle = 'J'; C2().ctrl = 'J'; avanca(); });
-const rvBebeSalvo = () => { const E = RVM.ent; RVM.timerOn = false; RVM.carrega = null; E.bebe.visible = true; E.bebe.position.set(E.mae.position.x, E.mae.position.y + 1.1, E.mae.position.z + .25);
+const rvBebeSalvo = () => { const E = RVM.ent; RVM.timerOn = false; RVM.carrega = null; E.bebe.visible = true; E.bebe.position.set(E.mae.position.x + .2, E.mae.position.y + .85, E.mae.position.z + .3);
   dialogo([['Ana', 'A LUNA! Meu Deus, a Luna!! (ela abraça a bebê e cai de joelhos chorando)'], ['Ana', 'Eu sou enfermeira… ela está respirando. Está respirando! O gerador… a gente achou que tinha desligado.'],
     ['Carlos', 'Garoto… você entrou num motorhome cheio de veneno pela nossa filha. Eu não tenho como pagar isso.'], ['JohnJohn', 'Eu só segui o choro. Qualquer um faria.'],
     ['Carlos', 'Não, nem qualquer um faria. Eu sou mecânico. Toma a minha chave inglesa: as outras peças da oficina estão espalhadas — duas caíram no fundo da piscina com a tempestade.'],
@@ -1993,7 +2158,7 @@ const atualizaRV = dt => {
   // 👶 bebê
   if (M.id === 'rv_bebe') { const s = RV_SITES[5];
     if (p === 0 && s) { const d = Math.hypot(J.x - s.porta[0], J.z - s.porta[1]), n = clamp(Math.round(10 - d / 7), 0, 10); hud.push(`👶 Choro ${'▮'.repeat(n)}${'▯'.repeat(10 - n)}`); }
-    if (RVM.carrega === 'bebe') { E.bebe.position.set(J.x + Math.sin(J.face) * .35, J.y + 1.05, J.z + Math.cos(J.face) * .35); E.bebe.rotation.y = J.face; if (!J.chao && J.vy > 4) { E.bebe.visible = false; return rvFalha('Nunca pule com um bebê no colo! Tente de novo.', 2); } }
+    if (RVM.carrega === 'bebe') { E.bebe.position.set(J.x + Math.sin(J.face) * .38, J.y + .72, J.z + Math.cos(J.face) * .38); E.bebe.rotation.y = J.face; if (!J.chao && J.vy > 4) { E.bebe.visible = false; return rvFalha('Nunca pule com um bebê no colo! Tente de novo.', 2); } }
     if (p >= 1) hud.push('🚨 BIP-BIP-BIP');
   }
   // 🐻 urso
@@ -2004,7 +2169,7 @@ const atualizaRV = dt => {
       else if (u.inv > 0) { u.inv -= dt; ang = Math.atan2(dx, dz); vel = 9.5; if (dd < 1.5) { u.inv = 0; u.cd = 3.5; c.quedas++; J.energia = Math.max(0, J.energia - 35); som('bum'); explosao(new T3.Vector3(J.x, J.y + 1, J.z), 0x6b4a33, 20); J.x -= dx / dd * -3; J.z -= dz / dd * -3; aviso('💥 O urso te derrubou!', 2); if (c.quedas >= 3) { u.alvo = null; return rvFalha('🐻 O urso te derrubou 3 vezes. Use o vento e a distância!', 1); } } if (u.inv <= 0) u.cd = 3.2; }
       else if (dd < 14) { ang = Math.atan2(dx, dz); vel = dd > 4 ? 1.6 : 0; if (u.cd <= 0) { u.inv = 1.4; som('bum'); aviso('🐻 <b>ELE VAI INVESTIR!</b> Saia da frente!', 1.2); } }
       u.f = ang; u.x += Math.sin(ang) * vel * dt; u.z += Math.cos(ang) * vel * dt;
-      E.urso.position.set(u.x, hgt(u.x, u.z), u.z); E.urso.rotation.y = u.f; const t = tempo * (vel > 0 ? vel * 1.6 : 0); E.urso.userData.pernas.forEach((pp, i) => pp.rotation.x = Math.sin(t + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .5);
+      E.urso.position.set(u.x, hgt(u.x, u.z) + (vel > 0 ? Math.abs(Math.sin(tempo * vel * 1.4)) * .05 : 0), u.z); E.urso.rotation.y = u.f; E.urso.userData.dentro.rotation.z = vel > 0 ? Math.sin(tempo * vel * 1.4) * .02 : 0; const t = tempo * (vel > 0 ? vel * 1.6 : 0); E.urso.userData.pernas.forEach((pp, i) => pp.rotation.x = Math.sin(t + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .5);
       M.passos[1].alvo = [u.x, u.z]; }
     if (p === 0) M.passos[0].alvo = E.caixa; }
   // 🫧 piscina
@@ -5039,7 +5204,7 @@ const pulaIntro = () => {
 
 // ================= SIMULAÇÃO =================
 const colide = (nx, nz, ey = J.y) => {
-  for (const c of colisores) { if (c.topo !== undefined && ey > c.topo) continue; const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
+  for (const c of colisores) { if ((c.topo !== undefined && ey > c.topo) || (c.base !== undefined && ey < c.base - 1.5)) continue; const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
   for (const b of caixas) { if (b.teto) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
     if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; const c2 = Math.cos(b.rot), s2 = Math.sin(b.rot); nx = b.x + lx * c2 - lz * s2; nz = b.z + lx * s2 + lz * c2; } }
   // tronco: só passa pulando
@@ -5129,7 +5294,7 @@ const atualiza = dt => {
   if (objs.farol.visible) { objs.farol.userData.anel.scale.setScalar(1 + Math.sin(tempo * 3) * .12); objs.farol.userData.f.material.opacity = .14 + Math.sin(tempo * 2) * .06; }
   // botões de toque
   $('tbPoder').hidden = !((ctrlEnt() === J && J.forma === 'B' && S.poderes.includes('pulso')) || ctrlEnt() === K); $('tbTrans').hidden = !S.feito || ctrlEnt() === K; $('tbTroca').hidden = !(S.cap >= 2 && C2().k7real); $('tbCereal').hidden = ctrlEnt() !== K;
-  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaRV(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); lojaTick(dt); atualizaViagem(dt);
+  atualizaCap2(dt); atualizaCap3(dt); atualizaCap4(dt); atualizaRV(dt); atualizaSec(dt); atualizaOryn(dt); atualizaVectra(dt); atualizaUmbra(dt); atualizaAurelia(dt); atualizaCronos(dt); atualizaLimite(dt); atualizaQuietus(dt); atualizaColosso(dt); atualiza13(dt); ampTick(dt); lojaTick(dt); atualizaViagem(dt);
   const proxCap = ((S.cap === 1 && S.feito) || (S.cap === 2 && C2().feito) || (S.cap === 3 && C3().feito) || (S.cap === 4 && C4().feito && MUNDO === 'terra') || (S.cap === 5 && C5().feito && MUNDO === 'oryn') || (S.cap === 6 && C6().feito && MUNDO === 'vectra') || (S.cap === 7 && C7().feito && MUNDO === 'umbra') || (S.cap === 8 && C8().feito && MUNDO === 'aurelia') || (S.cap === 9 && C9().feito && MUNDO === 'cronos') || (S.cap === 10 && C10().feito && MUNDO === 'limite') || (S.cap === 11 && C11().feito && MUNDO === 'quietus') || (S.cap === 12 && C12().feito && MUNDO === 'colosso') || (S.cap === 13 && C13().feito && MUNDO === 'nihil') || (S.cap === 14 && C14().feito && MUNDO === 'forja') || (S.cap === 15 && C15().feito && MUNDO === 'trono') || (S.cap >= 16 && S.cap < ULT_F && CFw(FW[S.cap - 16]).feito && MUNDO === FW[S.cap - 16])) && !J.bloq && !trans && !viagem; $('tCap2').style.display = proxCap ? 'block' : 'none';
   if (proxCap) { const tx = (S.cap >= 15 ? '▶ Começar a Fase ' : '▶ Começar o Capítulo ') + (S.cap + 1); if ($('tCap2').textContent !== tx) $('tCap2').textContent = tx; }
   atualizaExtras(dt);
@@ -5272,7 +5437,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { rvInfo: () => ({ id: (rvM() || {}).id, p: S.passo, m: S.m, cap: S.cap, c: JSON.parse(JSON.stringify(rvC())), sites: RV_SITES.map(s => ({ tipo: s.tipo, porta: s.porta, pneus: s.pneus, mesa: s.mesa })), ent: RVM.ent.mae ? { mae: [RVM.ent.mae.position.x, RVM.ent.mae.position.z], caixa: RVM.ent.caixa, urso: [RVM.ent.ursoS.x, RVM.ent.ursoS.z], ursoVis: RVM.ent.urso.visible, tools: RVM.ent.tools.map(t => [t.g.position.x, t.g.position.z]), toalha: [RVM.ent.toalha.position.x, RVM.ent.toalha.position.z], ext: [RVM.ent.ext.position.x, RVM.ent.ext.position.z], fogo: RVM.ent.fogoP, caixinha: [RVM.ent.caixinha.position.x, RVM.ent.caixinha.position.z], porta: loc2mundo(RVM.ent.cab, 0, 3.2) } : null, chave: RVM.chave, timer: RVM.timer, ar: RVM.ar, ctrl: controle, J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], hud: RVM.hud ? RVM.hud.textContent : '', obj: ui.tObjT.textContent }), rvAcao: () => { const r = rvPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvUrsoFim: () => { const u = RVM.ent.ursoS; if (u.alvo && u.fuga < 50) { u.x = u.alvo[0]; u.z = u.alvo[1]; u.fuga = 0; } u.cd = 5; }, rvPula: () => { if (RVM.segura) RVM.segura.t = .001; }, rvVento: () => rvVento(), rvYaw: y => { camS.yaw = y; }, rvFala: () => { let n = 0; while (ui.tDlg.style.display === 'block' && n < 40) { proxFala(); n++; } return n; }, colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { secInfo: () => ({ s: JSON.parse(JSON.stringify(secS())), runas: SEC.ent.runas ? SEC.ent.runas.map(r => [r.x, r.z, r.s]) : null, placa: SEC.ent.placa, hatch: SEC.ent.hatch, caminho: SEC.caminho, dentro: secDentro(), J: [J.x, J.y, J.z], cereal: C2().cereal, loja: lojaDono()['terra:0'] || 0 }), secMv: (x, z) => { J.x = x; J.z = z; J.y = chaoEm(x, z, J.y + .3); J.vy = 0; }, secAcao: () => { const r = secPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvInfo: () => ({ id: (rvM() || {}).id, p: S.passo, m: S.m, cap: S.cap, c: JSON.parse(JSON.stringify(rvC())), sites: RV_SITES.map(s => ({ tipo: s.tipo, porta: s.porta, pneus: s.pneus, mesa: s.mesa })), ent: RVM.ent.mae ? { mae: [RVM.ent.mae.position.x, RVM.ent.mae.position.z], caixa: RVM.ent.caixa, urso: [RVM.ent.ursoS.x, RVM.ent.ursoS.z], ursoVis: RVM.ent.urso.visible, tools: RVM.ent.tools.map(t => [t.g.position.x, t.g.position.z]), toalha: [RVM.ent.toalha.position.x, RVM.ent.toalha.position.z], ext: [RVM.ent.ext.position.x, RVM.ent.ext.position.z], fogo: RVM.ent.fogoP, caixinha: [RVM.ent.caixinha.position.x, RVM.ent.caixinha.position.z], porta: loc2mundo(RVM.ent.cab, 0, 3.2) } : null, chave: RVM.chave, timer: RVM.timer, ar: RVM.ar, ctrl: controle, J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], hud: RVM.hud ? RVM.hud.textContent : '', obj: ui.tObjT.textContent }), rvAcao: () => { const r = rvPerto(ctrlEnt()); if (r) { r.acao(); return r.rotulo; } return null; }, rvUrsoFim: () => { const u = RVM.ent.ursoS; if (u.alvo && u.fuga < 50) { u.x = u.alvo[0]; u.z = u.alvo[1]; u.fuga = 0; } u.cd = 5; }, rvPula: () => { if (RVM.segura) RVM.segura.t = .001; }, rvVento: () => rvVento(), rvYaw: y => { camS.yaw = y; }, rvFala: () => { let n = 0; while (ui.tDlg.style.display === 'block' && n < 40) { proxFala(); n++; } return n; }, colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), naveTeste: () => { const nv = naveMalha(); Object.values(nv.userData.p).forEach(x => x.visible = true); nv.userData.chamas.forEach(c => c.visible = true); nv.position.set(J.x + 6, hgt(J.x + 6, J.z - 4), J.z - 4); nv.rotation.y = .9; scene.add(nv); linearizar(nv); return true; }, loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
