@@ -73,7 +73,7 @@ const texPelo = (a, b) => canv(256, 256, (g, w, h) => {
 });
 // texturas reais do Gemini enviadas pelo autor: G-X5 madeira, G-X6 tecido, G-X7 vime, G-X8 casca, G-X9 pedra
 const IMG_REAL = { madeira: TEXR('t0'), tecido: TEXR('t1'), vime: TEXR('t2'), casca: TEXR('t3'), pedra: TEXR('t4') };
-Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26'), "rvFrente": TEXR('n27'), "rvTras": TEXR('n28'), "trF": TEXR('n29'), "trT": TEXR('n30'), "puF": TEXR('n31'), "puV": TEXR('n32'), "puT": TEXR('n33'), "puVT": TEXR('n34'), "mhF": TEXR('n35'), "mhG": TEXR('n36'), "mhT": TEXR('n37')});
+Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26'), "rvFrente": TEXR('n27'), "rvTras": TEXR('n28'), "trF": TEXR('n29'), "trT": TEXR('n30'), "mhF": TEXR('n31'), "mhT": TEXR('n32'), "puFull": TEXR('n33'), "puTFull": TEXR('n34'), "classA_b": TEXR('n35'), "classC_b": TEXR('n36'), "trailer_b": TEXR('n37'), "pickup_b": TEXR('n38')});
 Object.assign(IMG_REAL, { dente: TEXR('t5'), dente_a: TEXR('t6') });
 Object.assign(IMG_REAL, {"asfalto": TEXR('t7'), "concreto": TEXR('t8'), "janela": TEXR('t9'), "porta": TEXR('t10'), "pinheiro": TEXR('t11'), "folhas": TEXR('t12'), "telhado": TEXR('t13'), "azulejo": TEXR('t14'), "piso": TEXR('t15'), "borda": TEXR('t16'), "palha": TEXR('t17'), "classA": TEXR('t18'), "classA_a": TEXR('t19'), "classC": TEXR('t20'), "classC_a": TEXR('t21'), "trailer": TEXR('t22'), "trailer_a": TEXR('t23'), "pickup": TEXR('t24'), "pickup_a": TEXR('t25')});
 const texReal = (k, rx = 1, ry = 1) => { const t = new T3.TextureLoader().load(IMG_REAL[k]); t.encoding = T3.sRGBEncoding; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
@@ -477,27 +477,48 @@ const PARTES_RV = {
 // sombra com o recorte certo (sem isso a sombra de um recorte vira um retângulo)
 const sombraRecorte = (m, alpha) => { m.customDepthMaterial = new T3.MeshDepthMaterial({ depthPacking: T3.RGBADepthPacking, alphaMap: alpha, alphaTest: .5 }); };
 // duas faces laterais (foto de lado), uma espelhada, sem brigar com o miolo (z-fighting = "tremer")
-const ladoDuplo = (k, L, H, W, g) => { const al = IMG_REAL[k + '_a'] ? texRV(k + '_a') : null, lado = new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .45, metalness: .05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  [1, -1].forEach(s => { const p = malha(new T3.PlaneGeometry(L, H), lado, 0, H / 2, s * W / 2, g); p.scale.x = s; if (al) sombraRecorte(p, al); }); };
+const ladoDuplo = (k, L, H, W, g) => { const al = IMG_REAL[k + '_b'] && IMG_REAL[k + '_b'].length > 200 ? texRV(k + '_b') : IMG_REAL[k + '_a'] ? texRV(k + '_a') : null, lado = new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .45, metalness: .05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  [1, -1].forEach(s => { const p = malha(new T3.PlaneGeometry(L, H), lado, 0, H / 2, s * W / 2, g); if (al) sombraRecorte(p, al); }); };
+// ---- carroceria fechada no formato exato de cada veículo ----
+// o contorno vem da própria foto lateral (sem ar-condicionado, antena e retrovisor); a carroceria é esse contorno "esticado" na largura,
+// então frente, traseira, teto e laterais se encontram nas arestas, como uma caixa fechada. A frente e a traseira recebem as fotos.
+const PERFIS_RV = {"classA": [[0.0109, 0.917], [0.0047, 0.7075], [0.0031, 0.1739], [0.0125, 0.1423], [0.0516, 0.1225], [0.9938, 0.1225], [0.9906, 0.4901], [0.9766, 0.5099], [0.9641, 0.8261], [0.9578, 0.8696], [0.925, 0.9249]], "classC": [[0.0187, 0.9157], [0.0172, 0.1687], [0.0391, 0.1606], [0.0422, 0.1406], [0.1469, 0.1406], [0.1531, 0.1084], [0.2281, 0.1004], [0.9641, 0.1004], [0.9641, 0.1727], [0.9875, 0.1767], [0.9859, 0.3735], [0.9797, 0.4137], [0.9391, 0.4418], [0.8859, 0.4538], [0.8812, 0.4779], [0.8281, 0.4859], [0.825, 0.506], [0.7891, 0.5422], [0.7625, 0.6024], [0.8172, 0.6104], [0.8328, 0.6386], [0.8313, 0.7631], [0.7984, 0.8635], [0.7672, 0.9116]], "trailer": [[0.0156, 0.9028], [0.0156, 0.2267], [0.9719, 0.2227], [0.9719, 0.3482], [0.9344, 0.3644], [0.9359, 0.502], [0.9078, 0.7166], [0.8641, 0.8664], [0.8313, 0.9069], [0.2437, 0.915], [0.2375, 0.9028]], "pickup": [[0.0109, 0.4106], [0.0109, 0.2995], [0.0187, 0.285], [0.0187, 0.256], [0.0563, 0.2415], [0.0578, 0.2077], [0.1297, 0.2029], [0.1313, 0.1739], [0.9531, 0.1739], [0.9547, 0.2754], [0.9953, 0.2802], [0.9953, 0.3961], [0.9859, 0.4348], [0.9859, 0.5507], [0.9766, 0.6667], [0.8969, 0.7198], [0.7828, 0.7488], [0.7594, 0.8019], [0.7438, 0.8019], [0.7047, 0.8792], [0.6937, 0.9275], [0.6484, 0.9855], [0.5594, 1.0], [0.3937, 0.9855], [0.3859, 0.9565], [0.3703, 0.7053], [0.0281, 0.7101], [0.0172, 0.6329], [0.0187, 0.4251]]};
+const FOTO_RV = { classA: ['rvFrente', 'rvTras'], classC: ['mhF', 'mhT'], trailer: ['trF', 'trT'], pickup: ['puFull', 'puTFull'] };
+const corpoRV = (tipo, d, g) => {
+  let P = PERFIS_RV[tipo].map(([u, v]) => [(u - .5) * d.L, v * d.H]); let area = 0;
+  for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; area += p[0] * q[1] - q[0] * p[1]; } if (area < 0) P = P.reverse(); // sentido anti-horário
+  const yb = Math.min(...P.map(p => p[1])), yt = Math.max(...P.map(p => p[1])), Wh = d.W / 2 - .004;
+  const foto = k => IMG_REAL[k] && IMG_REAL[k].length > 200 ? new T3.MeshStandardMaterial({ map: texRV(k), roughness: .38, metalness: .06 }) : mat(0xe9e9e5, { roughness: .5 });
+  const [kF, kT] = FOTO_RV[tipo], M = { f: foto(kF), t: foto(kT), teto: mat(0xdcdcd8, { roughness: .55 }), lat: mat(0xe6e6e2, { roughness: .5 }), baixo: mat(0x26272a, { roughness: .85 }) };
+  const B = { f: [[], []], t: [[], []], teto: [[], []], lat: [[], []], baixo: [[], []] };
+  for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l < 1e-4) continue;
+    const nx = dy / l, ny = -dx / l, k = nx > .45 ? 'f' : nx < -.45 ? 't' : ny > 0 ? 'teto' : ((p[1] + q[1]) / 2 > yb + .3 ? 'lat' : 'baixo');
+    const A = [p[0], p[1], -Wh], Bv = [q[0], q[1], -Wh], C = [q[0], q[1], Wh], D = [p[0], p[1], Wh], uv = v3 => k === 'f' ? [(Wh - v3[2]) / (2 * Wh), (v3[1] - yb) / (yt - yb)] : k === 't' ? [(v3[2] + Wh) / (2 * Wh), (v3[1] - yb) / (yt - yb)] : [0, 0];
+    [A, Bv, C, A, C, D].forEach(v3 => { B[k][0].push(...v3); B[k][1].push(...uv(v3)); }); }
+  Object.keys(B).forEach(k => { if (!B[k][0].length) return; const ge = new T3.BufferGeometry(); ge.setAttribute('position', new T3.Float32BufferAttribute(B[k][0], 3)); ge.setAttribute('uv', new T3.Float32BufferAttribute(B[k][1], 2)); ge.computeVertexNormals();
+    const m = new T3.Mesh(ge, M[k]); m.castShadow = m.receiveShadow = true; g.add(m); });
+  // tampas laterais por dentro das fotos (fecham a caixa mesmo onde a foto tem recorte)
+  const sh = new T3.Shape(P.map(([x, y]) => new T3.Vector2(x, y))), tampa = mat(0xe6e6e2, { roughness: .5, side: T3.DoubleSide });
+  [-1, 1].forEach(sz => { const t = new T3.Mesh(new T3.ShapeGeometry(sh), tampa); t.position.z = sz * (Wh - .012); g.add(t); });
+};
 const veiculo = (tipo, x, z, ang) => {
   const d = VEIC[tipo], g = new T3.Group(), y = hgt(x, z);
   ladoDuplo(tipo, d.L, d.H, d.W, g);
-  const teto = mat(0xdedfdb, { roughness: .6 }), lat = mat(0xe4e4e0, { roughness: .5 });
-  const fotoRV = k => k && IMG_REAL[k] && IMG_REAL[k].length > 200 ? new T3.MeshStandardMaterial({ map: texRV(k), roughness: .4, metalness: .06 }) : null; // fotos reais de frente e traseira enviadas pelo autor
-  const FOT = FOTOS_RV[tipo] || [];
-  PARTES_RV[tipo].forEach(([t0, t1, y0, y1, fr, tr], pi) => { const [kF, kT] = FOT[pi] || []; const mF = fotoRV(kF) || (fr ? new T3.MeshStandardMaterial({ map: texParteRV(fr), roughness: .35, metalness: .08 }) : lat), mT = fotoRV(kT) || (tr ? new T3.MeshStandardMaterial({ map: texParteRV(tr), roughness: .45 }) : lat);
-    const b = malha(new T3.BoxGeometry(d.L * (t1 - t0), d.H * (y1 - y0), d.W - .32), [mF, mT, teto, lat, lat, lat], d.L * ((t0 + t1) / 2 - .5), d.H * (y0 + y1) / 2, 0, g); b.castShadow = true; });
+  corpoRV(tipo, d, g);
+  { const AC = { classA: .55, classC: .47, trailer: .465 }[tipo]; if (AC) { const yr = Math.max(...PERFIS_RV[tipo].map(p => p[1])) * d.H, ac = mat(0xf2f2ef, { roughness: .45 }), gr = mat(0x9a9d9f, { roughness: .6 });
+    malha(new T3.BoxGeometry(.95, .3, .78), ac, d.L * (AC - .5), yr + .15, 0, g); malha(new T3.BoxGeometry(.7, .16, .02), gr, d.L * (AC - .5), yr + .15, .4, g); malha(new T3.BoxGeometry(.7, .16, .02), gr, d.L * (AC - .5), yr + .15, -.4, g);
+    malha(new T3.BoxGeometry(.5, .14, .5), ac, d.L * (AC - .5 + .2), yr + .07, .3, g); } } // ar-condicionado e claraboia no teto
   { const R = RODAS_RV[tipo], pneu = mat(0x161616, { roughness: .9 }), aro = mat(0xc4c8cc, { metalness: .85, roughness: .25 }), chassi = mat(0x2a2b2e, { roughness: .8 });
-    const fundo = PARTES_RV[tipo].reduce((m, p) => Math.min(m, p[2]), 1) * d.H; // chassi escuro entre as rodas e a caixa
+    const fundo = Math.min(...PERFIS_RV[tipo].map(p => p[1])) * d.H; // chassi escuro entre as rodas e a caixa
     if (fundo > R.y + .05) malha(new T3.BoxGeometry(d.L * .86, fundo - R.y + .04, d.W - .6), chassi, 0, (fundo + R.y) / 2, 0, g);
     if (tipo === 'trailer') { malha(new T3.BoxGeometry(.8, .12, .12), chassi, d.L * .45, .46, 0, g); malha(new T3.CylinderGeometry(.04, .04, .46, 8), chassi, d.L * .47, .23, 0, g); }
     R.x.forEach(fx => [-1, 1].forEach(sz => { const w = new T3.Group(); w.position.set(d.L * (fx - .5), R.y, sz * (d.W / 2 - .16)); g.add(w);
       const p = malha(new T3.CylinderGeometry(R.r, R.r, .26, 22), pneu, 0, 0, 0, w); p.rotation.x = Math.PI / 2;
       const a = malha(new T3.CylinderGeometry(R.r * .6, R.r * .6, .02, 18), aro, 0, 0, sz * .13, w); a.rotation.x = Math.PI / 2; })); }
   const ESP = { classA: [1, .5, .5], classC: [.82, .52, .42], pickup: [.70, .62, .32] }[tipo]; // retrovisores: posição no comprimento, altura e tamanho
-  if (ESP) { const cromo = mat(tipo === 'classA' ? 0xd8dde2 : 0x1d1e20, { metalness: tipo === 'classA' ? .9 : .2, roughness: tipo === 'classA' ? .15 : .5 }), preto = mat(0x1b1c1e, { roughness: .5 });
-    [-1, 1].forEach(sz => { const bx = d.L * (ESP[0] - .5) - .05, bz = sz * (d.W / 2 + .05); malha(new T3.BoxGeometry(.06, .06, .36), preto, bx, d.H * ESP[1] + .05, bz + sz * .14, g);
-      malha(new T3.BoxGeometry(.1, ESP[2], ESP[2] * .55), cromo, bx + .02, d.H * ESP[1], bz + sz * .32, g); }); }
+  if (ESP) { const caixa = mat(0x1c1d20, { roughness: .45 }), espelho = mat(0xb8c4cc, { metalness: 1, roughness: .05 });
+    [-1, 1].forEach(sz => { const bx = d.L * (ESP[0] - .5) - .08, bz = sz * (d.W / 2 + .04); malha(new T3.BoxGeometry(.05, .05, .34), caixa, bx, d.H * ESP[1] + ESP[2] * .3, bz + sz * .15, g); // braço
+      malha(new T3.BoxGeometry(.13, ESP[2], ESP[2] * .5), caixa, bx, d.H * ESP[1], bz + sz * .36, g); malha(new T3.BoxGeometry(.01, ESP[2] * .86, ESP[2] * .42), espelho, bx - .07, d.H * ESP[1], bz + sz * .36, g); }); } // retrovisor: carcaça escura e espelho voltado para trás
   g.position.set(x, y, z); g.rotation.y = ang; scene.add(g);
   const n = Math.ceil(d.L / 1.8), cx = Math.cos(ang), cz = -Math.sin(ang);
   for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; colisores.push({ x: x + cx * t * d.L, z: z + cz * t * d.L, r: d.W / 2 }); }
@@ -509,7 +530,12 @@ const BILL = [];
 const cartaz = (k, alt, o = {}) => { const ar = G2INFO[k] || 1, g = new T3.Group(), al = IMG_REAL[k + '_a'] ? texRV(k + '_a') : null;
   const m = o.aditivo ? new T3.MeshBasicMaterial({ map: texRV(k), transparent: true, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }) : new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .8 });
   const p = new T3.Mesh(new T3.PlaneGeometry(alt * ar, alt), m); p.position.y = alt / 2; p.receiveShadow = false; p.castShadow = !o.aditivo; if (al && !o.aditivo) sombraRecorte(p, al); g.add(p); g.userData.bb = p; BILL.push(g); return g; };
-const viraCartazes = () => { const cp = cam.position, v = viraCartazes.v || (viraCartazes.v = new T3.Vector3()); for (const g of BILL) { if (!g.visible || !g.parent) continue; g.getWorldPosition(v); g.userData.bb.rotation.y = Math.atan2(cp.x - v.x, cp.z - v.z) - (g.parent === scene ? g.rotation.y : 0); } };
+const viraCartazes = () => { const cp = cam.position, v = viraCartazes.v || (viraCartazes.v = new T3.Vector3()); for (const g of BILL) { if (!g.visible || !g.parent) continue; g.getWorldPosition(v); g.userData.bb.rotation.y = Math.atan2(cp.x - v.x, cp.z - v.z) - (g.parent === scene ? g.rotation.y : 0);
+    if (g.userData.fogo) { // chama viva: cresce, encolhe e balança devagar, cada fogueira no seu ritmo
+      const b = g.userData.bb, sd = g.userData.sd || (g.userData.sd = rnd() * 100), t = performance.now() / 1000 + sd, alt = b.geometry.parameters.height;
+      const sy = 1 + .14 * Math.sin(t * 1.9) + .06 * Math.sin(t * 3.7 + 1.3), sx = 1 + .07 * Math.sin(t * 1.3 + 2.1);
+      b.scale.set(sx, sy, 1); b.position.y = alt * sy / 2; b.rotation.z = .05 * Math.sin(t * 1.1);
+      b.material.opacity = .82 + .18 * Math.sin(t * 2.6 + .7); } } };
 // altura do chão COMO ELE É DESENHADO (malha de 1,7 m): a estrada acompanha o desenho, não a fórmula
 const hMalha = (x, z) => { const sg = 340 / 200, fx = (x + 170) / sg, fz = (z + 170) / sg, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz, P = (i, k) => hgt(-170 + i * sg, -170 + k * sg);
   const h00 = P(ix, iz), h10 = P(ix + 1, iz), h01 = P(ix, iz + 1), h11 = P(ix + 1, iz + 1);
@@ -2181,7 +2207,7 @@ const ursoMalha = () => { const g = new T3.Group(), dentro = new T3.Group(); den
   ladoDuplo('urso', L, H, .62, dentro); const c = malha(new T3.SphereGeometry(.5, 14, 10), mat(0x16110d, { roughness: 1 }), -.05, H * .58, 0, dentro); c.scale.set(1.55, .78, .52);
   g.userData.pernas = []; g.userData.dentro = dentro; return g; };
 const extMalha = () => cartaz('extintor', .62);
-const chamaMalha = () => { const g = new T3.Group(); [0, 1.4].forEach((a, i) => { const c = cartaz('fogo', 1.7 - i * .4, { aditivo: true }); c.position.set(i * .3, 0, i * .2); g.add(c); }); return g; };
+const chamaMalha = () => { const g = new T3.Group(); [0, 1.4].forEach((a, i) => { const c = cartaz('fogo', 1.7 - i * .4, { aditivo: true }); c.userData.fogo = 1; c.position.set(i * .3, 0, i * .2); g.add(c); }); return g; };
 const RV_SITES = [];
 const montarRVMissoes = () => {
   const E = RVM.ent = {}, H = RVP.h, U = u => RVP.x + u, V = v => RVP.z + v;
