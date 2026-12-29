@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.16.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.16.3 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -1187,7 +1187,7 @@ const k7Lugar = onde => {
   if (onde === 'mochila') { k7Mundo.g.visible = false; if (plush.parent !== u.A) u.A.add(plush); plush.visible = true; trocaVisual(); return; }
   k7Mundo.g.visible = true;
   if (onde === 'chao') { k7Mundo.pel.add(plush); plush.visible = true; plush.position.set(0, 0, 0); plush.rotation.set(0, 0, 0); plush.scale.setScalar(GLB.k7P ? 1 : .62); k7Mundo.pel.visible = true; k7Mundo.real.visible = false; }
-  if (onde === 'real') { k7Mundo.pel.visible = false; k7Mundo.real.visible = true; }
+  if (onde === 'real') { if (plush.parent === u.A) k7Mundo.pel.add(plush); k7Mundo.pel.visible = false; k7Mundo.real.visible = true; }
   trocaVisual();
 };
 
@@ -4751,7 +4751,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
