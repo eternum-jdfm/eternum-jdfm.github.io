@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.17.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.17.1 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
 (() => {
@@ -4429,7 +4429,9 @@ const lojaLugar = () => { if (FW.includes(MUNDO)) { const c = capF(MUNDO); retur
 const lojaPoder = h => h.dano * h.raio / Math.sqrt(h.rec);
 const LOJA_MINMAX = (() => { let mn = 1e9, mx = 0; Object.values(TEMAS_LOJA).forEach(L => L.forEach(([, , , d, r, a]) => { [.6, 2].forEach(nv => { const p = lojaPoder({ dano: Math.round(d * nv) || 1, raio: a, rec: r }); mn = Math.min(mn, p); mx = Math.max(mx, p); }); })); return [mn, mx]; })();
 const lojaItens = () => { const L = lojaLugar(); return TEMAS_LOJA[L.tema].map(([q, ic, nome, d, rec, raio], i) => { const dano = Math.max(1, Math.round(d * Math.min(2, L.nivel))); const h = { id: L.id + ':' + i, q, ic, nome, dano, rec, raio, lugar: L };
-  h.preco = Math.max(5, Math.min(30, Math.round(5 + (lojaPoder(h) - LOJA_MINMAX[0]) / (LOJA_MINMAX[1] - LOJA_MINMAX[0]) * 25))); return h; }); };
+  h.preco = Math.max(5, Math.min(30, Math.round(5 + (lojaPoder(h) - LOJA_MINMAX[0]) / (LOJA_MINMAX[1] - LOJA_MINMAX[0]) * 25))); h.usd = Math.round(h.preco / 5 * 2) / 2 - .01; return h; }); };
+// preço em dólar (faixas de loja: US$ 0,99 a US$ 5,99, aproximadamente R$ 5 a R$ 30)
+const usd = h => 'US$ ' + h.usd.toFixed(2).replace('.', ',');
 const LOJA = { cd: {}, dono: null };
 const lojaDono = () => { if (!LOJA.dono) { try { LOJA.dono = JSON.parse(localStorage.getItem('eternum_loja') || '{}'); } catch (e) { LOJA.dono = {}; } } return LOJA.dono; };
 const lojaSalva = () => { try { localStorage.setItem('eternum_loja', JSON.stringify(LOJA.dono)); } catch (e) {} };
@@ -4439,20 +4441,20 @@ const abreLoja = () => { const L = lojaLugar(), itens = lojaItens(), dono = loja
   cartao(`<div class="cap">🛒 LOJINHA DE HABILIDADES · ${L.nome}${L.planeta ? ' · ' + L.planeta : ''}</div><h2>Habilidades de ${L.nome}</h2>
   <p style="color:#aab;font-size:13px">Não são necessárias para terminar o jogo: só facilitam. Cada planeta tem habilidades diferentes. Use com as teclas <b>7</b>, <b>8</b> e <b>9</b> ou pelos botões na parte de baixo da tela.</p>
   <div class="t-lista">${itens.map((h, i) => `<div class="t-it"><div class="ic">${h.ic}</div><div style="flex:1"><b>${h.nome}</b> <small>${quemTxt(h.q)} · tecla ${7 + i}</small><small>💥 Dano ${h.dano} · 📏 Alcance ${h.raio} m · ⏱️ Recarga ${h.rec} s</small>
-  ${dono[h.id] ? '<em class="eq">✅ Você já tem</em>' : `<button class="t-eq" data-loja="${i}">Comprar · R$ ${h.preco},00</button>`}</div></div>`).join('')}</div>
+  ${dono[h.id] ? '<em class="eq">✅ Você já tem</em>' : `<button class="t-eq" data-loja="${i}">Comprar · ${usd(h)}</button>`}</div></div>`).join('')}</div>
   <p id="lojaMsg" class="t-msgp"></p><button class="t-btn g" id="lojaX">Fechar (U)</button>`);
   $('lojaX').onclick = fechaCartao;
   ui.tCardC.querySelectorAll('[data-loja]').forEach(b => b.onclick = () => portaoPais(itens[+b.dataset.loja])); };
 // portão dos pais: uma conta simples antes de qualquer compra (exigido para jogos com crianças)
 const portaoPais = h => { const a = 6 + (Math.random() * 4 | 0), b = 6 + (Math.random() * 4 | 0);
-  cartao(`<div class="cap">👨‍👩‍👦 PEÇA PARA UM ADULTO</div><h2>${h.ic} ${h.nome} · R$ ${h.preco},00</h2><p>Compras são feitas por um adulto. Para continuar, responda:</p><h2 style="text-align:center">Quanto é ${a} × ${b}?</h2>
+  cartao(`<div class="cap">👨‍👩‍👦 PEÇA PARA UM ADULTO</div><h2>${h.ic} ${h.nome} · ${usd(h)}</h2><p>Compras são feitas por um adulto. Para continuar, responda:</p><h2 style="text-align:center">Quanto é ${a} × ${b}?</h2>
   <div class="t-visor" id="ppV"></div><div class="t-tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'Apagar', 0, 'OK'].map(n => `<button data-pp="${n}" style="${typeof n === 'string' ? 'font-size:14px' : ''}">${n}</button>`).join('')}</div>
   <p id="ppM" class="t-msgp"></p><button class="t-btn g" id="ppX">Voltar</button>`);
   let v = ''; const vis = () => $('ppV').textContent = v || ' ';
   ui.tCardC.querySelectorAll('[data-pp]').forEach(bt => bt.onclick = () => { const n = bt.dataset.pp; if (n === 'Apagar') v = v.slice(0, -1); else if (n === 'OK') { if (+v === a * b) pagamento(h); else { $('ppM').textContent = 'Resposta errada. Chame um adulto.'; v = ''; } } else if (v.length < 3) v += n; vis(); });
   $('ppX').onclick = abreLoja; vis(); };
 const pagamento = h => {
-  cartao(`<div class="cap">💳 PAGAMENTO · PAGAMENTO ÚNICO, SEM ASSINATURA</div><h2>${h.ic} ${h.nome}</h2><p>Valor: <b>R$ ${h.preco},00</b> · pagamento único.</p>
+  cartao(`<div class="cap">💳 PAGAMENTO · PAGAMENTO ÚNICO, SEM ASSINATURA</div><h2>${h.ic} ${h.nome}</h2><p>Valor: <b>${usd(h)}</b> · pagamento único.</p>
   <p style="color:#ffd27a">O pagamento ainda está sendo configurado. Em breve: cartão de crédito, débito ou Pix, direto, sem precisar criar conta.</p>
   ${LOJA_TESTE ? '<button class="t-btn" id="pgT">🧪 Modo teste: liberar sem pagar</button>' : ''}<button class="t-btn g" id="pgX">Voltar à loja</button>`);
   $('pgX').onclick = abreLoja; if (LOJA_TESTE) $('pgT').onclick = () => { lojaDono()[h.id] = 1; lojaSalva(); som('ok'); abreLoja(); }; };
@@ -4827,7 +4829,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
+  _teste: { colet: () => coletaveis.map(c => ({ x: c.g.position.x, z: c.g.position.z, t: c.tipo })), camK: (d, yaw, pit) => { camS.dist = d; camS.yaw = K.face + yaw; camS.pitch = pit; }, naMochila: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return p.parent === u.A && p.visible; }, k7real: () => !!(k7Mundo && k7Mundo.real.visible), loja: () => lojaItens().map(h => ({ id: h.id, nome: h.nome, preco: h.preco, usd: h.usd, dano: h.dano, rec: h.rec, raio: h.raio, tem: !!lojaDono()[h.id] })), lojaDar: i => { lojaDono()[lojaItens()[i].id] = 1; lojaSalva(); }, usaHab: i => usaHab(i), abreLoja: () => abreLoja(), teclas: () => Object.keys(keys).filter(t => keys[t]), musica: () => MUS.tipo, tema: () => temaTocando(), cartaoTeste: h => cartao(h), jpos: () => ({ x: J.x, y: J.y, z: J.z, degrau: J.degrau || 0, face: J.face, chao: J.chao }), jmover: (x, z, f) => { J.x = x; J.z = z; J.y = chaoEm(x, z, 0); J.vy = 0; if (f !== undefined) J.face = f; }, kmover: (x, z, f) => { K.x = x; K.z = z; K.y = chaoEm(x, z, 0); K.vy = 0; if (f !== undefined) K.face = f; }, ctrlK: () => controle, kpos: () => ({ x: K.x, y: K.y, z: K.z, face: K.face, vel: K.vel }),
   cF: () => JSON.parse(JSON.stringify(CF())), fasesF: () => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(FASESF).map(([k, d]) => [k, { P: d.P, missoes: d.missoes.map(M => ({ id: M.id, tipo: M.tipo, alvo: M.alvo, itens: M.itens, certa: M.certa })) }])))), escolhas: () => S.escolhas || {},
   c13: () => JSON.parse(JSON.stringify(C13())), c14: () => JSON.parse(JSON.stringify(C14())), c15: () => JSON.parse(JSON.stringify(C15())), vida: () => ({ j: VID.j, k: VID.k, timer: VID.timer, timerOn: VID.timerOn, quedas: S.quedas || 0 }), setVida: v => { VID.j = v; }, pos13: () => ({ PN, PIL13, PRIS, BRASAS, PF, FORN, ARENA, PORTAO, PT, TRC, ANC15 }), titanCansa: () => { if (titanF) { titanF.estado = 'cansado'; titanF.t = 0; } }, titanFEst: () => titanF && { est: titanF.estado, hp: titanF.hp, invul: titanF.invul }, overEst: () => overT && { hp: overT.hp, invul: overT.invul, eclipse }, naLava: (x, z) => naLava(x, z), runas: () => window.__eternumRunas,
   c11: () => JSON.parse(JSON.stringify(C11())), c12: () => JSON.parse(JSON.stringify(C12())), posQ: () => ({ PQ, VAEL, NOTAS, RELOGIO }), posG: () => ({ PG, BRU, FLOR }), fluxo: () => fluxoQ, dtE: () => dtE, tremor: () => tremor(),
