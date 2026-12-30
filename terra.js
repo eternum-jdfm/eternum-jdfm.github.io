@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.26.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.27.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 const TEXR = k => (window.ETERNUM_TEX && window.ETERNUM_TEX[k]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=';
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
@@ -305,7 +305,7 @@ const texChao = (m, repG, repT) => { const L = new T3.TextureLoader(), prep = (t
   let g, tr, ar, n = 0; const pronto = () => { if (++n < 3) return; m.map = g; m.color.setScalar(1.75);
     m.onBeforeCompile = sh => { sh.uniforms.tTrilha = { value: tr }; sh.uniforms.tAreia = { value: ar }; sh.uniforms.repT = { value: repT / repG };
       sh.vertexShader = 'attribute vec2 pesos;\nvarying vec2 vPeso;\nvarying vec2 vXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPeso = pesos; vXZ = position.xz;');
-      sh.fragmentShader = 'varying vec2 vXZ;\nuniform sampler2D tTrilha;\nuniform sampler2D tAreia;\nuniform float repT;\nvarying vec2 vPeso;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (MUNDO === 'terra' ? 'if (abs(vXZ.x - (' + RVP.x.toFixed(3) + ')) < ' + (PISC.u - .01).toFixed(3) + ' && abs(vXZ.y - (' + RVP.z.toFixed(3) + ')) < ' + (PISC.v - .01).toFixed(3) + ') discard;\n' : '') + '{ vec2 uvT = vUv * repT; vec3 cT = pow(texture2D(tTrilha, uvT).rgb, vec3(2.2)) * 1.15; vec3 cA = pow(texture2D(tAreia, uvT * .8).rgb, vec3(2.2)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, cT, clamp(vPeso.x, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, cA, clamp(vPeso.y, 0., 1.)); }'); };
+      sh.fragmentShader = 'varying vec2 vXZ;\nuniform sampler2D tTrilha;\nuniform sampler2D tAreia;\nuniform float repT;\nvarying vec2 vPeso;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (MUNDO === 'terra' ? 'if (abs(vXZ.x - (' + RVP.x.toFixed(3) + ')) < ' + (PISC.u + .06).toFixed(3) + ' && abs(vXZ.y - (' + RVP.z.toFixed(3) + ')) < ' + (PISC.v + .06).toFixed(3) + ') discard;\n' : '') + '{ vec2 uvT = vUv * repT; vec3 cT = pow(texture2D(tTrilha, uvT).rgb, vec3(2.2)) * 1.15; vec3 cA = pow(texture2D(tAreia, uvT * .8).rgb, vec3(2.2)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, cT, clamp(vPeso.x, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, cA, clamp(vPeso.y, 0., 1.)); }'); };
     m.customProgramCacheKey = () => 'chaoTerra'; m.needsUpdate = true; };
   g = L.load(GRAMA_IMG, t => { prep(t, repG, false); pronto(); }); tr = L.load(TRILHA_IMG, t => { prep(t, 1, false); pronto(); }); ar = L.load(AREIA_IMG, t => { prep(t, 1, false); pronto(); }); };
 const texGrama = (m, rep) => { new T3.TextureLoader().load(GRAMA_IMG, t => { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); m.map = t; m.color.setScalar(1.75); m.needsUpdate = true; }); };
@@ -733,7 +733,7 @@ const montarSecreto = () => {
   const Y = SEC.y, C = new T3.Group(); C.position.set(hx, Y, hz); scene.add(C); E.C = C; const W = 7, D = 13;
   const pedraM = matReal('pedra', 4, 6, { roughness: .95 }), madM = matReal('madeira', 2, 2);
   malha(new T3.BoxGeometry(W * 2, .4, D * 2), pedraM, 0, -.2, 0, C).castShadow = false;
-  caixas.push({ x: hx, z: hz, w: W * 2, d: D * 2, rot: 0, topo: Y });
+  caixas.push({ x: hx, z: hz, w: W * 2, d: D * 2, rot: 0, topo: Y, alto: Y }); // piso da câmara: só existe lá em cima (não é parede invisível no chão)
   // paredes e teto só aparecem por dentro: a câmera atrás do JohnJohn nunca fica presa atrás de uma parede
   const teto = malha(new T3.PlaneGeometry(W * 2, D * 2), pedraM, 0, 5.2, 0, C); teto.rotation.x = Math.PI / 2; teto.castShadow = false;
   const col = (x, z, w, d) => { const n = Math.ceil(Math.max(w, d) / .5); for (let i = 0; i <= n; i++) { const t = i / n - .5; colisores.push({ x: hx + x + (w > d ? t * w : 0), z: hz + z + (w > d ? 0 : t * d), r: .35, base: Y }); } };
@@ -5555,7 +5555,7 @@ const pulaIntro = () => {
 // ================= SIMULAÇÃO =================
 const colide = (nx, nz, ey = J.y) => {
   for (const c of colisores) { if ((c.topo !== undefined && ey > c.topo) || (c.base !== undefined && ey < c.base - 1.5)) continue; const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), m = c.r + .3; if (d < m && d > 1e-4) { nx = c.x + dx / d * m; nz = c.z + dz / d * m; } }
-  for (const b of caixas) { if (b.teto || b.off) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
+  for (const b of caixas) { if (b.teto || b.off || (b.alto !== undefined && ey < b.alto - 1.5)) continue; if (b.base !== undefined && ey > b.base + 2.8 * b.s) continue; if (b.topo !== undefined && ey > b.topo - (b.degrau ? .62 : .3)) continue; const cs = Math.cos(-b.rot), sn = Math.sin(-b.rot); let lx = (nx - b.x) * cs - (nz - b.z) * sn, lz = (nx - b.x) * sn + (nz - b.z) * cs; const hw = b.w / 2 + .3, hd = b.d / 2 + .3;
     if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; const c2 = Math.cos(b.rot), s2 = Math.sin(b.rot); nx = b.x + lx * c2 - lz * s2; nz = b.z + lx * s2 + lz * c2; } }
   // tronco: só passa pulando
   const t = objs.tronco; if (t) { const cs = Math.cos(-t.rot), sn = Math.sin(-t.rot); const lx = (nx - t.x) * cs - (nz - t.z) * sn, lz = (nx - t.x) * sn + (nz - t.z) * cs;
