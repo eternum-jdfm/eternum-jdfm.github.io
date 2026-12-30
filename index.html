@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>ETERNUM</title>
-<!-- ETERNUM · versão 3.26.0 · Edição 1 · Criado por João Daniel F. Moura · © 2026 João Daniel F. Moura. Todos os direitos reservados. -->
+<!-- ETERNUM · versão 3.27.0 · Edição 1 · Criado por João Daniel F. Moura · © 2026 João Daniel F. Moura. Todos os direitos reservados. -->
 <meta name="author" content="João Daniel F. Moura">
 <meta name="copyright" content="© 2026 João Daniel F. Moura. Todos os direitos reservados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -357,11 +357,11 @@ code.cd{display:block;font-size:18px;letter-spacing:.06em;padding:10px;border-ra
 <div id="tTops"><button class="tTop" data-a="menu" aria-label="Menu"><i>☰</i><small>Menu</small></button><button class="tTop" data-a="skins" aria-label="Skins"><i>👕</i><small>Skins</small></button><button class="tTop" data-a="diario" aria-label="Diário"><i>📖</i><small>Diário</small></button><button class="tTop" data-a="clean" aria-label="Tela"><i>👁</i><small>Tela</small></button><button class="tTop" data-a="face" aria-label="Ver rosto"><i>📸</i><small>Rosto</small></button><button class="tTop" data-a="auto" aria-label="Mira automática"><i>🎯</i><small>Mira auto</small></button><button class="tTop" data-a="fs" aria-label="Tela cheia"><i>⛶</i><small>Tela cheia</small></button><button class="tTop" data-a="som" aria-label="Som"><i>🔊</i><small>Som</small></button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="texturas.js?v=3.26.0"></script>
-<script src="texturas2.js?v=3.26.0"></script>
-<script src="texturas3.js?v=3.26.0"></script>
-<script src="texturas4.js?v=3.26.0"></script>
-<script src="texturas5.js?v=3.26.0"></script>
+<script src="texturas.js?v=3.27.0"></script>
+<script src="texturas2.js?v=3.27.0"></script>
+<script src="texturas3.js?v=3.27.0"></script>
+<script src="texturas4.js?v=3.27.0"></script>
+<script src="texturas5.js?v=3.27.0"></script>
 <script>
 // se algo der errado ao carregar, mostra um aviso em vez de ficar parado em "Carregando…"
 window.addEventListener('error', e => { const m = document.getElementById('splashMsg'); if (m && /Carregando/.test(m.textContent)) m.textContent = 'Algo deu errado ao abrir o jogo. Aperte F5. Se continuar, envie um print para o suporte.'; });
@@ -392,7 +392,7 @@ body.pausaCore>*:not(#splash):not(#inicio):not(#terra):not(script):not(style):no
   <button id="iniNovo" type="button">Começar a aventura</button>
   <button id="iniFS" type="button" class="g">⛶ Tela cheia</button>
   <div class="ctl"><span>W A S D andar</span><span>Shift correr</span><span>Espaço pular</span><span>E usar</span><span>Arrastar o mouse: câmera</span><span>Esc menu</span></div>
-  <div class="by">um jogo de João Daniel F. Moura · © 2026 Todos os direitos reservados</div><div class="by" style="margin-top:4px;color:#62d8ff;font-weight:700">versão 3.26.0</div>
+  <div class="by">um jogo de João Daniel F. Moura · © 2026 Todos os direitos reservados</div><div class="by" style="margin-top:4px;color:#62d8ff;font-weight:700">versão 3.27.0</div>
 </div></div>
 <script>
 // ---------- início da campanha (Terra) ----------
@@ -405,7 +405,7 @@ window.ETERNUM_PAUSA = true; document.body.classList.add('pausaCore');
   let carregando = false;
   const abre = () => { if (carregando) return; if (window.ETERNUM_TERRA) { $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); return; }
     carregando = true; const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.textContent = 'Carregando a Terra…';
-    const sc = document.createElement('script'); sc.src = 'terra.js?v=3.26.0';
+    const sc = document.createElement('script'); sc.src = 'terra.js?v=3.27.0';
     sc.onload = () => { carregando = false; $('inicio').style.display = 'none'; window.ETERNUM_TERRA.iniciar(); };
     sc.onerror = () => { carregando = false; mostra(); alert('Não consegui carregar a Terra. Verifique a internet e aperte F5.'); };
     document.body.appendChild(sc); };
