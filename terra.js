@@ -1,4 +1,4 @@
-// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.30.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
+// ETERNUM · Fases 1 a 45 · jogo completo · módulo terra.js · versão 3.32.0 (Fases 1 a 45 + bônus 46 a 50 + Desafios Supremos + Lojinha)
 // © 2026 João Daniel F. Moura. Todos os direitos reservados.
 const TEXR = k => (window.ETERNUM_TEX && window.ETERNUM_TEX[k]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=';
 // Módulo separado: não mexe no motor de Oryn/Thessa. Enquanto a Terra está aberta, o motor antigo fica pausado.
@@ -38,6 +38,7 @@ const hgt0 = (x, z) => {
   const dc = Math.hypot(x, z - 2); if (dc < 34) h = lerp(0, h, ease(clamp((dc - 18) / 16, 0, 1)));
   const dp = Math.hypot(x - PEDRA.x, z - PEDRA.z); h += 7 * Math.exp(-(dp * dp) / 900);
   const dl = Math.hypot(x - LAGO.x, z - LAGO.z); if (dl < LAGO.r + 10) { const piso = lerp(h, Math.max(h, .4), clamp((LAGO.r + 10 - dl) / 4, 0, 1)); h = lerp(piso, -2.6, ease(clamp(1 - (dl - LAGO.r + 4) / 14, 0, 1))); }
+  if (dl > LAGO.r + 2.5 && dl < LAGO.r + 18) { const minH = lerp(-.95, .45, ease(clamp((dl - LAGO.r - 2.5) / 4.5, 0, 1))), w = clamp((LAGO.r + 18 - dl) / 4, 0, 1); h = lerp(h, Math.max(h, minH), w); }
   const dt = trilhaD(x, z); if (dt < 4) h = lerp(h, h * .7, 1 - dt / 4);
   const dn = Math.hypot(x - NAVE.x, z - NAVE.z); if (dn < 16) h = lerp(NAVE.h, h, ease(clamp((dn - 8) / 8, 0, 1)));
   const dz3 = Math.hypot(x - ZONA.x, z - ZONA.z); if (dz3 < ZONA.r + 12) h = lerp(ZONA.h, h, ease(clamp((dz3 - ZONA.r) / 12, 0, 1)));
@@ -73,7 +74,7 @@ const texPelo = (a, b) => canv(256, 256, (g, w, h) => {
 });
 // texturas reais do Gemini enviadas pelo autor: G-X5 madeira, G-X6 tecido, G-X7 vime, G-X8 casca, G-X9 pedra
 const IMG_REAL = { madeira: TEXR('t0'), tecido: TEXR('t1'), vime: TEXR('t2'), casca: TEXR('t3'), pedra: TEXR('t4') };
-Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26'), "rvFrente": TEXR('n27'), "rvTras": TEXR('n28'), "trF": TEXR('n29'), "trT": TEXR('n30'), "mhF": TEXR('n31'), "mhT": TEXR('n32'), "puFull": TEXR('n33'), "puTFull": TEXR('n34'), "classA_b": TEXR('n35'), "classC_b": TEXR('n36'), "trailer_b": TEXR('n37'), "pickup_b": TEXR('n38'), "belinha": TEXR('n39'), "belinha_a": TEXR('n40')});
+Object.assign(IMG_REAL, {"ana": TEXR('n0'), "ana_a": TEXR('n1'), "carlos": TEXR('n2'), "carlos_a": TEXR('n3'), "sofia": TEXR('n4'), "sofia_a": TEXR('n5'), "paiSofia": TEXR('n6'), "paiSofia_a": TEXR('n7'), "walter": TEXR('n8'), "walter_a": TEXR('n9'), "luna": TEXR('n10'), "luna_a": TEXR('n11'), "extintor": TEXR('n12'), "extintor_a": TEXR('n13'), "poste": TEXR('n14'), "poste_a": TEXR('n15'), "guardasol": TEXR('n16'), "guardasol_a": TEXR('n17'), "urso": TEXR('n18'), "urso_a": TEXR('n19'), "espreg": TEXR('n20'), "espreg_a": TEXR('n21'), "caixaGP": TEXR('n22'), "fogo": TEXR('n23'), "ceu360": TEXR('n24'), "montes": TEXR('n25'), "montes_a": TEXR('n26'), "rvFrente": TEXR('n27'), "rvTras": TEXR('n28'), "trF": TEXR('n29'), "trT": TEXR('n30'), "mhF": TEXR('n31'), "mhT": TEXR('n32'), "puFull": TEXR('n33'), "puTFull": TEXR('n34'), "classA_b": TEXR('n35'), "classC_b": TEXR('n36'), "trailer_b": TEXR('n37'), "pickup_b": TEXR('n38'), "belinha": TEXR('n39'), "belinha_a": TEXR('n40'), "k2": TEXR('n41'), "k2_a": TEXR('n42'), "jujuka": TEXR('n43'), "jujuka_a": TEXR('n44')});
 Object.assign(IMG_REAL, { dente: TEXR('t5'), dente_a: TEXR('t6') });
 Object.assign(IMG_REAL, {"asfalto": TEXR('t7'), "concreto": TEXR('t8'), "janela": TEXR('t9'), "porta": TEXR('t10'), "pinheiro": TEXR('t11'), "folhas": TEXR('t12'), "telhado": TEXR('t13'), "azulejo": TEXR('t14'), "piso": TEXR('t15'), "borda": TEXR('t16'), "palha": TEXR('t17'), "classA": TEXR('t18'), "classA_a": TEXR('t19'), "classC": TEXR('t20'), "classC_a": TEXR('t21'), "trailer": TEXR('t22'), "trailer_a": TEXR('t23'), "pickup": TEXR('t24'), "pickup_a": TEXR('t25')});
 const texReal = (k, rx = 1, ry = 1) => { const t = new T3.TextureLoader().load(IMG_REAL[k]); t.encoding = T3.sRGBEncoding; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
@@ -377,7 +378,7 @@ const montarCena = () => {
 
   // lago
   const agua = new T3.Mesh(new T3.CircleGeometry(LAGO.r + 7, 72), aguaMat(0x1d5a78, 6, .9));
-  agua.rotation.x = -Math.PI / 2; agua.position.set(LAGO.x, -1.15, LAGO.z); scene.add(agua);
+  agua.rotation.x = -Math.PI / 2; agua.position.set(LAGO.x, -1.15, LAGO.z); agua.material.depthWrite = false; scene.add(agua);
   anim.push(t => { agua.material.opacity = .88 + Math.sin(t * .8) * .02; });
 
   // árvores instanciadas (pinheiros e folhosas), longe das trilhas, cabanas e lago
@@ -525,7 +526,7 @@ const veiculo = (tipo, x, z, ang) => {
   return g;
 };
 // ---- recortes que sempre viram para a câmera (pessoas, postes, guarda-sóis, extintor) ----
-const G2INFO = {"ana": 0.4473, "carlos": 0.3574, "sofia": 0.291, "paiSofia": 0.3555, "walter": 0.3574, "luna": 0.5938, "extintor": 0.4727, "poste": 0.1895, "guardasol": 1.0199, "urso": 1.8713, "espreg": 2.0447, "caixaGP": 0.8269, "fogo": 0.862, "montes": 7.6418, "belinha": 0.4378};
+const G2INFO = {"ana": 0.4473, "carlos": 0.3574, "sofia": 0.291, "paiSofia": 0.3555, "walter": 0.3574, "luna": 0.5938, "extintor": 0.4727, "poste": 0.1895, "guardasol": 1.0199, "urso": 1.8713, "espreg": 2.0447, "caixaGP": 0.8269, "fogo": 0.862, "montes": 7.6418, "belinha": 0.4821, "k2": 0.6012, "jujuka": 0.4538};
 const BILL = [];
 const cartaz = (k, alt, o = {}) => { const ar = G2INFO[k] || 1, g = new T3.Group(), al = IMG_REAL[k + '_a'] ? texRV(k + '_a') : null;
   const m = o.aditivo ? new T3.MeshBasicMaterial({ map: texRV(k), transparent: true, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }) : new T3.MeshStandardMaterial({ map: texRV(k), alphaMap: al, alphaTest: .5, side: T3.DoubleSide, roughness: .8 });
@@ -931,9 +932,10 @@ const nadoPose = (dt, tempo) => {
     r.ombro[0].rotation.x = r.ombro[1].rotation.x = -2.9 + ab * 1.6; r.ombro[0].rotation.z = -.2 - ab * .9; r.ombro[1].rotation.z = .2 + ab * .9; r.antebraco[0].rotation.x = r.antebraco[1].rotation.x = -.2 - ab * .7;
     r.coxa[0].rotation.x = r.coxa[1].rotation.x = -.5 * (1 - ab); r.coxa[0].rotation.z = -.35 * (1 - ab); r.coxa[1].rotation.z = .35 * (1 - ab); r.canela[0].rotation.x = r.canela[1].rotation.x = 1.3 * (1 - ab); return; }
   // crawl na superfície: um braço passa por cima da cabeça enquanto o outro puxa a água; pernas batem rápido
-  [0, 1].forEach(i => { const a = (f + i * Math.PI) % (Math.PI * 2); r.ombro[i].rotation.x = a; r.ombro[i].rotation.z = (i ? 1 : -1) * (.15 + .3 * Math.max(0, Math.sin(a))); r.antebraco[i].rotation.x = a < Math.PI ? -1.1 * Math.sin(a) : -.15;
+  [0, 1].forEach(i => { const a = (f + i * Math.PI) % (Math.PI * 2); r.ombro[i].rotation.x = a; r.ombro[i].rotation.z = (i ? 1 : -1) * (.12 + .95 * Math.max(0, Math.sin(a))); r.antebraco[i].rotation.x = a < Math.PI ? -1.35 * Math.sin(a) : -.1;
     r.coxa[i].rotation.x = Math.sin(f * 3 + i * Math.PI) * .32; r.canela[i].rotation.x = .25 + Math.max(0, Math.sin(f * 3 + i * Math.PI + 1)) * .35; });
-  r.tronco.rotation.y = Math.sin(f) * .25;
+  r.tronco.rotation.y = Math.sin(f) * .3; r.tronco.rotation.z = Math.sin(f) * .12;
+  const fe = Math.floor((f + Math.PI) / Math.PI); if (fe !== NADO.entra) { NADO.entra = fe; if (NADO.entra !== undefined && J.vel > .5) for (let k = 0; k < 5; k++) gota(J.x + Math.sin(J.face) * 1.1 + (rnd() - .5) * .3, AGUA() + .05, J.z + Math.cos(J.face) * 1.1 + (rnd() - .5) * .3, (rnd() - .5) * .8, 1.6 + rnd(), (rnd() - .5) * .8); }
 };
 // ---- por quadro: gotas, fôlego, véu azul embaixo d'água, roupa pingando até secar ----
 const nadoTick = dt => {
@@ -1312,8 +1314,9 @@ const montarPesca = () => {
   const tilM = new T3.MeshStandardMaterial({ map: texTilapia(), roughness: .5, metalness: .2 }), finM = mat(0x5b6a5e, { roughness: .6 }), madeira = matReal('madeira', 1, 1), pedraM = matReal('pedra', 1, 1, { flatShading: true });
   // ---- cardume: muitas tilápias nadando logo abaixo da superfície ----
   const N = 44, corpoG = new T3.SphereGeometry(.17, 12, 8), caudaG = new T3.ConeGeometry(.09, .14, 4); corpoG.scale(1, .62, .32); caudaG.rotateZ(Math.PI / 2); caudaG.scale(1, 1, .25); caudaG.translate(-.2, 0, 0);
-  E.corpo = new T3.InstancedMesh(corpoG, tilM, N); E.cauda = new T3.InstancedMesh(caudaG, finM, N); E.corpo.castShadow = E.cauda.castShadow = false; scene.add(E.corpo); scene.add(E.cauda);
-  E.peixes = Array.from({ length: N }, () => ({ r: 3 + rnd() * (LAGO.r - 4), a: rnd() * 6.28, w: (.12 + rnd() * .25) * (rnd() < .5 ? -1 : 1), d: .1 + rnd() * .28, f: rnd() * 6, s: .8 + rnd() * .5 }));
+  const tilA = new T3.MeshStandardMaterial({ map: tilM.map, color: 0xb8d8d0, roughness: .5, metalness: .2, transparent: true, opacity: .82 }), finA = new T3.MeshStandardMaterial({ color: 0x4f6a62, roughness: .6, transparent: true, opacity: .8 });
+  E.corpo = new T3.InstancedMesh(corpoG, tilA, N); E.cauda = new T3.InstancedMesh(caudaG, finA, N); E.corpo.castShadow = E.cauda.castShadow = false; E.corpo.renderOrder = E.cauda.renderOrder = 3; E.corpo.frustumCulled = E.cauda.frustumCulled = false; scene.add(E.corpo); scene.add(E.cauda);
+  E.peixes = Array.from({ length: N }, () => ({ r: 3 + rnd() * (LAGO.r - 4), a: rnd() * 6.28, w: (.12 + rnd() * .25) * (rnd() < .5 ? -1 : 1), d: .12 + rnd() * .22, f: rnd() * 6, s: 1.25 + rnd() * .6 }));
   E.salta = peixeMalha(tilM, finM); E.salta.visible = false; scene.add(E.salta); PE.salto = null; PE.proxSalto = 3;
   // ---- píer de madeira entrando no lago ----
   const [p0x, p0z] = peP(LAGO.r + 4), [p1x, p1z] = peP(LAGO.r - 4), pl = Math.hypot(p1x - p0x, p1z - p0z), pmx = (p0x + p1x) / 2, pmz = (p0z + p1z) / 2, py = LAGO_Y + .42, rotP = Math.atan2(p1z - p0z, p1x - p0x);
@@ -1512,6 +1515,15 @@ const belinhaTick = dt => {
   BEL.papoT -= dt; if (BEL.papoT <= 0 && !J.bloq && (s.papo || 0) < BEL_PAPO.length - 1) { BEL.papoT = 120; const L = BEL_PAPO[s.papo || 0]; s.papo = (s.papo || 0) + 1; salvar(true); aviso(L.map(([q, t]) => `<b>${q === 'K7' ? 'Macaco' : q}:</b> ${t}`).join('<br>'), 7); }
 };
 
+const MOCH = { off: null, p: null, m: new T3.Matrix4(), inv: new T3.Matrix4() };
+const mochilaSegue = () => { try {
+  const u = jj.userData, real = GLB.jjA, r = real && real.rig, p = GLB.k7P ? GLB.k7P.g : u.k7;
+  if (!r || !r.tronco || !p || p.parent !== u.A || !u.A.visible || !p.visible) { if (p && p.parent !== u.A) MOCH.off = null; return; }
+  jj.updateMatrixWorld(true);
+  if (!MOCH.off || MOCH.p !== p) { if (J.vel > .05 || NADO.st !== 'fora') return; p.position.z -= .05; p.updateMatrixWorld(true); MOCH.off = new T3.Matrix4().copy(r.tronco.matrixWorld).invert().multiply(p.matrixWorld); MOCH.p = p; }
+  MOCH.m.multiplyMatrices(r.tronco.matrixWorld, MOCH.off); MOCH.inv.copy(u.A.matrixWorld).invert(); MOCH.m.premultiply(MOCH.inv); MOCH.m.decompose(p.position, p.quaternion, p.scale);
+  const ol = u.k7.userData.olha; if (ol > 0) p.rotateY(Math.sin(clamp(ol / 1.6, 0, 1) * Math.PI) * .7);
+} catch (e) { MOCH.err = String(e && e.message || e); } };
 const montarCabanas = () => {
   PORTAS.length = 0; cabana(-16, -4, .5); cabana(15, -12, -.4); cabana(-2, -24, .05, 1.1); anim.push(portaAnim);
   // fogueira apagada e lenha
@@ -6200,7 +6212,7 @@ const laco = agora => {
   if (dtr > 0 && dtr < 1) { resol.acc += dtr; resol.n++; if (resol.acc > 2) { const fps = resol.n / resol.acc; resol.acc = 0; resol.n = 0; const alvo = fps < 40 ? Math.max(.55, resol.pr - .15) : fps > 57 ? Math.min(resol.max, resol.pr + .1) : resol.pr; if (Math.abs(alvo - resol.pr) > .01) { resol.pr = alvo; renderer.setPixelRatio(alvo); tamanho(); } } }
   try { if (ui.tCard.style.display !== 'grid') atualiza(dt); atualizaCamera(dt);
     sol.position.set(J.x + 55, J.y + 38, J.z - 74); sol.target.position.set(J.x, J.y, J.z);
-    if (espaco && espaco.on) renderer.render(espaco.scene, espaco.cam); else renderer.render(scene, cam);
+    mochilaSegue(); if (espaco && espaco.on) renderer.render(espaco.scene, espaco.cam); else renderer.render(scene, cam);
   } catch (e) { console.error(e); aviso('Erro no jogo (mande um print): ' + e.message, 8); }
 };
 const tamanho = () => { if (!renderer) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (espaco) { espaco.cam.aspect = w / h; espaco.cam.updateProjectionMatrix(); } };
@@ -6277,7 +6289,7 @@ const sair = (silencioso) => {
 
 window.ETERNUM_TERRA = { iniciar, sair, get estado() { return S; }, get jogador() { return J; },
   // atalhos para testes automáticos
-  _teste: { belInfo: () => ({ kok: belKok(), cap: S.cap, k7real: C2().k7real, falha: C2().falha, s: JSON.parse(JSON.stringify(belS())), pos: [BEL.x, BEL.y, BEL.z], esc: BEL.ent.esc, vis: BEL.ent.g ? BEL.ent.g.visible : null, ctrl: ctrlEnt() === K ? 'K' : 'J', J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], bloq: J.bloq }), ctrlSet: v => { controle = v ? 'K' : 'J'; C2().ctrl = controle; return ctrlEnt() === K ? 'K' : 'J'; }, kMv: (x, z, y) => { K.x = x; K.z = z; K.y = y; K.vy = 0; }, peInfo: () => { const E = PE.ent; return { s: JSON.parse(JSON.stringify(PE_S())), est: PE.est, forca: PE.forca, ref: PE.refeicao, assando: PE.assando, barco: E.barco, caixa: E.caixa, fogo: E.fogo, boia: E.boia, pier: E.pierFim, barraca: E.barraca, lenhas: E.lenhas ? E.lenhas.map(l => [l.x, l.z]) : null, J: [J.x, J.y, J.z, J.face], bloq: J.bloq, energia: J.energia, perto: (() => { const r = pescaPerto(J); return r ? r.rotulo : null; })() }; }, peAcao: () => { const r = pescaPerto(J); if (!r) return null; r.acao(); return r.rotulo; }, peResp: o => { const b = [...ui.tCardC.querySelectorAll('.peOp')].find(x => x.dataset.o === o); if (b) b.click(); return !!b; }, pePuxa: () => { pePuxa(); return PE.est; }, peT: v => { PE.t = v; if (PE.assando > 0) PE.assando = v; }, peComer: () => peComer(), kPara: (x, z) => { K.x = x; K.z = z; K.y = hgt(x, z); }, ofInfo: () => ({ s: JSON.parse(JSON.stringify(OFI_S())), seq: OF.seq.slice(), ped: OF.ent.ped ? OF.ent.ped.map(p => [p.x, p.z, p.ri]) : null, dentro: ofiDentro(), perto: (() => { const r = oficinaPerto(J); return r ? r.rotulo : null; })(), porta: OF.ent.portaCol ? OF.ent.portaCol.off : null, J: [J.x, J.y, J.z], cereal: C2().cereal, pags: OF.ent.pags ? OF.ent.pags.map(p => [p.x, p.z, p.p.visible]) : null }), ofAcao: () => { const r = oficinaPerto(J); if (!r) return null; r.acao(); return r.rotulo; }, ofResp: o => { const b = [...ui.tCardC.querySelectorAll('.ofOp')].find(x => x.dataset.o === o); if (b) b.click(); return !!b; }, hg: (x, z) => hgt(x, z), camYaw: (y, d, p) => { camS.yaw = y; if (d) camS.dist = d; if (p !== undefined) camS.pitch = p; return [camS.yaw, camS.dist, camS.pitch]; }, sonda: (x0, z0, raio) => { const out = [], rc = new T3.Raycaster(), bb = new T3.Box3(), v = new T3.Vector3(), sz = new T3.Vector3(); scene.updateMatrixWorld(true);
+  _teste: { mao: () => { const g0 = GLB[J.forma === 'A' ? 'jjA' : 'jjB'], r = g0 && g0.rig; if (!r) return null; jj.updateMatrixWorld(true); const fx = Math.sin(J.face), fz = Math.cos(J.face), o = [0, 1].map(i => { const v = new T3.Vector3(); r.antebraco[i].getWorldPosition(v); return [+((v.x - J.x) * fx + (v.z - J.z) * fz).toFixed(2), +(v.y - AGUA()).toFixed(2)]; }); return { f: o[0][0], y: o[0][1], b: o, st: NADO.st }; }, k7L: o => k7Lugar(o), mochInfo: () => { const u = jj.userData, p = GLB.k7P ? GLB.k7P.g : u.k7; return { err: MOCH.err || null, vel: J.vel, aVis: jj.userData.A.visible, tr: !!(GLB.jjA && GLB.jjA.rig && GLB.jjA.rig.tronco), cal: !!MOCH.off, naMochila: p.parent === u.A, vis: p.visible, pos: [p.position.x, p.position.y, p.position.z], rig: !!(GLB.jjA && GLB.jjA.rig) }; }, belInfo: () => ({ kok: belKok(), cap: S.cap, k7real: C2().k7real, falha: C2().falha, s: JSON.parse(JSON.stringify(belS())), pos: [BEL.x, BEL.y, BEL.z], esc: BEL.ent.esc, vis: BEL.ent.g ? BEL.ent.g.visible : null, ctrl: ctrlEnt() === K ? 'K' : 'J', J: [J.x, J.y, J.z], K: [K.x, K.y, K.z], bloq: J.bloq }), ctrlSet: v => { controle = v ? 'K' : 'J'; C2().ctrl = controle; return ctrlEnt() === K ? 'K' : 'J'; }, kMv: (x, z, y) => { K.x = x; K.z = z; K.y = y; K.vy = 0; }, peInfo: () => { const E = PE.ent; return { s: JSON.parse(JSON.stringify(PE_S())), est: PE.est, forca: PE.forca, ref: PE.refeicao, assando: PE.assando, barco: E.barco, caixa: E.caixa, fogo: E.fogo, boia: E.boia, pier: E.pierFim, barraca: E.barraca, lenhas: E.lenhas ? E.lenhas.map(l => [l.x, l.z]) : null, J: [J.x, J.y, J.z, J.face], bloq: J.bloq, energia: J.energia, perto: (() => { const r = pescaPerto(J); return r ? r.rotulo : null; })() }; }, peAcao: () => { const r = pescaPerto(J); if (!r) return null; r.acao(); return r.rotulo; }, peResp: o => { const b = [...ui.tCardC.querySelectorAll('.peOp')].find(x => x.dataset.o === o); if (b) b.click(); return !!b; }, pePuxa: () => { pePuxa(); return PE.est; }, peT: v => { PE.t = v; if (PE.assando > 0) PE.assando = v; }, peComer: () => peComer(), kPara: (x, z) => { K.x = x; K.z = z; K.y = hgt(x, z); }, ofInfo: () => ({ s: JSON.parse(JSON.stringify(OFI_S())), seq: OF.seq.slice(), ped: OF.ent.ped ? OF.ent.ped.map(p => [p.x, p.z, p.ri]) : null, dentro: ofiDentro(), perto: (() => { const r = oficinaPerto(J); return r ? r.rotulo : null; })(), porta: OF.ent.portaCol ? OF.ent.portaCol.off : null, J: [J.x, J.y, J.z], cereal: C2().cereal, pags: OF.ent.pags ? OF.ent.pags.map(p => [p.x, p.z, p.p.visible]) : null }), ofAcao: () => { const r = oficinaPerto(J); if (!r) return null; r.acao(); return r.rotulo; }, ofResp: o => { const b = [...ui.tCardC.querySelectorAll('.ofOp')].find(x => x.dataset.o === o); if (b) b.click(); return !!b; }, hg: (x, z) => hgt(x, z), camYaw: (y, d, p) => { camS.yaw = y; if (d) camS.dist = d; if (p !== undefined) camS.pitch = p; return [camS.yaw, camS.dist, camS.pitch]; }, sonda: (x0, z0, raio) => { const out = [], rc = new T3.Raycaster(), bb = new T3.Box3(), v = new T3.Vector3(), sz = new T3.Vector3(); scene.updateMatrixWorld(true);
     const cand = []; scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry) return; let p = o; while (p) { if (!p.visible || p === jj || (K.g && p === K.g) || p === k7Mundo.g) return; p = p.parent; } const ty = o.geometry.type; if (/Plane|Shape|Circle|Ring|Sprite/.test(ty)) return; if (o.material && (o.material.transparent && o.material.opacity < .9)) return;
       bb.setFromObject(o); bb.getSize(sz); bb.getCenter(v); if (Math.hypot(v.x - x0, v.z - z0) > raio) return; const R = Math.max(sz.x, sz.z) / 2; if (sz.y < .7 || R < .3 || R > 7) return; const h0 = hgt(v.x, v.z); if (bb.min.y > h0 + .9 || bb.max.y < h0 + .5) return; cand.push({ o, c: v.clone(), R, ty, minY: bb.min.y }); });
     for (const C of cand) { let pior = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, dx = Math.sin(a), dz = Math.cos(a); let x = C.c.x + dx * (C.R + 2), z = C.c.z + dz * (C.R + 2); const n = Math.ceil((C.R + 2) / .05);
